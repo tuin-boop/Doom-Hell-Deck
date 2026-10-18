@@ -1,0 +1,18 @@
+WOLF / DEMOLITRON TUNING + GUIDED BUILDER — 14 October 2026
+
+Final card changes: Mecha-Hitler costs 7 Energy (was 6), with 7 starting Health (was 8). His suit still absorbs the breaking hit, discards overflow and leaves him at half starting Health rounded up. Demolitron costs 4 Energy (was 5); dual miniguns, Attack and Health are unchanged.
+Validation: two additional 100-match replays against the original 100-match screening run. Same decks, paired sides and seeds; no new deck generation. First replay changed costs only; second added the small Mecha Health reduction.
+
+Featured-deck score, draws worth half a win (20 games per group):
+Deck | Original | Costs only | Final | Final W/L/D
+Mecha-Hitler | 80% | 75% | 72.5% | 14/5/1
+Schabbs | 50% | 50% | 50% | 10/10/0
+Hans | 45% | 45% | 45% | 9/11/0
+Demolitron | 27.5% | 40% | 40% | 8/12/0
+Mixed Wolf guns | 60% | 40% | 45% | 9/11/0
+
+Final player-bot totals: 55 wins / 44 losses / 1 draws. Mean 12.88 rounds; 19 Collapse endings; zero timeouts.
+These are matchup/deck signals, not standalone card win rates. Each group has only 20 matches and one control deck; the same seeds were used for tuning, so this is not an independent holdout. Some featured cards are drawn but not played. A larger varied-deck holdout is needed before declaring global balance.
+
+Guided builder: Armory > My Decks > Guided Deck Builder. Optional choice of up to three squads; rarity-filtered suggestions, editable picks and auto-fill; review then save/name as a separate draft. Existing decks and the active battle selection are preserved. Uses current ownership, points, copy and premium limits. All 18 squad seeds, fills, UI editing, naming and activation passed regression tests.
+Raw final results: reports/balance-wolf-demolitron-final-100.json

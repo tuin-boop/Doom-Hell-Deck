@@ -1,0 +1,36 @@
+WOLFENSTEIN + DEMOLITRON BALANCE CHECK â€” 14 October 2026
+
+100 completed AI-vs-AI matches using real combat, current retaliation, squads, draw director and suit protection. No stats changed during testing.
+Five featured deck groups; each played 10 games on each side against its paired control deck. Seeds 2026105200â€“2026105209 were reused after swapping decks. All decks obey the 20-card, 120-point and rarity/copy limits.
+
+Featured deck results (wins / losses / draws; score counts draws as half a win):
+Mecha-Hitler: 15/3/2 â€” 80.0% score (featured wins: player side 7/10; CPU side 8/10)
+Schabbs: 10/10/0 â€” 50.0% score (featured wins: player side 5/10; CPU side 5/10)
+Hans: 9/11/0 â€” 45.0% score (featured wins: player side 6/10; CPU side 3/10)
+Demolitron: 5/14/1 â€” 27.5% score (featured wins: player side 3/10; CPU side 2/10)
+Mixed Wolf guns: 12/8/0 â€” 60.0% score (featured wins: player side 7/10; CPU side 5/10)
+
+Overall player bot: 53 wins, 44 losses, 3 draws.
+Match length: mean 12.93, median 13, range 7â€“18 rounds.
+Hell Collapse endings: 20/100. Round-limit timeouts: 0.
+
+Featured-card use (player-side records only; CPU per-card deployments are not logged):
+MechaHitler: included in 20 games, seen in hand in 20, played/reinforced in 9; 9 total play actions.
+Schabbs: included in 20 games, seen in hand in 20, played/reinforced in 19; 35 total play actions.
+Hans: included in 20 games, seen in hand in 20, played/reinforced in 11; 11 total play actions.
+Demolitron: included in 20 games, seen in hand in 20, played/reinforced in 7; 7 total play actions.
+
+Balance verdict and next steps:
+Broadly playable, but this sample flags the Mecha-Hitler deck as strong (80% score) and Demolitron deck as weak (27.5%). Schabbs (50%), Hans (45%) and the mixed deck (60%) do not show a clear problem here.
+Mecha-Hitler: keep the promised suit survival mechanic. If a larger matched follow-up confirms the advantage, test 7 Energy instead of 6 before changing the suit rule.
+Demolitron: test 4 Energy instead of 5 in a follow-up. It has the same level-1 Attack/Health and two-strike pattern as 4-Energy Hans, while losing its former splash role. Only 7 of 20 player-side inclusion games actually used it, so the current evidence also reflects affordability and deck fit.
+Important deck-fit caveat: the individual Mecha-Hitler and Demolitron decks each replaced one Shotgun Guy; Hans replaced an Imp, and Schabbs replaced an Imp plus Shotgun Guy. These swaps can alter squads and the energy curve, not just card power. The five profiles also use different control decks.
+No balance changes applied. Recommended next test: repeat these two outliers against several control decks, preserving squad pieces and matching the replaced card costs.
+
+Interpretation:
+This is a focused screening run, not proof of global balance or a before/after comparison. Each group has only 20 games and a single control-deck pairing; a single result changes its score by 5 percentage points. Deck composition, draws and matchups can explain differences.
+Both bots share placement search, but the player bot has Soul Surge and revival helpers while the CPU does not. Side swapping reduces the resulting bias; it does not make the underlying rules symmetric.
+The roster and suit mechanics passed separate regression tests. Use these match results to choose follow-up tests, not to attribute deck wins directly to one card.
+
+Raw results: reports/balance-wolf-demolitron-100.json
+Run log: reports/balance-wolf-demolitron-100.log

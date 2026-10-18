@@ -1,0 +1,56 @@
+DOOM: HELL DECK - MYTHIC / CHEAP PRESSURE INVESTIGATION
+13 October 2026
+
+100 additional matches; unchanged card balance. Ten existing decks per style, five matches per deck. Each deck faces the same five seeded CPU deck lists. Seeds 2026101900-2026101904. Normal saves disabled.
+
+RESULTS
+Cheap pressure: 32 wins, 16 losses, 2 draws; 11.52 average turns.
+  At least one Mythic played (including reinforcement use): 29/50 matches.
+  Average cheap units (Energy <=2) per deck: 12.9.
+  mythic_soul_blocked_turns: 46 total, 0.92/match.
+  mythic_energy_blocked_turns: 85 total, 1.70/match.
+  mythic_affordable_turns: 168 total, 3.36/match.
+  surges: 115 total, 2.30/match.
+  reinforcements: 192 total, 3.84/match.
+  Per deck:
+    Cheap pressure 01: 4 wins, 1 losses, 0 draws
+    Cheap pressure 02: 2 wins, 2 losses, 1 draws
+    Cheap pressure 03: 2 wins, 3 losses, 0 draws
+    Cheap pressure 04: 4 wins, 1 losses, 0 draws
+    Cheap pressure 05: 2 wins, 3 losses, 0 draws
+    Cheap pressure 06: 5 wins, 0 losses, 0 draws
+    Cheap pressure 07: 2 wins, 2 losses, 1 draws
+    Cheap pressure 08: 5 wins, 0 losses, 0 draws
+    Cheap pressure 09: 4 wins, 1 losses, 0 draws
+    Cheap pressure 10: 2 wins, 3 losses, 0 draws
+Mythic: 31 wins, 19 losses, 0 draws; 12.34 average turns.
+  At least one Mythic played (including reinforcement use): 44/50 matches.
+  Average cheap units (Energy <=2) per deck: 10.3.
+  mythic_soul_blocked_turns: 83 total, 1.66/match.
+  mythic_energy_blocked_turns: 147 total, 2.94/match.
+  mythic_affordable_turns: 246 total, 4.92/match.
+  surges: 133 total, 2.66/match.
+  reinforcements: 161 total, 3.22/match.
+  Per deck:
+    Mythic 01: 4 wins, 1 losses, 0 draws
+    Mythic 02: 5 wins, 0 losses, 0 draws
+    Mythic 03: 1 wins, 4 losses, 0 draws
+    Mythic 04: 4 wins, 1 losses, 0 draws
+    Mythic 05: 2 wins, 3 losses, 0 draws
+    Mythic 06: 1 wins, 4 losses, 0 draws
+    Mythic 07: 3 wins, 2 losses, 0 draws
+    Mythic 08: 5 wins, 0 losses, 0 draws
+    Mythic 09: 3 wins, 2 losses, 0 draws
+    Mythic 10: 3 wins, 2 losses, 0 draws
+
+ASSESSMENT
+The original 2/10 Mythic and 8/10 cheap-pressure results did not persist: the focused run is 31/50 versus 32/50 wins. No broad Mythic buff or cheap-unit nerf is justified by these results.
+Mythic decks 03 and 06 each won only 1/5; decks 02 and 08 each won 5/5. Investigate individual deck composition and resource planning before changing the whole rarity.
+Energy shortages were recorded more frequently than Soul shortages for Mythic hands, although the counters overlap. Mythics were used in 44/50 Mythic-deck matches. The earlier non-play concern was not universal.
+
+INTERPRETATION LIMITS
+Each resource counter samples the start of a turn, before bot plays or Soul Surge. Categories overlap and do not prove why a card was withheld. Affordable ignores lane availability. Played counts include reinforcement consumption, not only deployment.
+The bots use the actual shared planner. Its placement scoring charges Energy but does not explicitly value Souls saved for future hands; Soul Surge can compete with Mythics. This is a candidate for an AI economy improvement, not proof of a card-stat defect.
+Retaliation happens after each strike, so Mythic multi-strike attackers can die before later strikes. Fire/Rocket Mythics also received the weakness nerf. Both are mechanical pressures; this run does not isolate their individual effects.
+Five opponents and ten related deck lists per style do not provide independent population win rates. Themes overlap: cheap-pressure lists can contain Mythics. No individual card should be nerfed solely from win-when-played correlations.
+Raw data: balance-mythic-pressure-focus-100.json

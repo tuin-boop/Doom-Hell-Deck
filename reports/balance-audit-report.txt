@@ -1,0 +1,106 @@
+DOOM: HELL DECK - REPEATED BALANCE AUDIT
+13 October 2026
+
+CURRENT BUILD: passes the pooled automated screen across 2000 matches. Style scores range 54.8-64.8%.
+Card values were held unchanged throughout these audits. Single-batch outliers are retained below; the pooled estimate includes all batches, not selected favorable results.
+
+Acceptance screen, set before reading the repeated results: each style 40-70% score (win=1, draw=0.5), at most 10% draws, at most 20% collapse finishes, and no round-limit timeouts. This is a practical automated playtest target, not proof of perfect balance. Styles get 50 matches each, from ten lists against five shared seeded CPU opponents.
+
+BASELINE
+Overall: 286W / 203L / 11D; score 58.3%.
+Average turns 12.57; combat 437, collapse 63, timeouts 0.
+Style                   W   L   D   Score    Status
+Armor                   31  17   2    64.0%   PASS
+Balanced                19  31   0    38.0%   REVIEW
+Cheap pressure          37  11   2    76.0%   REVIEW
+Energy                  30  20   0    60.0%   PASS
+Fire                    22  28   0    44.0%   PASS
+Monster mix             32  15   3    67.0%   PASS
+Mythic                  34  16   0    68.0%   PASS
+Rockets                 26  22   2    54.0%   PASS
+Shields                 28  21   1    57.0%   PASS
+Squad combos            27  22   1    55.0%   PASS
+Acceptance screen: REVIEW REQUIRED
+
+FRESH
+Overall: 308W / 185L / 7D; score 62.3%.
+Average turns 12.54; combat 442, collapse 58, timeouts 0.
+Style                   W   L   D   Score    Status
+Armor                   30  20   0    60.0%   PASS
+Balanced                29  21   0    58.0%   PASS
+Cheap pressure          32  17   1    65.0%   PASS
+Energy                  27  20   3    57.0%   PASS
+Fire                    30  20   0    60.0%   PASS
+Monster mix             28  21   1    57.0%   PASS
+Mythic                  30  19   1    61.0%   PASS
+Rockets                 32  18   0    64.0%   PASS
+Shields                 34  15   1    69.0%   PASS
+Squad combos            36  14   0    72.0%   REVIEW
+Acceptance screen: REVIEW REQUIRED
+
+BASELINE-R2
+Overall: 301W / 181L / 18D; score 62.0%.
+Average turns 13.00; combat 430, collapse 70, timeouts 0.
+Style                   W   L   D   Score    Status
+Armor                   26  18   6    58.0%   PASS
+Balanced                32  18   0    64.0%   PASS
+Cheap pressure          25  24   1    51.0%   PASS
+Energy                  33  15   2    68.0%   PASS
+Fire                    40   8   2    82.0%   REVIEW
+Monster mix             29  19   2    60.0%   PASS
+Mythic                  28  21   1    57.0%   PASS
+Rockets                 29  19   2    60.0%   PASS
+Shields                 36  13   1    73.0%   REVIEW
+Squad combos            23  26   1    47.0%   PASS
+Acceptance screen: REVIEW REQUIRED
+
+FRESH-R2
+Overall: 286W / 203L / 11D; score 58.3%.
+Average turns 12.71; combat 436, collapse 64, timeouts 0.
+Style                   W   L   D   Score    Status
+Armor                   28  19   3    59.0%   PASS
+Balanced                29  20   1    59.0%   PASS
+Cheap pressure          29  17   4    62.0%   PASS
+Energy                  25  23   2    52.0%   PASS
+Fire                    25  25   0    50.0%   PASS
+Monster mix             31  19   0    62.0%   PASS
+Mythic                  33  16   1    67.0%   PASS
+Rockets                 27  23   0    54.0%   PASS
+Shields                 30  20   0    60.0%   PASS
+Squad combos            29  21   0    58.0%   PASS
+Acceptance screen: PASS
+
+STYLE STABILITY (percentage-point score changes)
+Armor: 64.0% -> 59.0% (-5.0 points)
+Balanced: 38.0% -> 59.0% (+21.0 points)
+Cheap pressure: 76.0% -> 62.0% (-14.0 points)
+Energy: 60.0% -> 52.0% (-8.0 points)
+Fire: 44.0% -> 50.0% (+6.0 points)
+Monster mix: 67.0% -> 62.0% (-5.0 points)
+Mythic: 68.0% -> 67.0% (-1.0 points)
+Rockets: 54.0% -> 54.0% (+0.0 points)
+Shields: 57.0% -> 60.0% (+3.0 points)
+Squad combos: 55.0% -> 58.0% (+3.0 points)
+
+POOLED CURRENT-BUILD RESULTS
+2000 matches; all use identical runtime card definitions.
+Style                   W   L   D   Score    Status
+Armor                  115  74  11    60.2%   PASS
+Balanced               109  90   1    54.8%   PASS
+Cheap pressure         123  69   8    63.5%   PASS
+Energy                 115  78   7    59.2%   PASS
+Fire                   117  81   2    59.0%   PASS
+Monster mix            120  74   6    61.5%   PASS
+Mythic                 125  72   3    63.2%   PASS
+Rockets                114  82   4    58.0%   PASS
+Shields                128  69   3    64.8%   PASS
+Squad combos           115  83   2    58.0%   PASS
+CPU core formations covered: 5; distinct seeded CPU lists: 20.
+Pooled screen: PASS.
+Overall 1181W / 772L / 47D; average 12.70 turns; 255 Collapse endings; 0 timeouts.
+
+METHOD / LIMITS
+All runs use actual game combat, levels, director, retaliation, and turn-locked squads. The player bot uses event, revival and Soul Surge heuristics; CPU uses normal themed unit decks. Results describe this asymmetric game, not a symmetric tournament.
+Each style contains ten lists sharing five opponents, so trials are correlated. Theme overlap and short samples prevent causal conclusions about individual cards. Repeat checks and human playtesting remain important.
+No timeout is accepted as a completed competitive match. All lists checked for legality, copy limits, unique deck composition and equal opponent coverage.
+Baseline uses existing 100 lists and seeds 2026102000-2026102004. Fresh audit regenerates 100 lists with seed 2026102300 and uses unseen match seeds 2026102400-2026102404. Round 2 adds 1000 to match seeds and preserves deck lists.

@@ -1,0 +1,25 @@
+RARITY BUDGET AND BUILDER CHECK - 14 October 2026
+
+Points = 2 + battle Energy + rarity surcharge: Common 0, Rare 3, Epic 5, Legendary/Elite 6, Mythic 9. Combat stats and Energy are unchanged. A 3-Energy Mythic costs 14 deck points, previously 9.
+Playable decks still need 20 cards within 120 points, max 6 premium cards including 2 Mythics. A tested selection of 2 Mythics, 4 Elites and 6 Rares spends 120 points at only 12 cards: it must free at least 24 points to finish. It stays an unplayable draft. Auto-fill does not silently delete expensive player choices.
+Builder now separates points from Energy, shows remaining budget, cheapest completion warning and rarity caps. Existing over-budget decks remain saved drafts. New UAC starter: 95 points.
+
+100 matches: 100 distinct player-bot decks across ten styles versus 100 distinct CPU decks. All 200 lists passed size, point, rarity and copy validation.
+Results: 51 player-bot wins / 45 losses / 4 draws. Mean 13.88 rounds; 26 Collapse endings; 0 timeouts.
+
+By style (ten matches each):
+Cheap pressure: 5W / 4L / 1D
+Balanced: 4W / 5L / 1D
+Monster mix: 6W / 4L / 0D
+Shields: 7W / 2L / 1D
+Armor: 6W / 4L / 0D
+Mythic: 3W / 7L / 0D
+Fire: 6W / 4L / 0D
+Energy: 5W / 4L / 1D
+Rockets: 5W / 5L / 0D
+Squad combos: 4W / 6L / 0D
+
+Checks passed: premium-heavy unfinished draft rejection, ownership, cheapest completion, no deletion of player picks, all 18 squad seeds/fills, old-save preservation, 100 generated CPU deck tests and combat smoke tests.
+This checks the construction restrictions and screens for gross combat problems. Ten games per style cannot establish precise balance. Player and CPU abilities differ; the new decks/seeds are not a matched before/after comparison. A varied repeated holdout would be needed for stronger claims.
+One CPU event-card filler bug was found in the initial run. The affected match was replayed after fixing generation; unchanged deck/seed matches were retained. Initial results remain in balance-deck-budget-initial-100.json.
+Raw deck/match data: reports/balance-deck-budget-100.json

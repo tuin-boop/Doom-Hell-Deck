@@ -1,0 +1,19 @@
+DOOM: HELL DECK - STARTER COMPARISON
+13 October 2026
+
+100 real-combat matches: 50 per starter, identical CPU lists and seeds 2026104000-2026104049. Current balanced card values unchanged; user saves untouched.
+
+UAC Starter: 26 wins, 21 losses, 3 draws; 13.02 rounds; 110/120 deck points.
+Turns with a squad active at the end of placement: 66.
+Deck: 3x IMP, 1x ZOMBIEMAN, 1x JOHN CARMACK, 1x PINKY, 1x SPECTRE, 1x SHOTGUN GUY, 1x CHAINGUNNER, 1x LOST SOUL, 1x HELL KNIGHT, 1x CACODEMON, 1x REVENANT, 1x BARON OF HELL, 1x ARCH-VILE, 1x DOOMGUY, 1x BFG 9000, 1x MEDIKIT, 1x JOHN ROMERO, 1x SOUL HARVEST
+
+Squad Starter: 36 wins, 13 losses, 1 draws; 11.52 rounds; 101/120 deck points.
+Turns with a squad active at the end of placement: 134.
+Deck: 2x ZOMBIEMAN, 2x SHOTGUN GUY, 2x CHAINGUNNER, 2x PINKY, 2x SPECTRE, 2x IMP, 2x CACODEMON, 1x HELL KNIGHT, 1x MANCUBUS, 1x BARON OF HELL, 1x DOOMGUY, 1x BFG 9000, 1x MEDIKIT
+
+The new preset has duplicated affordable units and complete Dead Patrol, Night Hunt, Hellfire Battery, Siege Crew and Blood Brothers recipes. Its bot results are stronger in this sample; they do not guarantee a human win rate or prove a general rarity imbalance.
+Create it from Armory > My Decks > Squad Starter. Select Use Deck to use it next match. Edit Cards and Rename remain available; existing decks are not replaced.
+
+CPU reinforcement presentation: supporting card appears face-up, pauses briefly, then travels onto the highlighted target over 1.2 seconds. Only after arrival are its bonus and discard applied. The caption names both cards. Resource cost, family compatibility and combat rules are unchanged.
+Validation: explicit animation-before-bonus/payment/discard test, legal preset with five squad recipes, non-destructive preset creation and activation, full smoke suite, and visual captures.
+Raw matches: balance-starter-comparison.json

@@ -1,0 +1,34 @@
+DOOM: HELL DECK - RETALIATION & SQUAD BALANCE CHECK
+13 October 2026
+
+100 completed AI-vs-AI matches: 59 player-side wins, 41 CPU wins, 0 draws.
+Average length: 12.84 turns; median 13; range 7-18.
+91 combat finishes; 9 Hell Collapse finishes; no round-limit timeouts.
+78 matches ended with the winner at 5 Health or less.
+
+DECK RESULTS (20 matches each)
+Deck                  Wins  Losses  Avg turns  Deck points
+UAC Starter             12      8       14.0       110/120
+Monster Mix              7     13       14.2       113/120
+Cheap pressure          16      4       12.2       74/120
+Rare and Elite          17      3       11.8       116/120
+Mythic and Souls         7     13       12.2       92/120
+
+ASSESSMENT
+The rules produce decisive, close matches in this sample, but deck balance still needs work. The 35%-85% win-rate spread is more concerning than the combined 59%-41% result. Twenty games per deck is an initial signal, not a precise strength ranking.
+
+NEXT TUNING TARGETS
+1. Rare/Elite: inspect shield and armor pricing under retaliation. They can absorb repeated counter damage, which may explain part of the 17/20 result; this test does not prove that cause.
+2. Cheap Pressure: wins 16/20 despite using only 74 points. Check cheap units, duplicate-family reinforcement and accessible squads before changing the global budget. Simply lowering the budget could hurt struggling decks more.
+3. Monster Mix and Mythic/Souls: both 7/20. Review Mix opening costs and the combined Energy/Soul burden of Mythics. The tested Mythic list contains the legal maximum of two Mythics.
+4. Keep the new retaliation and squad-lock rules for further testing. Run matched deck-swapped games and targeted card changes before claiming either rule is fully balanced.
+
+METHOD AND LIMITS
+Real Godot battle code; current draw director, levels, reinforcement, retaliation and whole-End-Turn squad bonuses. Five legal player-side decks face the same 20 seeded CPU deck/draw setups (seeds 2026101600-2026101619). All deck budgets and copy limits were checked. Both sides use the bounded AI placement search. Player-side events, Soul Surge and resurrection use the existing automation heuristics; CPU uses its normal themed unit decks and has no Soul economy. Thus this is representative of the current game, not a symmetric mirror test of turn order.
+Updated the old harness to actually select each deck through the saved-deck system and normalize legacy test lists to current rules. No combat balance values were changed in response to this run. No script errors or assertions occurred.
+
+VISUAL FIX
+The large red rectangle was the normal lane damage overlay remaining visible behind a cinematic fight. It is now disabled while the cinematic is active; monster hit effects remain. Verified with a rendered counterattack capture.
+
+Raw match data: balance-retaliation-squads-100.json
+Execution log: balance-retaliation-squads-100.log

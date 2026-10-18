@@ -1,0 +1,2124 @@
+{
+  "cards": [
+    {
+      "id": 82,
+      "actor": "HelmetMan",
+      "name": "HELMET MAN",
+      "family_id": 1,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 2,
+        "side": 4,
+        "side_attack": 2
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 3,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Zombieman/HelmetMan/ZMV1A1.png",
+        "Sprites/Monsters/Zombieman/HelmetMan/ZMV1B1.lmp",
+        "Sprites/Monsters/Zombieman/HelmetMan/ZMV1C1.lmp",
+        "Sprites/Monsters/Zombieman/HelmetMan/ZMV1D1.lmp",
+        "Sprites/Monsters/Zombieman/HelmetMan/P2SGA0.lmp",
+        "Sprites/Monsters/Zombieman/HelmetMan/P2SGB0.lmp",
+        "Sprites/Monsters/Zombieman/HelmetMan/ZMV1A3",
+        "Sprites/Monsters/Zombieman/HelmetMan/ZMV1B3",
+        "Sprites/Monsters/Zombieman/HelmetMan/ZMV1C3",
+        "Sprites/Monsters/Zombieman/HelmetMan/ZMV1D3"
+      ]
+    },
+    {
+      "id": 83,
+      "actor": "AkimboZombie",
+      "name": "AKIMBO ZOMBIE",
+      "family_id": 1,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 8,
+        "side": 4,
+        "side_attack": 8
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 3,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": true,
+      "sources": [
+        "Sprites/Monsters/Zombieman/AkimboZombie/POS2A1",
+        "Sprites/Monsters/Zombieman/AkimboZombie/POS2B1",
+        "Sprites/Monsters/Zombieman/AkimboZombie/POS2C1",
+        "Sprites/Monsters/Zombieman/AkimboZombie/POS2D1",
+        "Sprites/Monsters/Zombieman/AkimboZombie/POS2E1",
+        "Sprites/Monsters/Zombieman/AkimboZombie/POS2J1",
+        "Sprites/Monsters/Zombieman/AkimboZombie/POS2K1",
+        "Sprites/Monsters/Zombieman/AkimboZombie/POS2A3A7",
+        "Sprites/Monsters/Zombieman/AkimboZombie/POS2B3B7",
+        "Sprites/Monsters/Zombieman/AkimboZombie/POS2C3C7",
+        "Sprites/Monsters/Zombieman/AkimboZombie/POS2D3D7",
+        "Sprites/Monsters/Zombieman/AkimboZombie/POS2E3",
+        "Sprites/Monsters/Zombieman/AkimboZombie/POS2J3",
+        "Sprites/Monsters/Zombieman/AkimboZombie/POS2K3"
+      ]
+    },
+    {
+      "id": 84,
+      "actor": "D3PistolMan",
+      "name": "ZSEC HANDGUN ZOMBIE",
+      "family_id": 1,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 8,
+        "side": 4,
+        "side_attack": 8
+      },
+      "pack_sounds": {
+        "summon": 3,
+        "attack": 3,
+        "pain": 2,
+        "death": 3
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Zombieman/D3Zombie/ZSC1A1",
+        "Sprites/Monsters/Zombieman/D3Zombie/ZSC1B1",
+        "Sprites/Monsters/Zombieman/D3Zombie/ZSC1C1",
+        "Sprites/Monsters/Zombieman/D3Zombie/ZSC1D1",
+        "Sprites/Monsters/Zombieman/D3Zombie/ZSC1E1",
+        "Sprites/Monsters/Zombieman/D3Zombie/ZSC1F1",
+        "Sprites/Monsters/Zombieman/D3Zombie/ZSC1A3",
+        "Sprites/Monsters/Zombieman/D3Zombie/ZSC1B3",
+        "Sprites/Monsters/Zombieman/D3Zombie/ZSC1C3",
+        "Sprites/Monsters/Zombieman/D3Zombie/ZSC1D3",
+        "Sprites/Monsters/Zombieman/D3Zombie/ZSC1E3",
+        "Sprites/Monsters/Zombieman/D3Zombie/ZSC1F3"
+      ]
+    },
+    {
+      "id": 85,
+      "actor": "ScientistFreeze",
+      "name": "CRYOGENIC SCIENTIST",
+      "family_id": 1,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 7,
+        "side": 4,
+        "side_attack": 7
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 0,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Zombieman/FreezeDoctor/SZFRA1.png",
+        "Sprites/Monsters/Zombieman/FreezeDoctor/SZFRB1.png",
+        "Sprites/Monsters/Zombieman/FreezeDoctor/SZFRC1.png",
+        "Sprites/Monsters/Zombieman/FreezeDoctor/SZFRD1.png",
+        "Sprites/Monsters/Zombieman/FreezeDoctor/SZFRE1.png",
+        "Sprites/Monsters/Zombieman/FreezeDoctor/SZFRF1.png",
+        "Sprites/Monsters/Zombieman/FreezeDoctor/SZFRA3A7.png",
+        "Sprites/Monsters/Zombieman/FreezeDoctor/SZFRB3B7.png",
+        "Sprites/Monsters/Zombieman/FreezeDoctor/SZFRC3C7.png",
+        "Sprites/Monsters/Zombieman/FreezeDoctor/SZFRD3D7.png",
+        "Sprites/Monsters/Zombieman/FreezeDoctor/SZFRE3E7.png",
+        "Sprites/Monsters/Zombieman/FreezeDoctor/SZFRF3F7.png"
+      ]
+    },
+    {
+      "id": 86,
+      "actor": "TechGunman",
+      "name": "TECH GUNNER",
+      "family_id": 1,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 8,
+        "side": 4,
+        "side_attack": 8
+      },
+      "pack_sounds": {
+        "summon": 3,
+        "attack": 0,
+        "pain": 1,
+        "death": 3
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Zombieman/Techgunner/ZBAMA1",
+        "Sprites/Monsters/Zombieman/Techgunner/ZBAMB1",
+        "Sprites/Monsters/Zombieman/Techgunner/ZBAMC1",
+        "Sprites/Monsters/Zombieman/Techgunner/ZBAMD1",
+        "Sprites/Monsters/Zombieman/Techgunner/ZBAME1",
+        "Sprites/Monsters/Zombieman/Techgunner/ZBAMF1",
+        "Sprites/Monsters/Zombieman/Techgunner/ZBAMA3A7",
+        "Sprites/Monsters/Zombieman/Techgunner/ZBAMB3B7",
+        "Sprites/Monsters/Zombieman/Techgunner/ZBAMC3C7",
+        "Sprites/Monsters/Zombieman/Techgunner/ZBAMD3D7",
+        "Sprites/Monsters/Zombieman/Techgunner/ZBAME3E7",
+        "Sprites/Monsters/Zombieman/Techgunner/ZBAMF3F7"
+      ]
+    },
+    {
+      "id": 87,
+      "actor": "ScourgeWarrior",
+      "name": "SCOURGE WARRIOR",
+      "family_id": 3,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 8,
+        "side": 4,
+        "side_attack": 8
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 1,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": true,
+      "sources": [
+        "Sprites/Monsters/Sergeant/ScourgeWar/SCGZA1.lmp",
+        "Sprites/Monsters/Sergeant/ScourgeWar/SCGZB1.lmp",
+        "Sprites/Monsters/Sergeant/ScourgeWar/SCGZC1.lmp",
+        "Sprites/Monsters/Sergeant/ScourgeWar/SCGZD1.lmp",
+        "Sprites/Monsters/Sergeant/ScourgeWar/SCGZE1.lmp",
+        "Sprites/Monsters/Sergeant/ScourgeWar/SCGZF1.lmp",
+        "Sprites/Monsters/Sergeant/ScourgeWar/SCGZA3A7.lmp",
+        "Sprites/Monsters/Sergeant/ScourgeWar/SCGZB3B7.lmp",
+        "Sprites/Monsters/Sergeant/ScourgeWar/SCGZC3C7.lmp",
+        "Sprites/Monsters/Sergeant/ScourgeWar/SCGZD3D7.lmp",
+        "Sprites/Monsters/Sergeant/ScourgeWar/SCGZE3E7.lmp",
+        "Sprites/Monsters/Sergeant/ScourgeWar/SCGZF3F7.lmp"
+      ]
+    },
+    {
+      "id": 88,
+      "actor": "Minigunner",
+      "name": "MINIGUNNER",
+      "family_id": 15,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 3,
+        "side": 4,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 3,
+        "attack": 3,
+        "pain": 3,
+        "death": 3
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Commando/Minigunner/MINZA1",
+        "Sprites/Monsters/Commando/Minigunner/MINZB1",
+        "Sprites/Monsters/Commando/Minigunner/MINZC1",
+        "Sprites/Monsters/Commando/Minigunner/MINZD1",
+        "Sprites/Monsters/Commando/Minigunner/MINZE1",
+        "Sprites/Monsters/Commando/Minigunner/MINZF1",
+        "Sprites/Monsters/Commando/Minigunner/MINZA3A7",
+        "Sprites/Monsters/Commando/Minigunner/MINZB3B7",
+        "Sprites/Monsters/Commando/Minigunner/MINZC3C7",
+        "Sprites/Monsters/Commando/Minigunner/MINZD3D7",
+        "Sprites/Monsters/Commando/Minigunner/MINZE3E7",
+        "Sprites/Monsters/Commando/Minigunner/MINZF3F7"
+      ]
+    },
+    {
+      "id": 89,
+      "actor": "TentacleCommando",
+      "name": "TENTACLE COMMANDO",
+      "family_id": 15,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 3,
+        "side": 4,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 3,
+        "attack": 0,
+        "pain": 3,
+        "death": 3
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Commando/TentaCom/D3CGA1",
+        "Sprites/Monsters/Commando/TentaCom/D3CGB1",
+        "Sprites/Monsters/Commando/TentaCom/D3CGC1",
+        "Sprites/Monsters/Commando/TentaCom/D3CGD1",
+        "Sprites/Monsters/Commando/TentaCom/D3CGE1",
+        "Sprites/Monsters/Commando/TentaCom/D3CGF1",
+        "Sprites/Monsters/Commando/TentaCom/D3CGA3",
+        "Sprites/Monsters/Commando/TentaCom/D3CGB3",
+        "Sprites/Monsters/Commando/TentaCom/D3CGC3",
+        "Sprites/Monsters/Commando/TentaCom/D3CGD3",
+        "Sprites/Monsters/Commando/TentaCom/D3CGE3",
+        "Sprites/Monsters/Commando/TentaCom/D3CGF3"
+      ]
+    },
+    {
+      "id": 90,
+      "actor": "AkimboCommando",
+      "name": "AKIMBO COMMANDO",
+      "family_id": 15,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 3,
+        "side": 4,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 3,
+        "attack": 3,
+        "pain": 3,
+        "death": 3
+      },
+      "palette_baked": true,
+      "sources": [
+        "Sprites/Monsters/Commando/Akimbo/DPOSA1C1",
+        "Sprites/Monsters/Commando/Akimbo/DPOSB1D1",
+        "Sprites/Monsters/Commando/Akimbo/DPOSE1",
+        "Sprites/Monsters/Commando/Akimbo/DPOSF1",
+        "Sprites/Monsters/Commando/Akimbo/DPOSA3C7",
+        "Sprites/Monsters/Commando/Akimbo/DPOSB3D7",
+        "Sprites/Monsters/Commando/Akimbo/DPOSA7C3",
+        "Sprites/Monsters/Commando/Akimbo/DPOSB7D3",
+        "Sprites/Monsters/Commando/Akimbo/DPOSE3",
+        "Sprites/Monsters/Commando/Akimbo/DPOSF3"
+      ]
+    },
+    {
+      "id": 91,
+      "actor": "DevastatorCom",
+      "name": "DEVASTATOR COMMANDO",
+      "family_id": 15,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 7,
+        "side": 4,
+        "side_attack": 7
+      },
+      "pack_sounds": {
+        "summon": 3,
+        "attack": 0,
+        "pain": 3,
+        "death": 3
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Commando/Devastator/DEVZA1",
+        "Sprites/Monsters/Commando/Devastator/DEVZB1",
+        "Sprites/Monsters/Commando/Devastator/DEVZC1",
+        "Sprites/Monsters/Commando/Devastator/DEVZD1",
+        "Sprites/Monsters/Commando/Devastator/DEVZE1",
+        "Sprites/Monsters/Commando/Devastator/DEVZF1",
+        "Sprites/Monsters/Commando/Devastator/DEVZA3",
+        "Sprites/Monsters/Commando/Devastator/DEVZB3",
+        "Sprites/Monsters/Commando/Devastator/DEVZC3",
+        "Sprites/Monsters/Commando/Devastator/DEVZD3",
+        "Sprites/Monsters/Commando/Devastator/DEVZE3",
+        "Sprites/Monsters/Commando/Devastator/DEVZF3"
+      ]
+    },
+    {
+      "id": 92,
+      "actor": "TankImp",
+      "name": "TANK IMP",
+      "family_id": 0,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 3,
+        "side": 4,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 0,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Imp/ImpVar/TRO4A1",
+        "Sprites/Monsters/Imp/ImpVar/TRO4B1",
+        "Sprites/Monsters/Imp/ImpVar/TRO4C1",
+        "Sprites/Monsters/Imp/ImpVar/TRO4D1",
+        "Sprites/Monsters/Imp/ImpVar/TRO4E1",
+        "Sprites/Monsters/Imp/ImpVar/TRO4F1",
+        "Sprites/Monsters/Imp/ImpVar/TRO4G1",
+        "Sprites/Monsters/Imp/ImpVar/TRO4A3A7",
+        "Sprites/Monsters/Imp/ImpVar/TRO4B3B7",
+        "Sprites/Monsters/Imp/ImpVar/TRO4C3C7",
+        "Sprites/Monsters/Imp/ImpVar/TRO4D3D7",
+        "Sprites/Monsters/Imp/ImpVar/TRO4E3E7",
+        "Sprites/Monsters/Imp/ImpVar/TRO4F3F7",
+        "Sprites/Monsters/Imp/ImpVar/TRO4G3G7"
+      ]
+    },
+    {
+      "id": 93,
+      "actor": "DwellerImp",
+      "name": "DWELLER IMP",
+      "family_id": 0,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 3,
+        "side": 4,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 3,
+        "attack": 0,
+        "pain": 2,
+        "death": 1
+      },
+      "palette_baked": true,
+      "sources": [
+        "Sprites/Monsters/Imp/Roach/ROACB1",
+        "Sprites/Monsters/Imp/Roach/ROACC1",
+        "Sprites/Monsters/Imp/Roach/ROACD1",
+        "Sprites/Monsters/Imp/Roach/ROACE1",
+        "Sprites/Monsters/Imp/Roach/ROACA1",
+        "Sprites/Monsters/Imp/Roach/ROACF1",
+        "Sprites/Monsters/Imp/Roach/ROACG1",
+        "Sprites/Monsters/Imp/Roach/ROACB3B7",
+        "Sprites/Monsters/Imp/Roach/ROACC3C7",
+        "Sprites/Monsters/Imp/Roach/ROACD3D7",
+        "Sprites/Monsters/Imp/Roach/ROACE3E7",
+        "Sprites/Monsters/Imp/Roach/ROACA3A7",
+        "Sprites/Monsters/Imp/Roach/ROACF3F7",
+        "Sprites/Monsters/Imp/Roach/ROACG3G7"
+      ]
+    },
+    {
+      "id": 94,
+      "actor": "DarkImp",
+      "name": "DARK IMP",
+      "family_id": 0,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 3,
+        "side": 4,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 0,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Imp/DarkImps/DRKIA1",
+        "Sprites/Monsters/Imp/DarkImps/DRKIB1",
+        "Sprites/Monsters/Imp/DarkImps/DRKIC1",
+        "Sprites/Monsters/Imp/DarkImps/DRKID1",
+        "Sprites/Monsters/Imp/DarkImps/DRKIE1",
+        "Sprites/Monsters/Imp/DarkImps/DRKIF1",
+        "Sprites/Monsters/Imp/DarkImps/DRKIG1",
+        "Sprites/Monsters/Imp/DarkImps/DRKIA3A7",
+        "Sprites/Monsters/Imp/DarkImps/DRKIB3B7",
+        "Sprites/Monsters/Imp/DarkImps/DRKIC3C7",
+        "Sprites/Monsters/Imp/DarkImps/DRKID3D7",
+        "Sprites/Monsters/Imp/DarkImps/DRKIE3",
+        "Sprites/Monsters/Imp/DarkImps/DRKIF3",
+        "Sprites/Monsters/Imp/DarkImps/DRKIG3"
+      ]
+    },
+    {
+      "id": 95,
+      "actor": "PyroImp",
+      "name": "PYRO IMP",
+      "family_id": 0,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 3,
+        "side": 4,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 2,
+        "attack": 0,
+        "pain": 1,
+        "death": 2
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Imp/PyroImp/PRIMA1C1",
+        "Sprites/Monsters/Imp/PyroImp/PRIMB1D1",
+        "Sprites/Monsters/Imp/PyroImp/PRIME1",
+        "Sprites/Monsters/Imp/PyroImp/PRIMF1",
+        "Sprites/Monsters/Imp/PyroImp/PRIMG1",
+        "Sprites/Monsters/Imp/PyroImp/PRIMA3C7",
+        "Sprites/Monsters/Imp/PyroImp/PRIMB3D7",
+        "Sprites/Monsters/Imp/PyroImp/PRIMA7C3",
+        "Sprites/Monsters/Imp/PyroImp/PRIMB7D3",
+        "Sprites/Monsters/Imp/PyroImp/PRIME3E7",
+        "Sprites/Monsters/Imp/PyroImp/PRIMF3F7",
+        "Sprites/Monsters/Imp/PyroImp/PRIMG3G7"
+      ]
+    },
+    {
+      "id": 96,
+      "actor": "FeralImp",
+      "name": "FERAL IMP",
+      "family_id": 0,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 3,
+        "side": 4,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 0,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Imp/FeralImp/2ROOA1",
+        "Sprites/Monsters/Imp/FeralImp/2ROOB1",
+        "Sprites/Monsters/Imp/FeralImp/2ROOC1",
+        "Sprites/Monsters/Imp/FeralImp/2ROOD1",
+        "Sprites/Monsters/Imp/FeralImp/2ROOE1",
+        "Sprites/Monsters/Imp/FeralImp/2ROOF1",
+        "Sprites/Monsters/Imp/FeralImp/2ROOG1",
+        "Sprites/Monsters/Imp/FeralImp/2ROOA3A7",
+        "Sprites/Monsters/Imp/FeralImp/2ROOB3B7",
+        "Sprites/Monsters/Imp/FeralImp/2ROOC3C7",
+        "Sprites/Monsters/Imp/FeralImp/2ROOD3D7",
+        "Sprites/Monsters/Imp/FeralImp/2ROOE3",
+        "Sprites/Monsters/Imp/FeralImp/2ROOF3",
+        "Sprites/Monsters/Imp/FeralImp/2ROOG3"
+      ]
+    },
+    {
+      "id": 97,
+      "actor": "FrozenImp",
+      "name": "FROST IMP",
+      "family_id": 0,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 3,
+        "side": 4,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 0,
+        "pain": 1,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Imp/Frozen/BZSNA1.png",
+        "Sprites/Monsters/Imp/Frozen/BZSNB1.png",
+        "Sprites/Monsters/Imp/Frozen/BZSNC1.png",
+        "Sprites/Monsters/Imp/Frozen/BZSND1.png",
+        "Sprites/Monsters/Imp/Frozen/BZSNE1.png",
+        "Sprites/Monsters/Imp/Frozen/BZSNF1.png",
+        "Sprites/Monsters/Imp/Frozen/BZSNG1.png",
+        "Sprites/Monsters/Imp/Frozen/BZSNA3A7.png",
+        "Sprites/Monsters/Imp/Frozen/BZSNB3B7.png",
+        "Sprites/Monsters/Imp/Frozen/BZSNC3C7.png",
+        "Sprites/Monsters/Imp/Frozen/BZSND3D7.png",
+        "Sprites/Monsters/Imp/Frozen/BZSNE3E7.png",
+        "Sprites/Monsters/Imp/Frozen/BZSNF3F7.png",
+        "Sprites/Monsters/Imp/Frozen/BZSNG3G7.png"
+      ]
+    },
+    {
+      "id": 98,
+      "actor": "SoulHarvester",
+      "name": "SOUL HARVESTER",
+      "family_id": 0,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 8,
+        "side": 4,
+        "side_attack": 8
+      },
+      "pack_sounds": {
+        "summon": 2,
+        "attack": 0,
+        "pain": 0,
+        "death": 2
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVA1",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVB1",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVC1",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVD1",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVE1",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVF1",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVG1",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVH1",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVI1",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVJ1",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVK1",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVL1",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVA3A7",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVB3B7",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVC3C7",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVD3D7",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVE3E7",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVF3F7",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVG3G7",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVH3H7",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVI3I7",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVJ3J7",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVK3K7",
+        "Sprites/Monsters/Imp/SoulHarvester/SLHVL3L7"
+      ]
+    },
+    {
+      "id": 99,
+      "actor": "Metalfoot",
+      "name": "METALFOOT",
+      "family_id": 2,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 3,
+        "side": 4,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 1,
+        "pain": 1,
+        "death": 1
+      },
+      "palette_baked": true,
+      "sources": [
+        "Sprites/Monsters/Demon/MetalFoot/SRG2A1C1.lmp",
+        "Sprites/Monsters/Demon/MetalFoot/SRG2B1D1.lmp",
+        "Sprites/Monsters/Demon/MetalFoot/SRG2E1.lmp",
+        "Sprites/Monsters/Demon/MetalFoot/SRG2F1.lmp",
+        "Sprites/Monsters/Demon/MetalFoot/SRG2G1.lmp",
+        "Sprites/Monsters/Demon/MetalFoot/SRG2A3C7.lmp",
+        "Sprites/Monsters/Demon/MetalFoot/SRG2B3D7.lmp",
+        "Sprites/Monsters/Demon/MetalFoot/SRG2C3A7.lmp",
+        "Sprites/Monsters/Demon/MetalFoot/SRG2D3B7.lmp",
+        "Sprites/Monsters/Demon/MetalFoot/SRG2E3.lmp",
+        "Sprites/Monsters/Demon/MetalFoot/SRG2F3.lmp",
+        "Sprites/Monsters/Demon/MetalFoot/SRG2G3.lmp"
+      ]
+    },
+    {
+      "id": 100,
+      "actor": "BloodFiend",
+      "name": "BLOOD FIEND",
+      "family_id": 2,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 1,
+        "side": 4,
+        "side_attack": 1
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 0,
+        "pain": 1,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Demon/BloodFiend/SAR2A1C1",
+        "Sprites/Monsters/Demon/BloodFiend/SAR2B1D1",
+        "Sprites/Monsters/Demon/BloodFiend/SAR2E1",
+        "Sprites/Monsters/Demon/BloodFiend/SAR2A3C7",
+        "Sprites/Monsters/Demon/BloodFiend/SAR2B3D7",
+        "Sprites/Monsters/Demon/BloodFiend/SAR2A7C3",
+        "Sprites/Monsters/Demon/BloodFiend/SAR2B7D3",
+        "Sprites/Monsters/Demon/BloodFiend/SAR2E3"
+      ]
+    },
+    {
+      "id": 101,
+      "actor": "VoidPinky",
+      "name": "VOID PINKY",
+      "family_id": 2,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 3,
+        "side": 4,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 1,
+        "pain": 1,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Demon/Void/NDEMA1.png",
+        "Sprites/Monsters/Demon/Void/NDEMB1.png",
+        "Sprites/Monsters/Demon/Void/NDEMC1.png",
+        "Sprites/Monsters/Demon/Void/NDEMD1.png",
+        "Sprites/Monsters/Demon/Void/NDEME1.png",
+        "Sprites/Monsters/Demon/Void/NDEMF1.png",
+        "Sprites/Monsters/Demon/Void/NDEMG1.png",
+        "Sprites/Monsters/Demon/Void/NDEMA3C7.png",
+        "Sprites/Monsters/Demon/Void/NDEMB3D7.png",
+        "Sprites/Monsters/Demon/Void/NDEMC3A7.png",
+        "Sprites/Monsters/Demon/Void/NDEMD3B7.png",
+        "Sprites/Monsters/Demon/Void/NDEME3.png",
+        "Sprites/Monsters/Demon/Void/NDEMF3.png",
+        "Sprites/Monsters/Demon/Void/NDEMG3.png"
+      ]
+    },
+    {
+      "id": 102,
+      "actor": "GuardianCube",
+      "name": "GUARDIAN CUBE",
+      "family_id": 4,
+      "idle_state": "spawn",
+      "frames": {
+        "idle": 1,
+        "attack": 7,
+        "side": 1,
+        "side_attack": 7
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 0,
+        "pain": 1,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/LostSoul/GuardianCube/CUBEA0",
+        "Sprites/Monsters/LostSoul/GuardianCube/CUBED1",
+        "Sprites/Monsters/LostSoul/GuardianCube/CUBEE1",
+        "Sprites/Monsters/LostSoul/GuardianCube/CUBED3D7",
+        "Sprites/Monsters/LostSoul/GuardianCube/CUBEE3E7"
+      ]
+    },
+    {
+      "id": 103,
+      "actor": "DarkCaco",
+      "name": "DARK CACODEMON",
+      "family_id": 5,
+      "idle_state": "spawn",
+      "frames": {
+        "idle": 1,
+        "attack": 2,
+        "side": 1,
+        "side_attack": 2
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 0,
+        "pain": 0,
+        "death": 1
+      },
+      "palette_baked": true,
+      "sources": [
+        "Sprites/Monsters/Cacodemon/DarkCaco/ENCDA1",
+        "Sprites/Monsters/Cacodemon/DarkCaco/ENCDB1",
+        "Sprites/Monsters/Cacodemon/DarkCaco/ENCDC1",
+        "Sprites/Monsters/Cacodemon/DarkCaco/ENCDA3A7",
+        "Sprites/Monsters/Cacodemon/DarkCaco/ENCDB3B7",
+        "Sprites/Monsters/Cacodemon/DarkCaco/ENCDC3C7"
+      ]
+    },
+    {
+      "id": 104,
+      "actor": "MagmaCac",
+      "name": "INFERNAL CACODEMON",
+      "family_id": 5,
+      "idle_state": "see",
+      "frames": {
+        "idle": 3,
+        "attack": 3,
+        "side": 3,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 1,
+        "pain": 1,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Cacodemon/Magmacac/INFRB1.png",
+        "Sprites/Monsters/Cacodemon/Magmacac/INFRC1.png",
+        "Sprites/Monsters/Cacodemon/Magmacac/INFRD1.png",
+        "Sprites/Monsters/Cacodemon/Magmacac/INFRH1.png",
+        "Sprites/Monsters/Cacodemon/Magmacac/INFRI1.png",
+        "Sprites/Monsters/Cacodemon/Magmacac/INFRJ1.png",
+        "Sprites/Monsters/Cacodemon/Magmacac/INFRB3B7.png",
+        "Sprites/Monsters/Cacodemon/Magmacac/INFRC3C7.png",
+        "Sprites/Monsters/Cacodemon/Magmacac/INFRD3D7.png",
+        "Sprites/Monsters/Cacodemon/Magmacac/INFRH3H7.png",
+        "Sprites/Monsters/Cacodemon/Magmacac/INFRI3I7.png",
+        "Sprites/Monsters/Cacodemon/Magmacac/INFRJ3J7.png"
+      ]
+    },
+    {
+      "id": 105,
+      "actor": "Abaddon",
+      "name": "ABADDON",
+      "family_id": 5,
+      "idle_state": "spawn",
+      "frames": {
+        "idle": 1,
+        "attack": 3,
+        "side": 1,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 1,
+        "pain": 2,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Cacodemon/Abaddon/HED3A1",
+        "Sprites/Monsters/Cacodemon/Abaddon/HED3B1",
+        "Sprites/Monsters/Cacodemon/Abaddon/HED3C1",
+        "Sprites/Monsters/Cacodemon/Abaddon/HED3D1",
+        "Sprites/Monsters/Cacodemon/Abaddon/HED3A3A7",
+        "Sprites/Monsters/Cacodemon/Abaddon/HED3B3B7",
+        "Sprites/Monsters/Cacodemon/Abaddon/HED3C3C7",
+        "Sprites/Monsters/Cacodemon/Abaddon/HED3D3D7"
+      ]
+    },
+    {
+      "id": 106,
+      "actor": "Agathodemon",
+      "name": "AGATHODEMON",
+      "family_id": 5,
+      "idle_state": "see",
+      "frames": {
+        "idle": 3,
+        "attack": 3,
+        "side": 3,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 0,
+        "pain": 1,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Cacodemon/Agathodemon/AGAHB1",
+        "Sprites/Monsters/Cacodemon/Agathodemon/AGAHC1",
+        "Sprites/Monsters/Cacodemon/Agathodemon/AGAHD1",
+        "Sprites/Monsters/Cacodemon/Agathodemon/AGAHB3B7",
+        "Sprites/Monsters/Cacodemon/Agathodemon/AGAHC3C7",
+        "Sprites/Monsters/Cacodemon/Agathodemon/AGAHD3D7"
+      ]
+    },
+    {
+      "id": 107,
+      "actor": "HierophantDemon",
+      "name": "HIEROPHANT",
+      "family_id": 20,
+      "idle_state": "see",
+      "frames": {
+        "idle": 6,
+        "attack": 1,
+        "side": 6,
+        "side_attack": 1
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 0,
+        "pain": 0,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Pains/Hierophant/HIERA1C1",
+        "Sprites/Monsters/Pains/Hierophant/HIERB1D1",
+        "Sprites/Monsters/Pains/Hierophant/HIERA3C7",
+        "Sprites/Monsters/Pains/Hierophant/HIERB3D7",
+        "Sprites/Monsters/Pains/Hierophant/HIERA7C3",
+        "Sprites/Monsters/Pains/Hierophant/HIERB7D3"
+      ]
+    },
+    {
+      "id": 108,
+      "actor": "GhostRevenant",
+      "name": "GHOST REVENANT",
+      "family_id": 17,
+      "idle_state": "see",
+      "frames": {
+        "idle": 6,
+        "attack": 8,
+        "side": 6,
+        "side_attack": 8
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 1,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Revenant/Ghost/GSKLA1D1",
+        "Sprites/Monsters/Revenant/Ghost/GSKLB1E1",
+        "Sprites/Monsters/Revenant/Ghost/GSKLC1F1",
+        "Sprites/Monsters/Revenant/Ghost/GSKLA3D7",
+        "Sprites/Monsters/Revenant/Ghost/GSKLB3E7",
+        "Sprites/Monsters/Revenant/Ghost/GSKLC3F7",
+        "Sprites/Monsters/Revenant/Ghost/GSKLA7D3",
+        "Sprites/Monsters/Revenant/Ghost/GSKLB7E3",
+        "Sprites/Monsters/Revenant/Ghost/GSKLC7F3"
+      ]
+    },
+    {
+      "id": 109,
+      "actor": "Draugr",
+      "name": "DRAUGR",
+      "family_id": 17,
+      "idle_state": "see",
+      "frames": {
+        "idle": 6,
+        "attack": 3,
+        "side": 6,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 0,
+        "pain": 0,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Revenant/Draugr/DRAUA1.png",
+        "Sprites/Monsters/Revenant/Draugr/DRAUB1.png",
+        "Sprites/Monsters/Revenant/Draugr/DRAUC1.png",
+        "Sprites/Monsters/Revenant/Draugr/DRAUD1.png",
+        "Sprites/Monsters/Revenant/Draugr/DRAUE1.png",
+        "Sprites/Monsters/Revenant/Draugr/DRAUF1.png",
+        "Sprites/Monsters/Revenant/Draugr/DRAUG1.png",
+        "Sprites/Monsters/Revenant/Draugr/DRAUH1.png",
+        "Sprites/Monsters/Revenant/Draugr/DRAUI1.png",
+        "Sprites/Monsters/Revenant/Draugr/DRAUA3.png",
+        "Sprites/Monsters/Revenant/Draugr/DRAUB3.png",
+        "Sprites/Monsters/Revenant/Draugr/DRAUC3.png",
+        "Sprites/Monsters/Revenant/Draugr/DRAUD3.png",
+        "Sprites/Monsters/Revenant/Draugr/DRAUE3.png",
+        "Sprites/Monsters/Revenant/Draugr/DRAUF3.png",
+        "Sprites/Monsters/Revenant/Draugr/DRAUG3.png",
+        "Sprites/Monsters/Revenant/Draugr/DRAUH3.png",
+        "Sprites/Monsters/Revenant/Draugr/DRAUI3.png"
+      ]
+    },
+    {
+      "id": 110,
+      "actor": "RevGhoul",
+      "name": "REVENANT GHOUL",
+      "family_id": 17,
+      "idle_state": "see",
+      "frames": {
+        "idle": 6,
+        "attack": 2,
+        "side": 6,
+        "side_attack": 2
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 1,
+        "pain": 0,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Revenant/RevGhoul/GHULA1D1",
+        "Sprites/Monsters/Revenant/RevGhoul/GHULB1E1",
+        "Sprites/Monsters/Revenant/RevGhoul/GHULC1F1",
+        "Sprites/Monsters/Revenant/RevGhoul/GHULJ1",
+        "Sprites/Monsters/Revenant/RevGhoul/GHULK1",
+        "Sprites/Monsters/Revenant/RevGhoul/GHULA3D7",
+        "Sprites/Monsters/Revenant/RevGhoul/GHULB3E7",
+        "Sprites/Monsters/Revenant/RevGhoul/GHULC3F7",
+        "Sprites/Monsters/Revenant/RevGhoul/GHULA7D3",
+        "Sprites/Monsters/Revenant/RevGhoul/GHULB7E3",
+        "Sprites/Monsters/Revenant/RevGhoul/GHULC7F3",
+        "Sprites/Monsters/Revenant/RevGhoul/GHULJ3",
+        "Sprites/Monsters/Revenant/RevGhoul/GHULK3"
+      ]
+    },
+    {
+      "id": 111,
+      "actor": "Incarnate",
+      "name": "INCARNATE",
+      "family_id": 17,
+      "idle_state": "spawn",
+      "frames": {
+        "idle": 1,
+        "attack": 2,
+        "side": 1,
+        "side_attack": 2
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 1,
+        "pain": 0,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Revenant/Incarnate/INCAA1D1",
+        "Sprites/Monsters/Revenant/Incarnate/INCAJ1",
+        "Sprites/Monsters/Revenant/Incarnate/INCAK1",
+        "Sprites/Monsters/Revenant/Incarnate/INCAA3D7",
+        "Sprites/Monsters/Revenant/Incarnate/INCAJ3",
+        "Sprites/Monsters/Revenant/Incarnate/INCAK3"
+      ]
+    },
+    {
+      "id": 112,
+      "actor": "HellSquire",
+      "name": "HELL SQUIRE",
+      "family_id": 16,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 1,
+        "side": 4,
+        "side_attack": 1
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 0,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Hellknight/Hellsquire/VOS2A1C1.png",
+        "Sprites/Monsters/Hellknight/Hellsquire/VOS2B1D1.png",
+        "Sprites/Monsters/Hellknight/Hellsquire/VOS2E1.png",
+        "Sprites/Monsters/Hellknight/Hellsquire/VOS2A3C7.png",
+        "Sprites/Monsters/Hellknight/Hellsquire/VOS2B3D7.png",
+        "Sprites/Monsters/Hellknight/Hellsquire/VOS2A7C3.png",
+        "Sprites/Monsters/Hellknight/Hellsquire/VOS2B7D3.png",
+        "Sprites/Monsters/Hellknight/Hellsquire/VOS2E3.png"
+      ]
+    },
+    {
+      "id": 113,
+      "actor": "CyberKnight",
+      "name": "CYBER KNIGHT",
+      "family_id": 16,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 8,
+        "side": 4,
+        "side_attack": 8
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 0,
+        "pain": 0,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Hellknight/CyberKnight/CBO2A1",
+        "Sprites/Monsters/Hellknight/CyberKnight/CBO2B1",
+        "Sprites/Monsters/Hellknight/CyberKnight/CBO2C1",
+        "Sprites/Monsters/Hellknight/CyberKnight/CBO2D1",
+        "Sprites/Monsters/Hellknight/CyberKnight/CBO2E1",
+        "Sprites/Monsters/Hellknight/CyberKnight/CBO2F1",
+        "Sprites/Monsters/Hellknight/CyberKnight/CBO2A3",
+        "Sprites/Monsters/Hellknight/CyberKnight/CBO2B3",
+        "Sprites/Monsters/Hellknight/CyberKnight/CBO2C3",
+        "Sprites/Monsters/Hellknight/CyberKnight/CBO2D3",
+        "Sprites/Monsters/Hellknight/CyberKnight/CBO2E3",
+        "Sprites/Monsters/Hellknight/CyberKnight/CBO2F3"
+      ]
+    },
+    {
+      "id": 114,
+      "actor": "HellsFury",
+      "name": "HELLS FURY",
+      "family_id": 16,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 3,
+        "side": 4,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 0,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Hellknight/HellsFury/HFRYA1",
+        "Sprites/Monsters/Hellknight/HellsFury/HFRYB1",
+        "Sprites/Monsters/Hellknight/HellsFury/HFRYC1",
+        "Sprites/Monsters/Hellknight/HellsFury/HFRYD1",
+        "Sprites/Monsters/Hellknight/HellsFury/HFRYE1",
+        "Sprites/Monsters/Hellknight/HellsFury/HFRYF1",
+        "Sprites/Monsters/Hellknight/HellsFury/HFRYG1",
+        "Sprites/Monsters/Hellknight/HellsFury/HFRYA3A7",
+        "Sprites/Monsters/Hellknight/HellsFury/HFRYB3B7",
+        "Sprites/Monsters/Hellknight/HellsFury/HFRYC3C7",
+        "Sprites/Monsters/Hellknight/HellsFury/HFRYD3D7",
+        "Sprites/Monsters/Hellknight/HellsFury/HFRYE3",
+        "Sprites/Monsters/Hellknight/HellsFury/HFRYF3",
+        "Sprites/Monsters/Hellknight/HellsFury/HFRYG3"
+      ]
+    },
+    {
+      "id": 115,
+      "actor": "CybruiserKnight",
+      "name": "CYBRUISER KNIGHT",
+      "family_id": 16,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 2,
+        "side": 4,
+        "side_attack": 2
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 0,
+        "pain": 0,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Hellknight/Cybruiser/BRUSA1",
+        "Sprites/Monsters/Hellknight/Cybruiser/BRUSB1",
+        "Sprites/Monsters/Hellknight/Cybruiser/BRUSC1",
+        "Sprites/Monsters/Hellknight/Cybruiser/BRUSD1",
+        "Sprites/Monsters/Hellknight/Cybruiser/BRUSE1",
+        "Sprites/Monsters/Hellknight/Cybruiser/BRUSA3",
+        "Sprites/Monsters/Hellknight/Cybruiser/BRUSB3",
+        "Sprites/Monsters/Hellknight/Cybruiser/BRUSC3",
+        "Sprites/Monsters/Hellknight/Cybruiser/BRUSD3",
+        "Sprites/Monsters/Hellknight/Cybruiser/BRUSE3"
+      ]
+    },
+    {
+      "id": 116,
+      "actor": "Hellrazer",
+      "name": "HELLRAZER TANK",
+      "family_id": 16,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 8,
+        "side": 4,
+        "side_attack": 8
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 3,
+        "pain": 0,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Hellknight/Hellrazer/HFBRA1.png",
+        "Sprites/Monsters/Hellknight/Hellrazer/HFBRB1.png",
+        "Sprites/Monsters/Hellknight/Hellrazer/HFBRC1.png",
+        "Sprites/Monsters/Hellknight/Hellrazer/HFBRD1.png",
+        "Sprites/Monsters/Hellknight/Hellrazer/HFBRE1.png",
+        "Sprites/Monsters/Hellknight/Hellrazer/HFBRF1.png",
+        "Sprites/Monsters/Hellknight/Hellrazer/HFBRA3.png",
+        "Sprites/Monsters/Hellknight/Hellrazer/HFBRB3.png",
+        "Sprites/Monsters/Hellknight/Hellrazer/HFBRC3.png",
+        "Sprites/Monsters/Hellknight/Hellrazer/HFBRD3.png",
+        "Sprites/Monsters/Hellknight/Hellrazer/HFBRE3.png",
+        "Sprites/Monsters/Hellknight/Hellrazer/HFBRF3.png"
+      ]
+    },
+    {
+      "id": 117,
+      "actor": "BruiserDemon",
+      "name": "BRUISER NOBLE",
+      "family_id": 16,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 3,
+        "side": 4,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 0,
+        "pain": 1,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Hellknight/BruiserDemon/BR4SA1",
+        "Sprites/Monsters/Hellknight/BruiserDemon/BR4SB1",
+        "Sprites/Monsters/Hellknight/BruiserDemon/BR4SC1",
+        "Sprites/Monsters/Hellknight/BruiserDemon/BR4SD1",
+        "Sprites/Monsters/Hellknight/BruiserDemon/BR4SK1",
+        "Sprites/Monsters/Hellknight/BruiserDemon/BR4SL1",
+        "Sprites/Monsters/Hellknight/BruiserDemon/BR4SM1",
+        "Sprites/Monsters/Hellknight/BruiserDemon/BR4SA3A7",
+        "Sprites/Monsters/Hellknight/BruiserDemon/BR4SB3B7",
+        "Sprites/Monsters/Hellknight/BruiserDemon/BR4SC3C7",
+        "Sprites/Monsters/Hellknight/BruiserDemon/BR4SD3D7",
+        "Sprites/Monsters/Hellknight/BruiserDemon/BR4SK3K7",
+        "Sprites/Monsters/Hellknight/BruiserDemon/BR4SL3L7",
+        "Sprites/Monsters/Hellknight/BruiserDemon/BR4SM3M7"
+      ]
+    },
+    {
+      "id": 118,
+      "actor": "Cybrufilt",
+      "name": "CYBRUFILT",
+      "family_id": 16,
+      "idle_state": "spawn",
+      "frames": {
+        "idle": 2,
+        "attack": 5,
+        "side": 2,
+        "side_attack": 5
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 0,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Hellknight/Cybrufilt/CYFIA1.png",
+        "Sprites/Monsters/Hellknight/Cybrufilt/CYFIB1.png",
+        "Sprites/Monsters/Hellknight/Cybrufilt/CYFIC1.png",
+        "Sprites/Monsters/Hellknight/Cybrufilt/CYFID1.png",
+        "Sprites/Monsters/Hellknight/Cybrufilt/CYFIA3.png",
+        "Sprites/Monsters/Hellknight/Cybrufilt/CYFIB3.png",
+        "Sprites/Monsters/Hellknight/Cybrufilt/CYFIC3.png",
+        "Sprites/Monsters/Hellknight/Cybrufilt/CYFID3.png"
+      ]
+    },
+    {
+      "id": 119,
+      "actor": "Belphegorr",
+      "name": "BELPHEGOR",
+      "family_id": 16,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 3,
+        "side": 4,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 3,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Hellknight/Belphegor/BOS3A1.png",
+        "Sprites/Monsters/Hellknight/Belphegor/BOS3B1.png",
+        "Sprites/Monsters/Hellknight/Belphegor/BOS3C1.png",
+        "Sprites/Monsters/Hellknight/Belphegor/BOS3D1.png",
+        "Sprites/Monsters/Hellknight/Belphegor/BOS3F1.png",
+        "Sprites/Monsters/Hellknight/Belphegor/BOS3G1.png",
+        "Sprites/Monsters/Hellknight/Belphegor/BOS3H1.png",
+        "Sprites/Monsters/Hellknight/Belphegor/BOS3A3A7.png",
+        "Sprites/Monsters/Hellknight/Belphegor/BOS3B3B7.png",
+        "Sprites/Monsters/Hellknight/Belphegor/BOS3C3C7.png",
+        "Sprites/Monsters/Hellknight/Belphegor/BOS3D3D7.png",
+        "Sprites/Monsters/Hellknight/Belphegor/BOS3F3F7.png",
+        "Sprites/Monsters/Hellknight/Belphegor/BOS3G3G7.png",
+        "Sprites/Monsters/Hellknight/Belphegor/BOS3H3H7.png"
+      ]
+    },
+    {
+      "id": 120,
+      "actor": "LesserCardinal",
+      "name": "LESSER CARDINAL",
+      "family_id": 16,
+      "idle_state": "spawn",
+      "frames": {
+        "idle": 2,
+        "attack": 7,
+        "side": 2,
+        "side_attack": 7
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 0,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Hellknight/LesserCardinal/LCRDA1.png",
+        "Sprites/Monsters/Hellknight/LesserCardinal/LCRDB1.png",
+        "Sprites/Monsters/Hellknight/LesserCardinal/LCRDC1.png",
+        "Sprites/Monsters/Hellknight/LesserCardinal/LCRDD1.png",
+        "Sprites/Monsters/Hellknight/LesserCardinal/LCRDA3.png",
+        "Sprites/Monsters/Hellknight/LesserCardinal/LCRDB3.png",
+        "Sprites/Monsters/Hellknight/LesserCardinal/LCRDC3.png",
+        "Sprites/Monsters/Hellknight/LesserCardinal/LCRDD3.png"
+      ]
+    },
+    {
+      "id": 121,
+      "actor": "Past_ALord",
+      "name": "PAST_ALORD",
+      "family_id": 16,
+      "idle_state": "idle",
+      "frames": {
+        "idle": 4,
+        "attack": 2,
+        "side": 4,
+        "side_attack": 2
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 0,
+        "pain": 0,
+        "death": 1
+      },
+      "palette_baked": true,
+      "sources": [
+        "Sprites/Monsters/Cyberdemon/LordOfAnimosity/XOSSA1",
+        "Sprites/Monsters/Cyberdemon/LordOfAnimosity/XOSSB1",
+        "Sprites/Monsters/Cyberdemon/LordOfAnimosity/XOSSC1",
+        "Sprites/Monsters/Cyberdemon/LordOfAnimosity/XOSSD1",
+        "Sprites/Monsters/Cyberdemon/LordOfAnimosity/XOSSE1",
+        "Sprites/Monsters/Cyberdemon/LordOfAnimosity/XOSSA3A7",
+        "Sprites/Monsters/Cyberdemon/LordOfAnimosity/XOSSB3B7",
+        "Sprites/Monsters/Cyberdemon/LordOfAnimosity/XOSSC3C7",
+        "Sprites/Monsters/Cyberdemon/LordOfAnimosity/XOSSD3D7",
+        "Sprites/Monsters/Cyberdemon/LordOfAnimosity/XOSSE3"
+      ]
+    },
+    {
+      "id": 122,
+      "actor": "Cryocubus",
+      "name": "CRYOCUBUS",
+      "family_id": 18,
+      "idle_state": "see",
+      "frames": {
+        "idle": 6,
+        "attack": 8,
+        "side": 6,
+        "side_attack": 8
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 0,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Mancubus/Cryocubus/HIELA1",
+        "Sprites/Monsters/Mancubus/Cryocubus/HIELB1",
+        "Sprites/Monsters/Mancubus/Cryocubus/HIELC1",
+        "Sprites/Monsters/Mancubus/Cryocubus/HIELD1",
+        "Sprites/Monsters/Mancubus/Cryocubus/HIELE1",
+        "Sprites/Monsters/Mancubus/Cryocubus/HIELF1",
+        "Sprites/Monsters/Mancubus/Cryocubus/HIELG1.png",
+        "Sprites/Monsters/Mancubus/Cryocubus/HIELH1.png",
+        "Sprites/Monsters/Mancubus/Cryocubus/HIELI1",
+        "Sprites/Monsters/Mancubus/Cryocubus/HIELA3A7",
+        "Sprites/Monsters/Mancubus/Cryocubus/HIELB3B7",
+        "Sprites/Monsters/Mancubus/Cryocubus/HIELC3C7",
+        "Sprites/Monsters/Mancubus/Cryocubus/HIELD3D7",
+        "Sprites/Monsters/Mancubus/Cryocubus/HIELE3E7",
+        "Sprites/Monsters/Mancubus/Cryocubus/HIELF3F7",
+        "Sprites/Monsters/Mancubus/Cryocubus/HIELG3G7",
+        "Sprites/Monsters/Mancubus/Cryocubus/HIELH3H7.png",
+        "Sprites/Monsters/Mancubus/Cryocubus/HIELI3I7"
+      ]
+    },
+    {
+      "id": 123,
+      "actor": "CyberMancubus",
+      "name": "CYBER MANCUBUS",
+      "family_id": 18,
+      "idle_state": "see",
+      "frames": {
+        "idle": 6,
+        "attack": 7,
+        "side": 6,
+        "side_attack": 7
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 0,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Mancubus/Cyber/CBM4A1",
+        "Sprites/Monsters/Mancubus/Cyber/CBM4B1",
+        "Sprites/Monsters/Mancubus/Cyber/CBM4C1",
+        "Sprites/Monsters/Mancubus/Cyber/CBM4D1",
+        "Sprites/Monsters/Mancubus/Cyber/CBM4E1",
+        "Sprites/Monsters/Mancubus/Cyber/CBM4F1",
+        "Sprites/Monsters/Mancubus/Cyber/CBM4G1",
+        "Sprites/Monsters/Mancubus/Cyber/CBM4H1",
+        "Sprites/Monsters/Mancubus/Cyber/CBM4A3A7",
+        "Sprites/Monsters/Mancubus/Cyber/CBM4B3B7",
+        "Sprites/Monsters/Mancubus/Cyber/CBM4C3C7",
+        "Sprites/Monsters/Mancubus/Cyber/CBM4D3D7",
+        "Sprites/Monsters/Mancubus/Cyber/CBM4E3E7",
+        "Sprites/Monsters/Mancubus/Cyber/CBM4F3F7",
+        "Sprites/Monsters/Mancubus/Cyber/CBM4G3G7",
+        "Sprites/Monsters/Mancubus/Cyber/CBM4H3H7"
+      ]
+    },
+    {
+      "id": 124,
+      "actor": "JetCubus",
+      "name": "JET CUBUS",
+      "family_id": 18,
+      "idle_state": "spawn",
+      "frames": {
+        "idle": 2,
+        "attack": 8,
+        "side": 2,
+        "side_attack": 8
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 1,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Mancubus/Jetcubi/FJ3TA1",
+        "Sprites/Monsters/Mancubus/Jetcubi/FJ3TB1",
+        "Sprites/Monsters/Mancubus/Jetcubi/FJ3TG1",
+        "Sprites/Monsters/Mancubus/Jetcubi/FJ3TH1",
+        "Sprites/Monsters/Mancubus/Jetcubi/FJ3TF1",
+        "Sprites/Monsters/Mancubus/Jetcubi/FJ3TA3A7",
+        "Sprites/Monsters/Mancubus/Jetcubi/FJ3TB3B7",
+        "Sprites/Monsters/Mancubus/Jetcubi/FJ3TG3G7",
+        "Sprites/Monsters/Mancubus/Jetcubi/FJ3TH3H7",
+        "Sprites/Monsters/Mancubus/Jetcubi/FJ3TF3F7"
+      ]
+    },
+    {
+      "id": 125,
+      "actor": "Augmentotron",
+      "name": "AUGMENTOTRON",
+      "family_id": 19,
+      "idle_state": "see",
+      "frames": {
+        "idle": 6,
+        "attack": 5,
+        "side": 6,
+        "side_attack": 5
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 0,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Arachnotron/Augmentotron/BSP2A1D1",
+        "Sprites/Monsters/Arachnotron/Augmentotron/BSP2B1E1",
+        "Sprites/Monsters/Arachnotron/Augmentotron/BSP2C1F1",
+        "Sprites/Monsters/Arachnotron/Augmentotron/BSP2G1",
+        "Sprites/Monsters/Arachnotron/Augmentotron/BSP2R1",
+        "Sprites/Monsters/Arachnotron/Augmentotron/BSP2H1",
+        "Sprites/Monsters/Arachnotron/Augmentotron/BSP2Q1",
+        "Sprites/Monsters/Arachnotron/Augmentotron/BSP2A3A7",
+        "Sprites/Monsters/Arachnotron/Augmentotron/BSP2B3B7",
+        "Sprites/Monsters/Arachnotron/Augmentotron/BSP2C3C7",
+        "Sprites/Monsters/Arachnotron/Augmentotron/BSP2D3D7",
+        "Sprites/Monsters/Arachnotron/Augmentotron/BSP2E3E7",
+        "Sprites/Monsters/Arachnotron/Augmentotron/BSP2F3F7",
+        "Sprites/Monsters/Arachnotron/Augmentotron/BSP2G3G7",
+        "Sprites/Monsters/Arachnotron/Augmentotron/BSP2R3R7",
+        "Sprites/Monsters/Arachnotron/Augmentotron/BSP2H3H7",
+        "Sprites/Monsters/Arachnotron/Augmentotron/BSP2Q3Q7"
+      ]
+    },
+    {
+      "id": 126,
+      "actor": "Demolitron",
+      "name": "DEMOLITRON",
+      "family_id": 19,
+      "idle_state": "see",
+      "frames": {
+        "idle": 6,
+        "attack": 7,
+        "side": 6,
+        "side_attack": 7
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 3,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Arachnotron/Demolitron/MSPIA1D1.png",
+        "Sprites/Monsters/Arachnotron/Demolitron/MSPIB1E1.png",
+        "Sprites/Monsters/Arachnotron/Demolitron/MSPIC1F1.png",
+        "Sprites/Monsters/Arachnotron/Demolitron/MSPIQ1.png",
+        "Sprites/Monsters/Arachnotron/Demolitron/MSPIR1.png",
+        "Sprites/Monsters/Arachnotron/Demolitron/MSPIA3A7.png",
+        "Sprites/Monsters/Arachnotron/Demolitron/MSPIB3B7.png",
+        "Sprites/Monsters/Arachnotron/Demolitron/MSPIC3C7.png",
+        "Sprites/Monsters/Arachnotron/Demolitron/MSPID3D7.png",
+        "Sprites/Monsters/Arachnotron/Demolitron/MSPIE3E7.png",
+        "Sprites/Monsters/Arachnotron/Demolitron/MSPIF3F7.png",
+        "Sprites/Monsters/Arachnotron/Demolitron/MSPIQ3Q7.png",
+        "Sprites/Monsters/Arachnotron/Demolitron/MSPIR3R7.png"
+      ]
+    },
+    {
+      "id": 127,
+      "actor": "ArachnoJet",
+      "name": "ARACHNOJET",
+      "family_id": 19,
+      "idle_state": "idle",
+      "frames": {
+        "idle": 2,
+        "attack": 1,
+        "side": 2,
+        "side_attack": 1
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 0,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": true,
+      "sources": [
+        "Sprites/Monsters/Arachnotron/Arachnojet/BSFYA1.png",
+        "Sprites/Monsters/Arachnotron/Arachnojet/BSFYB1.png",
+        "Sprites/Monsters/Arachnotron/Arachnojet/BSFYM1.png",
+        "Sprites/Monsters/Arachnotron/Arachnojet/BSFYA3A7.png",
+        "Sprites/Monsters/Arachnotron/Arachnojet/BSFYB3B7.png",
+        "Sprites/Monsters/Arachnotron/Arachnojet/BSFYM3M7.png"
+      ]
+    },
+    {
+      "id": 128,
+      "actor": "Helltron",
+      "name": "HELLTRON",
+      "family_id": 19,
+      "idle_state": "see",
+      "frames": {
+        "idle": 6,
+        "attack": 3,
+        "side": 6,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 0,
+        "pain": 1,
+        "death": 1
+      },
+      "palette_baked": true,
+      "sources": [
+        "Sprites/Monsters/Arachnotron/Helltron/ARACA1D1.png",
+        "Sprites/Monsters/Arachnotron/Helltron/ARACB1E1.png",
+        "Sprites/Monsters/Arachnotron/Helltron/ARACC1F1.png",
+        "Sprites/Monsters/Arachnotron/Helltron/ARACG1.png",
+        "Sprites/Monsters/Arachnotron/Helltron/ARACH1.png",
+        "Sprites/Monsters/Arachnotron/Helltron/ARACA3D7.png",
+        "Sprites/Monsters/Arachnotron/Helltron/ARACB3E7.png",
+        "Sprites/Monsters/Arachnotron/Helltron/ARACC3F7.png",
+        "Sprites/Monsters/Arachnotron/Helltron/ARACA7D3.png",
+        "Sprites/Monsters/Arachnotron/Helltron/ARACB7E3.png",
+        "Sprites/Monsters/Arachnotron/Helltron/ARACC7F3.png",
+        "Sprites/Monsters/Arachnotron/Helltron/ARACG3G7.png",
+        "Sprites/Monsters/Arachnotron/Helltron/ARACH3H7.png"
+      ]
+    },
+    {
+      "id": 129,
+      "actor": "Aracnorb",
+      "name": "ARACNORB",
+      "family_id": 19,
+      "idle_state": "spawn",
+      "frames": {
+        "idle": 1,
+        "attack": 4,
+        "side": 1,
+        "side_attack": 4
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 1,
+        "pain": 0,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Arachnotron/Arachnorb/ACNBA1.png",
+        "Sprites/Monsters/Arachnotron/Arachnorb/ACNBB1.png",
+        "Sprites/Monsters/Arachnotron/Arachnorb/ACNBC1.png",
+        "Sprites/Monsters/Arachnotron/Arachnorb/ACNBD0.png",
+        "Sprites/Monsters/Arachnotron/Arachnorb/ACNBA3A7.png",
+        "Sprites/Monsters/Arachnotron/Arachnorb/ACNBB3B7.png",
+        "Sprites/Monsters/Arachnotron/Arachnorb/ACNBC3C7.png"
+      ]
+    },
+    {
+      "id": 130,
+      "actor": "AracTankPlasma",
+      "name": "PLASMA TANK",
+      "family_id": 19,
+      "idle_state": "see",
+      "frames": {
+        "idle": 3,
+        "attack": 5,
+        "side": 3,
+        "side_attack": 5
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 0,
+        "pain": 1,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Arachnotron/Tanks/ZPTKA1.png",
+        "Sprites/Monsters/Arachnotron/Tanks/ZPTKB1.png",
+        "Sprites/Monsters/Arachnotron/Tanks/ZPTKC1.png",
+        "Sprites/Monsters/Arachnotron/Tanks/ZPTKD1.png",
+        "Sprites/Monsters/Arachnotron/Tanks/ZPTKE1.png",
+        "Sprites/Monsters/Arachnotron/Tanks/ZPTKA3A7.png",
+        "Sprites/Monsters/Arachnotron/Tanks/ZPTKB3B7.png",
+        "Sprites/Monsters/Arachnotron/Tanks/ZPTKC3C7.png",
+        "Sprites/Monsters/Arachnotron/Tanks/ZPTKD3.png",
+        "Sprites/Monsters/Arachnotron/Tanks/ZPTKE3.png"
+      ]
+    },
+    {
+      "id": 131,
+      "actor": "CyberBaron",
+      "name": "CYBER BARON",
+      "family_id": 6,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 6,
+        "side": 4,
+        "side_attack": 6
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 0,
+        "pain": 0,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Baron/Cyber/CBOSA1",
+        "Sprites/Monsters/Baron/Cyber/CBOSB1",
+        "Sprites/Monsters/Baron/Cyber/CBOSC1",
+        "Sprites/Monsters/Baron/Cyber/CBOSD1",
+        "Sprites/Monsters/Baron/Cyber/CBOSE1",
+        "Sprites/Monsters/Baron/Cyber/CBOSF1",
+        "Sprites/Monsters/Baron/Cyber/CBOSA3",
+        "Sprites/Monsters/Baron/Cyber/CBOSB3",
+        "Sprites/Monsters/Baron/Cyber/CBOSC3",
+        "Sprites/Monsters/Baron/Cyber/CBOSD3",
+        "Sprites/Monsters/Baron/Cyber/CBOSE3",
+        "Sprites/Monsters/Baron/Cyber/CBOSF3"
+      ]
+    },
+    {
+      "id": 132,
+      "actor": "Cybrawler",
+      "name": "CYBRAWLER",
+      "family_id": 6,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 8,
+        "side": 4,
+        "side_attack": 8
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 0,
+        "pain": 1,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Baron/Cybrawler/HPALA1",
+        "Sprites/Monsters/Baron/Cybrawler/HPALB1",
+        "Sprites/Monsters/Baron/Cybrawler/HPALC1",
+        "Sprites/Monsters/Baron/Cybrawler/HPALD1",
+        "Sprites/Monsters/Baron/Cybrawler/HPALK1",
+        "Sprites/Monsters/Baron/Cybrawler/HPALL1",
+        "Sprites/Monsters/Baron/Cybrawler/HPALA3",
+        "Sprites/Monsters/Baron/Cybrawler/HPALB3",
+        "Sprites/Monsters/Baron/Cybrawler/HPALC3",
+        "Sprites/Monsters/Baron/Cybrawler/HPALD3",
+        "Sprites/Monsters/Baron/Cybrawler/HPALK3",
+        "Sprites/Monsters/Baron/Cybrawler/HPALL3"
+      ]
+    },
+    {
+      "id": 133,
+      "actor": "HellstormArchon",
+      "name": "HELLSTORM ARCHON",
+      "family_id": 6,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 6,
+        "side": 4,
+        "side_attack": 6
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 0,
+        "pain": 1,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Baron/HellstormArchon/HSARA1C1.png",
+        "Sprites/Monsters/Baron/HellstormArchon/HSARB1D1.png",
+        "Sprites/Monsters/Baron/HellstormArchon/HSARE1S1.png",
+        "Sprites/Monsters/Baron/HellstormArchon/HSARF1T1.png",
+        "Sprites/Monsters/Baron/HellstormArchon/HSARG1U1.png",
+        "Sprites/Monsters/Baron/HellstormArchon/HSARA3C7.png",
+        "Sprites/Monsters/Baron/HellstormArchon/HSARB3D7.png",
+        "Sprites/Monsters/Baron/HellstormArchon/HSARA7C3.png",
+        "Sprites/Monsters/Baron/HellstormArchon/HSARB7D3.png",
+        "Sprites/Monsters/Baron/HellstormArchon/HSARE3S7.png",
+        "Sprites/Monsters/Baron/HellstormArchon/HSARF3T7.png",
+        "Sprites/Monsters/Baron/HellstormArchon/HSARG3U7.png",
+        "Sprites/Monsters/Baron/HellstormArchon/HSARE7S3.png",
+        "Sprites/Monsters/Baron/HellstormArchon/HSARF7T3.png",
+        "Sprites/Monsters/Baron/HellstormArchon/HSARG7U3.png"
+      ]
+    },
+    {
+      "id": 134,
+      "actor": "HellAfrit",
+      "name": "HELL AFRIT",
+      "family_id": 6,
+      "idle_state": "spawn",
+      "frames": {
+        "idle": 4,
+        "attack": 6,
+        "side": 4,
+        "side_attack": 6
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 0,
+        "pain": 1,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Baron/HellAfrit/BFRTA1",
+        "Sprites/Monsters/Baron/HellAfrit/BFRTB1",
+        "Sprites/Monsters/Baron/HellAfrit/BFRTC1",
+        "Sprites/Monsters/Baron/HellAfrit/BFRTD1",
+        "Sprites/Monsters/Baron/HellAfrit/BFRTE1H1",
+        "Sprites/Monsters/Baron/HellAfrit/BFRTF1I1",
+        "Sprites/Monsters/Baron/HellAfrit/BFRTG1J1",
+        "Sprites/Monsters/Baron/HellAfrit/BFRTA3A7",
+        "Sprites/Monsters/Baron/HellAfrit/BFRTB3B7",
+        "Sprites/Monsters/Baron/HellAfrit/BFRTC3C7",
+        "Sprites/Monsters/Baron/HellAfrit/BFRTD3D7",
+        "Sprites/Monsters/Baron/HellAfrit/BFRTE3H7",
+        "Sprites/Monsters/Baron/HellAfrit/BFRTF3I7",
+        "Sprites/Monsters/Baron/HellAfrit/BFRTG3J7",
+        "Sprites/Monsters/Baron/HellAfrit/BFRTE7H3",
+        "Sprites/Monsters/Baron/HellAfrit/BFRTF7I3",
+        "Sprites/Monsters/Baron/HellAfrit/BFRTG7J3"
+      ]
+    },
+    {
+      "id": 135,
+      "actor": "TormentorMind",
+      "name": "TORMENTOR MASTERMIND",
+      "family_id": 21,
+      "idle_state": "see",
+      "frames": {
+        "idle": 6,
+        "attack": 3,
+        "side": 6,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 1,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Mastermind/Tormentor/TRIDA1D1.png",
+        "Sprites/Monsters/Mastermind/Tormentor/TRIDB1E1.png",
+        "Sprites/Monsters/Mastermind/Tormentor/TRIDC1F1.png",
+        "Sprites/Monsters/Mastermind/Tormentor/TRIDG1.png",
+        "Sprites/Monsters/Mastermind/Tormentor/TRIDH1.png",
+        "Sprites/Monsters/Mastermind/Tormentor/TRIDA3D7.png",
+        "Sprites/Monsters/Mastermind/Tormentor/TRIDB3E7.png",
+        "Sprites/Monsters/Mastermind/Tormentor/TRIDC3F7.png",
+        "Sprites/Monsters/Mastermind/Tormentor/TRIDD3A7.png",
+        "Sprites/Monsters/Mastermind/Tormentor/TRIDE3B7.png",
+        "Sprites/Monsters/Mastermind/Tormentor/TRIDF3C7.png",
+        "Sprites/Monsters/Mastermind/Tormentor/TRIDG3G7.png",
+        "Sprites/Monsters/Mastermind/Tormentor/TRIDH3H7.png"
+      ]
+    },
+    {
+      "id": 136,
+      "actor": "SupremeMind",
+      "name": "SUPREME MASTERMIND",
+      "family_id": 21,
+      "idle_state": "spawn",
+      "frames": {
+        "idle": 1,
+        "attack": 8,
+        "side": 1,
+        "side_attack": 8
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 0,
+        "pain": 1,
+        "death": 1
+      },
+      "palette_baked": true,
+      "sources": [
+        "Sprites/Monsters/Mastermind/SupremeMind/SUPRA1.png",
+        "Sprites/Monsters/Mastermind/SupremeMind/SUPRB1.png",
+        "Sprites/Monsters/Mastermind/SupremeMind/SUPRF1.png",
+        "Sprites/Monsters/Mastermind/SupremeMind/SUPRE1.png",
+        "Sprites/Monsters/Mastermind/SupremeMind/SUPRA3.png",
+        "Sprites/Monsters/Mastermind/SupremeMind/SUPRB3.png",
+        "Sprites/Monsters/Mastermind/SupremeMind/SUPRF3.png",
+        "Sprites/Monsters/Mastermind/SupremeMind/SUPRE3.png"
+      ]
+    },
+    {
+      "id": 137,
+      "actor": "CyberMastermind",
+      "name": "CYBER MASTERMIND",
+      "family_id": 21,
+      "idle_state": "see",
+      "frames": {
+        "idle": 6,
+        "attack": 7,
+        "side": 6,
+        "side_attack": 7
+      },
+      "pack_sounds": {
+        "summon": 0,
+        "attack": 3,
+        "pain": 0,
+        "death": 0
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Mastermind/CyberMind/CYMMA1",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMMB1",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMMC1",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMMD1",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMME1",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMMF1",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMMG1",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMMH1",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMMI1",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMMJ1",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMMA3",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMMB3",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMMC3",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMMD3",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMME3",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMMF3",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMMG3",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMMH3",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMMI3",
+        "Sprites/Monsters/Mastermind/CyberMind/CYMMJ3"
+      ]
+    },
+    {
+      "id": 138,
+      "actor": "Arachnophyte",
+      "name": "ARACHNOPHYTE",
+      "family_id": 21,
+      "idle_state": "idle",
+      "frames": {
+        "idle": 2,
+        "attack": 4,
+        "side": 2,
+        "side_attack": 4
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 3,
+        "pain": 3,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Mastermind/Arachnophyte/APYTA1",
+        "Sprites/Monsters/Mastermind/Arachnophyte/APYTB1",
+        "Sprites/Monsters/Mastermind/Arachnophyte/APYTA3A7",
+        "Sprites/Monsters/Mastermind/Arachnophyte/APYTB3B7"
+      ]
+    },
+    {
+      "id": 139,
+      "actor": "AracnorbQueen",
+      "name": "ARACNORB QUEEN",
+      "family_id": 21,
+      "idle_state": "idle",
+      "frames": {
+        "idle": 1,
+        "attack": 4,
+        "side": 1,
+        "side_attack": 4
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 1,
+        "pain": 1,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Mastermind/Arachnorb Queen/ARNQA1",
+        "Sprites/Monsters/Mastermind/Arachnorb Queen/ARNQB1",
+        "Sprites/Monsters/Mastermind/Arachnorb Queen/ARNQC1",
+        "Sprites/Monsters/Mastermind/Arachnorb Queen/ARNQD1",
+        "Sprites/Monsters/Mastermind/Arachnorb Queen/ARNQE1",
+        "Sprites/Monsters/Mastermind/Arachnorb Queen/ARNQA3A7",
+        "Sprites/Monsters/Mastermind/Arachnorb Queen/ARNQB3B7",
+        "Sprites/Monsters/Mastermind/Arachnorb Queen/ARNQC3C7",
+        "Sprites/Monsters/Mastermind/Arachnorb Queen/ARNQD3D7",
+        "Sprites/Monsters/Mastermind/Arachnorb Queen/ARNQE3E7"
+      ]
+    },
+    {
+      "id": 140,
+      "actor": "DarkCybie",
+      "name": "DARK CYBERDEMON",
+      "family_id": 8,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 1,
+        "side": 4,
+        "side_attack": 1
+      },
+      "pack_sounds": {
+        "summon": 2,
+        "attack": 0,
+        "pain": 1,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Cyberdemon/Thamuz/DCYBA1",
+        "Sprites/Monsters/Cyberdemon/Thamuz/DCYBB1",
+        "Sprites/Monsters/Cyberdemon/Thamuz/DCYBC1",
+        "Sprites/Monsters/Cyberdemon/Thamuz/DCYBD1",
+        "Sprites/Monsters/Cyberdemon/Thamuz/DCYBG1",
+        "Sprites/Monsters/Cyberdemon/Thamuz/DCYBA3",
+        "Sprites/Monsters/Cyberdemon/Thamuz/DCYBB3",
+        "Sprites/Monsters/Cyberdemon/Thamuz/DCYBC3",
+        "Sprites/Monsters/Cyberdemon/Thamuz/DCYBD3",
+        "Sprites/Monsters/Cyberdemon/Thamuz/DCYBG3"
+      ]
+    },
+    {
+      "id": 141,
+      "actor": "Annihilator",
+      "name": "ANNIHILATOR",
+      "family_id": 8,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 8,
+        "side": 4,
+        "side_attack": 8
+      },
+      "pack_sounds": {
+        "summon": 3,
+        "attack": 0,
+        "pain": 3,
+        "death": 1
+      },
+      "palette_baked": true,
+      "sources": [
+        "Sprites/Monsters/Cyberdemon/Annihilator/ANNIA1C1",
+        "Sprites/Monsters/Cyberdemon/Annihilator/ANNIB1D1",
+        "Sprites/Monsters/Cyberdemon/Annihilator/ANNIE1",
+        "Sprites/Monsters/Cyberdemon/Annihilator/ANNIF1",
+        "Sprites/Monsters/Cyberdemon/Annihilator/ANNIA3C7",
+        "Sprites/Monsters/Cyberdemon/Annihilator/ANNIB3D7",
+        "Sprites/Monsters/Cyberdemon/Annihilator/ANNIA7C3",
+        "Sprites/Monsters/Cyberdemon/Annihilator/ANNIB7D3",
+        "Sprites/Monsters/Cyberdemon/Annihilator/ANNIE3E7",
+        "Sprites/Monsters/Cyberdemon/Annihilator/ANNIF3F7"
+      ]
+    },
+    {
+      "id": 142,
+      "actor": "CardinalDemon",
+      "name": "GREAT CARDINAL",
+      "family_id": 8,
+      "idle_state": "spawn",
+      "frames": {
+        "idle": 2,
+        "attack": 8,
+        "side": 2,
+        "side_attack": 8
+      },
+      "pack_sounds": {
+        "summon": 1,
+        "attack": 0,
+        "pain": 1,
+        "death": 1
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Cyberdemon/Cardinal/CARDA1.png",
+        "Sprites/Monsters/Cyberdemon/Cardinal/CARDB1.png",
+        "Sprites/Monsters/Cyberdemon/Cardinal/CARDC1.png",
+        "Sprites/Monsters/Cyberdemon/Cardinal/CARDD1.png",
+        "Sprites/Monsters/Cyberdemon/Cardinal/CARDA3.png",
+        "Sprites/Monsters/Cyberdemon/Cardinal/CARDB3.png",
+        "Sprites/Monsters/Cyberdemon/Cardinal/CARDC3.png",
+        "Sprites/Monsters/Cyberdemon/Cardinal/CARDD3.png"
+      ]
+    },
+    {
+      "id": 143,
+      "actor": "QuadSergeant",
+      "name": "QUAD SERGEANT",
+      "family_id": 3,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 3,
+        "side": 4,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 3,
+        "attack": 3,
+        "pain": 1,
+        "death": 3
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Sergeant/QuadSergeant/QSZMA1",
+        "Sprites/Monsters/Sergeant/QuadSergeant/QSZMB1",
+        "Sprites/Monsters/Sergeant/QuadSergeant/QSZMC1",
+        "Sprites/Monsters/Sergeant/QuadSergeant/QSZMD1",
+        "Sprites/Monsters/Sergeant/QuadSergeant/QSZME1",
+        "Sprites/Monsters/Sergeant/QuadSergeant/QSZMF1",
+        "Sprites/Monsters/Sergeant/QuadSergeant/QSZMA3A7",
+        "Sprites/Monsters/Sergeant/QuadSergeant/QSZMB3B7",
+        "Sprites/Monsters/Sergeant/QuadSergeant/QSZMC3C7",
+        "Sprites/Monsters/Sergeant/QuadSergeant/QSZMD3D7",
+        "Sprites/Monsters/Sergeant/QuadSergeant/QSZME3E7",
+        "Sprites/Monsters/Sergeant/QuadSergeant/QSZMF3F7"
+      ]
+    },
+    {
+      "id": 144,
+      "actor": "BFGCommando",
+      "name": "BFG COMMANDO",
+      "family_id": 15,
+      "idle_state": "see",
+      "frames": {
+        "idle": 4,
+        "attack": 3,
+        "side": 4,
+        "side_attack": 3
+      },
+      "pack_sounds": {
+        "summon": 3,
+        "attack": 1,
+        "pain": 3,
+        "death": 3
+      },
+      "palette_baked": false,
+      "sources": [
+        "Sprites/Monsters/Commando/DrillCommando/BFGZA1",
+        "Sprites/Monsters/Commando/DrillCommando/BFGZB1",
+        "Sprites/Monsters/Commando/DrillCommando/BFGZC1",
+        "Sprites/Monsters/Commando/DrillCommando/BFGZD1",
+        "Sprites/Monsters/Commando/DrillCommando/BFGZE1",
+        "Sprites/Monsters/Commando/DrillCommando/BFGZF1",
+        "Sprites/Monsters/Commando/DrillCommando/BFGZA3",
+        "Sprites/Monsters/Commando/DrillCommando/BFGZB3",
+        "Sprites/Monsters/Commando/DrillCommando/BFGZC3",
+        "Sprites/Monsters/Commando/DrillCommando/BFGZD3",
+        "Sprites/Monsters/Commando/DrillCommando/BFGZE3",
+        "Sprites/Monsters/Commando/DrillCommando/BFGZF3"
+      ]
+    }
+  ],
+  "unique_pack_sounds": 143,
+  "unsupported_sounds": [],
+  "source_archive": "C:\\Users\\pvand\\Downloads\\MegaMonsterMix-V1.2.zip",
+  "translation_note": "Palette gradients and tints baked for Godot; spectral opacity lifted to 55% for tabletop readability."
+}

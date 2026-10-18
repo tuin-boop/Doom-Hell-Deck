@@ -1,0 +1,39 @@
+DOOM: HELL DECK - DIVERSE DECK TUNING REPLAY
+13 October 2026
+
+CHANGES
+Monster Mix units and armored units gain 1 base HP. A card in both categories gains only 1 HP total. Applies before level scaling, on both sides.
+Fire and Rocket weakness bonuses reduced from +2 to +1. Base Attack, direct Health hits, splash and retaliation formulas unchanged. Other weakness bonuses remain +2.
+Inspector and Imp description updated to match. Energy, Souls, deck points and copy limits unchanged.
+
+RESULTS (player-side bot; ten distinct decks per style, one match per deck)
+Overall: 56W / 41L / 3D -> 56W / 41L / 3D
+Average turns: 11.98 -> 12.37
+
+Style                   Before                After
+Cheap pressure          6W / 4L / 0D          8W / 1L / 1D
+Balanced                6W / 4L / 0D          6W / 3L / 1D
+Monster mix             2W / 8L / 0D          7W / 3L / 0D
+Shields                 6W / 3L / 1D          5W / 5L / 0D
+Armor                   3W / 6L / 1D          7W / 3L / 0D
+Mythic                  6W / 4L / 0D          2W / 7L / 1D
+Fire                    8W / 2L / 0D          6W / 4L / 0D
+Energy                  5W / 5L / 0D          5W / 5L / 0D
+Rockets                 8W / 2L / 0D          6W / 4L / 0D
+Squad combos            6W / 3L / 1D          4W / 6L / 0D
+
+Finishes: 89 combat; 11 Hell Collapse; 0 timeouts.
+45 paired matches changed outcome.
+
+ASSESSMENT
+The four targeted styles moved in the intended direction: Monster Mix 2 to 7 wins, Armor 3 to 7, Fire and Rockets each 8 to 6.
+Overall balance is not established: Cheap pressure rose to 8 wins, Mythic fell to 2 wins, and Squad combos fell to 4. Mythic performance and cheap pressure are the next priorities for repeated testing across more seeds, before further stat changes.
+
+METHOD AND LIMITS
+Verified identical 100 player lists, 100 CPU lists, match order and seeds against the previous run. All 200 decks remain legal. Real game combat, draw director, level scaling, turn-locked squads and retaliation; no user saves modified.
+Both sides receive the balance changes. Bots can make different decisions after tuning, so a weaker damage type can still win more matches. Ten trials per style are noisy and cannot establish reliable win rates or isolate individual card effects.
+Player bot has event/Soul/revival heuristics; CPU retains its themed unit decks and normal economy. This measures the actual asymmetric game, not a symmetric first-player test.
+Regression checks: smoke suite, retaliation/AI parity, selected roster, deck rules, levels and squads. Full logs retained.
+
+Raw replay: balance-100-distinct-decks-tuned.json
+Baseline: balance-100-distinct-decks.json

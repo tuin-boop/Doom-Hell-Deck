@@ -1,0 +1,17 @@
+MYTHIC / RARE FOLLOW-UP - 14 October 2026
+
+100 fresh completed matches at CURRENT prices: Mythic surcharge +9, Rare +3. Ten Mythic decks (two Mythics each) and ten Rare-heavy decks (at least six Rares, no Mythics). Each plays five identical seeded CPU opponents. Real combat and current draw director, Energy, Souls, squads and retaliation. Normal saves untouched.
+
+Mythic: 24 wins / 25 losses / 1 draws; 49.0% score.
+Individual deck scores (5 matches each): [60.0, 0.0, 20.0, 80.0, 40.0, 50.0, 60.0, 60.0, 60.0, 60.0]
+Mythics seen in hand: 50/50 games; played or reinforced: 48/50 games; 75 total play actions.
+mythic_soul_blocked_turns: 74 (categories can overlap)
+mythic_energy_blocked_turns: 90 (categories can overlap)
+mythic_affordable_turns: 264 (categories can overlap)
+Rare: 33 wins / 15 losses / 2 draws; 68.0% score.
+Individual deck scores (5 matches each): [80.0, 90.0, 80.0, 70.0, 40.0, 40.0, 100.0, 80.0, 40.0, 60.0]
+
+Mean match length: 14.08 rounds. Collapse endings: 25. Timeouts: 0.
+This compares whole decks, not isolated cards. Player bot has Soul Surge/event helpers unavailable to the CPU. Five opponents and ten decks per group limit generalization; repeated matches within decks are not independent card-strength measurements.
+Decision: no price or combat changes. Mythic decks scored 49% and used Mythics in 48/50 games, so the earlier 3/10 sample does not justify a blanket buff. Rare-heavy decks scored 68%; retain their surcharge rather than making them cheaper. This sample does not establish parity between the two groups. If further tuning is desired, investigate individual weak Mythics and the stronger Rare deck packages with new opponents first.
+Raw data: reports/balance-mythic-rare-review-100.json

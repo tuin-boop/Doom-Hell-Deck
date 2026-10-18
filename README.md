@@ -1,0 +1,281 @@
+# DOOM: Hell Deck
+
+A Godot 4 tabletop card battler with four lanes, original Doom sprites, animated cards, monster sounds and an optional side-view battle presentation. There is no walking or level exploration. This is a playable prototype; card balance is still being tuned.
+
+## Windows download
+
+Download the ZIP from [Releases](https://github.com/tuin-boop/Doom-Hell-Deck/releases/latest), extract it, and run **DOOM-Hell-Deck.exe**. No Godot or .NET installation is required.
+
+Place your own **DOOM2.WAD** beside the EXE for the original Doom monster sprites and sounds. The commercial IWAD is not included in the public download or repository. The game also checks the supported Steam installation path, and `DOOM_WAD` can specify another location.
+
+## Screenshots
+
+![Main menu](docs/screenshots/main-menu.png)
+
+| Squad battle | Cacodemon hero ability |
+| --- | --- |
+| ![Squad battle](docs/screenshots/squad-battle.png) | ![Cacodemon swoop](docs/screenshots/hero-ability.png) |
+
+![Side-view Cyberdemon battle](docs/screenshots/side-view-battle.png)
+
+Screenshots show staged in-game moments using the full local asset setup.
+
+## Main menu
+
+The game opens on a title screen with Play, Deck Builder, Choose Character, Options and Quit. During a match, use MENU or Escape to return, then Resume Match to continue with the same cards and health. New Match asks before abandoning the current match. Deck and character changes apply to the next match. Matches remain in memory only; quitting ends the match, while decks and settings stay saved.
+
+Options save master volume, fullscreen and the side-view Battle View setting automatically. Escape backs out of Options, and returns through the deck-building screens.
+
+## Run
+
+Open `project.godot` in Godot 4 and press F6 to run the main scene, or run `Play.ps1`. The launcher uses `godot` on PATH, otherwise the Godot installation in the neighbouring ISODOOMVOXEL project. No C#/.NET SDK is required by this GDScript project.
+
+Original Doom assets are read from the local Steam installation:
+
+`C:/Program Files (x86)/Steam/steamapps/common/Ultimate Doom/base/doom2/DOOM2.WAD`
+
+The loader falls back to `base/DOOM.WAD`. Set the `DOOM_WAD` environment variable to override the path. Doom II supplies the expanded original monster roster. The selected Mega Monster Mix assets have already been extracted into `assets/monsters`; normal play does not require the ZIP or extraction tools.
+
+## Controls and battle rules
+
+- Each match begins with an opening-hand redraw: click any of the five cards to mark it for replacement, then confirm once. Rejected copies return to the deck only after replacements are drawn; another copy of the same card may still appear. Kept cards stay in hand. The CPU also redraws expensive or Soul-cost opening cards, without revealing its hand. Redraws retain the existing draw director and cost no resources.
+- **COMBAT HISTORY** opens a clickable, paginated timeline of revealed events (up to 2,000 per match). Damage details include shields, armour, counters and before/after HP. It is also accessible from victory/defeat screens; history resets on the next match.
+- **ENERGY CURVE** in the Armory or the guided builder's card/review steps charts the current working deck, including duplicate copies and unsaved edits. It shows battle Energy costs, average cost, cheap cards and expensive cards; deck points and Soul requirements remain separate.
+
+- Drag a card from your hand to a friendly lane, or click the card then click a lane. Drag event/weapon cards onto the table to cast them. Right-click or Escape cancels selection.
+- Hover a card to inspect its abilities, damage type, weaknesses, resistances and level. Cards you cannot afford are darkened.
+- Space or **END TURN** resolves the player attacks, CPU deployments and CPU attacks. The CPU's future cards and intent remain hidden.
+- Unblocked attacks damage the opposing controller's **Health**. Unit **HP** is separate. A match starts with 30 player Health; the opposing commander gains up to 10 additional Health across wins.
+- Decks contain 20 cards. Each side starts with five cards, draws two per round, and has a six-card hand limit. Discard reshuffles when the deck runs out. A full hand does not consume a draw.
+- Start with 3 Energy. Maximum Energy increases every second round to 8 and refills each round. Kills grant the player Souls; **SURGE** spends 3 Souls for 2 Energy.
+- Newly deployed units wait through their first attack phase. Only Spectre and its existing rarity variants have Ambush. Resurrection and generated tokens also wait.
+- Weakness adds 2 damage; resistance subtracts 1, with minimum damage 1. A shield blocks its next hit. Armor reduces each unblocked hit by 1, also to a minimum of 1.
+- Arch-vile can spend 3 Souls to resurrect a fallen unit, with a two-turn cooldown. Carmack shields adjacent allies on deployment. Romero grants an extra Soul on his kills.
+- BFG costs 6 Energy and deals 4 damage to each enemy unit. It and Medikit exhaust once per copy per match. Medikit restores up to 6 Health. Soul Harvest costs 1 Energy for 3 Souls.
+
+Winning grants credits and a choice of three collection rewards. Collection, deck, credits and wins are stored in Godot's `user://collection.json`. Current prototype collections grant three copies of every card, including newly added cards, so they can be tested without grinding. Existing deck choices and progression are preserved when collections expand. Deck changes apply to the next match.
+
+## Armory and selected monsters
+
+The Armory contains **145 collection cards**: the original 25 cards, 57 original-monster rarity variants, and the user's 63 selected Mega Monster Mix actors. Original IDs 0-81 remain unchanged; selected actors occupy IDs 82-144. Old saves gain three copies of each new card without changing their decks, wins or credits.
+
+Use **ARMORY > NEW 63** to filter to the new monsters. **USE MIX STARTER** explicitly loads a 20-card sample deck containing ice and cyber squad pieces. This never replaces a saved deck automatically. Remove a copy before adding another when the deck is full; **SAVE DECK / RETURN** requires exactly 20 cards.
+
+All 63 selected actors are listed in `scripts/selected_roster.tsv`, including Helmet Man, Akimbo Zombie, Cryogenic Scientist, the selected Imp variants, cyber bruisers, Cacodemons, Revenants, Mancubi, Arachnotrons, Barons, Masterminds and Cyberdemons. Their card stats and abilities are defined in `scripts/monster_roster.gd`. Exact actor IDs, asset source paths and import coverage are recorded in `reports/selected-monsters-import.json`.
+
+The selected pack provides **1054 front/side idle and attack frames and 143 sound clips**. Actor palette translations are baked into sprites; ghost opacity is lifted for readability on the dark board. Appropriate original Doom sounds fill events without an extractable custom pack sound. Native projectile sprites are used where importable; other attacks retain Doom fireball, plasma and rocket fallbacks. Source-mod Doom damage and Health values are replaced with card-game stats, not copied literally.
+
+Rebuild selected assets with `scripts/import_selected_monsters.py`, using Python with Pillow, ffmpeg, the original local ZIP and Doom II IWAD. The importer reads DECORATE/SNDINFO as data and never executes mod scripts. The original ZIP is not modified.
+
+## Match levels and Prism cards
+
+Levels belong to drawn copies during a match, not persistent collection progression. Held cards keep their level and cost, so holding one is a decision about timing and combinations. Recycled copies receive a fresh roll without compounding previous upgrades.
+
+| Round | Normal unit levels |
+|---|---|
+| 1 | Level 1 |
+| 2-4 | Level 1, with 25% chance of level 2 |
+| 5-8 | Levels 2-5 |
+| 9-14 | Levels 3-7 |
+| 15 onward | Levels 5-9 |
+
+Being at least 8 Health behind gives a 25% chance of one additional level, capped at 9. Both sides use the same rules. No more than two level 8+ cards occur in a rolling five unit draws.
+
+Level milestones add HP, modest attack and Energy cost, capped at 8 Energy. Multi-strike units gain at most 1 attack from levels. Level 5 adds another resistance. Weapons and events do not level. Level variants never enter collection saves or rewards.
+
+**Level 10 / Prism** has a 0.3% chance per eligible unit draw from round 12, at most once per side per match and subject to the high-level streak cap. Comeback assistance never increases its odds. It adds a Prism name, animated rainbow border, multicolour arrival particles and 1 additional damage against units.
+
+Original-monster Rare variants have a first-hit shield, Elite variants have armor, and Mythic variants have an extra strike and a 2-Soul cost. Rarity and match level are distinct systems.
+
+## Reinforcement and squads
+
+Drag a compatible monster onto an occupied friendly lane to reinforce it once. Monsters of the same family reinforce each other. Cross-family groups include Zombieman/Shotgun Guy/SS, Pinky/Spectre and Baron/Hell Knight. The drawn supporting card costs its full Energy/Souls and enters discard. Tokens cannot receive reinforcement.
+
+The resident retains its identity, rarity, readiness, damage already taken, shield state and cooldown. It gains 1 attack and 2 current/max HP and adopts the higher level. Reinforcement does not refresh a shield or grant an extra attack.
+
+The **SQUADS / LEVELS** button lists **18 formations across two pages**. Members must occupy distinct lanes, in any order, and be alive together. Only members receive the bonus. It locks onto those units when End Turn starts and lasts through that combat even if a teammate dies. CPU squads formed during deployment lock before CPU attacks. Bonuses are recalculated after combat; replacements do not inherit a dead member's locked bonus. Active members have animated rainbow borders, glow and SQUAD +1 labels. This does not bypass summon delay. Identical bonus types do not stack. New monsters count as their original family for legacy formations.
+
+Legacy formations: Siege Crew (Bruiser + Chaingunner + Mancubus), Dead Patrol, Hellfire Battery, Night Hunt, Sky Swarm, Blood Brothers, Rocket Choir, Plasma Web, Iron Legion, Soul Coven, UAC Strike Team and Hell Gate Guard. Bruiser means Hell Knight or Baron of Hell. Exact recipes and effects are shown in the guide.
+
+Selected-monster formations:
+
+| Squad | Members |
+|---|---|
+| Cryogenic Cell | Cryogenic Scientist + Frost Imp + Cryocubus |
+| Cyber Siege | Cyber Knight + Tech Gunner + Cyber Mancubus |
+| Akimbo Patrol | Akimbo Zombie + Akimbo Commando + Quad Sergeant |
+| Void Choir | Void Pinky + Dark Cacodemon + Ghost Revenant |
+| Heavy Metal | Metalfoot + Minigunner + Demolitron |
+| Cardinal Court | Lesser Cardinal + Great Cardinal + Hierophant |
+
+Squads grant either 1 attack or 1 additional damage against units. Active cards display a link badge, and forming a squad produces a particle effect. The shared AI evaluates formation damage and reinforcement, plus a small value for holding missing combo pieces.
+
+## New monster traits
+
+- **Ice / Chill:** Cryogenic Scientist, Frost Imp and Cryocubus reduce the damaged main target's attack by 1, minimum 1, for its next complete attack phase. Shields prevent chill; it does not stack; summon delay does not consume it.
+- **Drain:** Blood Fiend, Tentacle Commando and Revenant Ghoul heal their controller by 1 per damaging main hit, including direct Health attacks. Shielded hits do not heal. Applies to both factions.
+- **Soul Harvester:** player-controlled kills grant one extra Soul. The CPU does not currently have Soul abilities.
+- Other additions use armor, first-hit shields, multi-strike, homing, splash and death-spawn rules. Large cards are priced for the current 8-Energy ceiling.
+
+## CPU and draw director
+
+The CPU uses a 20-card deck, real hand, discard and Energy budget. It can play multiple cards and reinforce occupied lanes. Bounded lookahead considers survival, damage types, shields, armor, homing, splash, lethal attacks, squads, chill and drain. Six slots in each encounter deck use selected monsters, varying with wins while maintaining a cost curve. The AI does not read the player's hidden hand. CPU event cards and Soul abilities are not implemented.
+
+Both sides have independent seeded draw directors with identical rules. The director selects only copies present in its own pile. When ordinary alternatives remain, it limits powerful-card streaks, prefers an ordinary draw when two powerful cards are held, discourages consecutive Mythics and repeated copies, and gives mild relief after a powerful-card drought. History survives reshuffles and resets on a new match. If no ordinary alternative exists, a legal draw is still allowed. Round-based level rolls are applied after selecting a copy.
+
+These rules smooth streaks; they do not guarantee equal deck strength or a comeback.
+
+## Hell Collapse
+
+From round 15, both controllers take simultaneous Health damage each round: 1 at rounds 15-17, 2 at 18-20, 3 at 21-23, 4 at 24-26 and 5 from round 27. Lethal damage is checked after each simultaneous tick. If both reach zero together, the match is a draw without win rewards. The HUD shows the countdown and current pressure.
+
+This prevents endless recycling, but the earlier 100-match test found too much reliance on Collapse. Levels, reinforcement, squads and the expanded roster were added afterward and need fresh balance testing. Historical reports describe the builds tested at that time.
+
+## Presentation and audio
+
+Tiny5 pixel text, a supplied hellscape background, card lift/tilt/slam effects, rarity borders, animated artwork, Doom projectiles, hit flashes and destruction particles keep play on the tabletop. Unaffordable cards darken while retaining a readable price.
+
+**BATTLE VIEW: ON/OFF** toggles cinematic clashes and is saved separately in `user://settings.cfg`. During a monster-versus-monster attack, board cards dissolve into embers, enlarged side-facing monsters fight on a shared horizontal ground line, and surviving cards reform. Unblocked attacks on either controller's Health stay on the card table. The toggle cannot change mid-attack and does not change combat rules.
+
+Original attacks use front rotation 1 or nondirectional rotation 0; cinematic sprites use side rotation 3, including mirrored paired lumps. First attacks have at least a 0.60-second wind-up, 0.38-second impact hold and 0.30-second return. Bullet/projectile travel adds 0.28/0.44 seconds. Follow-up strikes are shorter. The attacker returns before the defender performs its full counter animation, projectile, impact and recovery; cards reform afterward. Creatures without side art retain their available fallback portrait.
+
+The WAD loader decodes the original DMX sound bank. Independent audio voices allow attacks, impacts and monster cries to overlap; simultaneous duplicate splash sounds are coalesced. Summoning uses monster sight sounds, attacks use weapon/monster sounds, and wounded or destroyed units play pain/death sounds. Selected pack sounds extend this bank.
+
+## Validation and captures
+
+Replace `Godot` below with your installed executable path. All test modes protect normal collection saves.
+
+```text
+Godot --headless --path . -- --smoke-test
+Godot --headless --path . --fixed-fps 60 --script scripts/levels_test.gd -- --balance-test
+Godot --headless --path . --fixed-fps 60 --script scripts/selected_roster_test.gd -- --balance-test
+Godot --headless --path . --fixed-fps 60 --script scripts/balance_test.gd -- --balance-test
+```
+
+The smoke suite covers combat, input/dragging, summons, audio, original rarity variants, migration, rewards and cinematic parity. Level tests cover distribution, all formations, reinforcement and CPU behaviour. Selected-roster tests deploy and attack with every selected actor, validate four animation banks and audio, and check level-10 identity, old saves, chill, shield blocking, drain, Soul Harvester, filtered Armory, sample deck and CPU decks.
+
+The balance runner normally plays 50 matches across five decks with ten shared seeds. `--holdout` uses a separate seed set; `--hundred` plays 100 matches with twenty shared seeds. Reports are written to `reports/balance-final-training.json`, `balance-final-holdout.json` or `balance-100-matches.json`. The bots use real battle code, accelerated animations, shared unit-placement search and player-only event heuristics. This is an asymmetric encounter test, not a human difficulty estimate. Existing HTML/CSV reports are historical snapshots, not automatically regenerated prose.
+
+Capture a rendered screen using `--path . -- --capture`. Add these flags:
+
+- `--selected-pack`: selected monster battle showcase.
+- `--selected-pack --pack-armory`: the NEW 63 Armory filter.
+- `--levels`: level cards and rainbow Prism borders.
+- `--combo-guide`: formation guide.
+- `--showcase --effects`: projectile/attack effects.
+- `--cinematic`: side-view monster clash.
+- `--armory`, `--founders`, `--new-roster`, `--variants`, `--summons`, `--drag-demo` or `--inspect`: earlier feature showcases.
+
+Screenshots are saved under `captures/`.
+
+## Monster catalogue
+
+Open `reports/monster-catalogue/index.html` for 552 pictured Mega Monster Mix entries across 18 families. Search, filter, select favourites and copy/download the shortlist. It includes concrete summoned and alternate forms; abstract bases and invisible spawners are excluded. Palette/effect-dependent catalogue previews are labelled. `monsters.csv` and `monsters.json` preserve actor IDs and source references.
+
+The 63 shortlisted monsters are now playable; the remaining catalogue entries have not been added. Rebuild the catalogue with `scripts/build_monster_catalogue.py` using Python/Pillow and the original local ZIP/IWAD. No archive script is executed.
+
+
+
+## Saved decks and deck-building rules
+
+Open **Armory ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ My Decks** to create, rename, edit, select or delete up to eight decks. **New Empty Deck** asks for a name; **UAC Starter** and **Monster Mix Starter** create complete decks. Delete asks for confirmation and keeps at least one deck. **Show Deck Cards** filters the Armory to the cards currently included. Incomplete decks can be saved as drafts; only legal decks can be selected for battle. Changes apply next match.
+
+Every deck uses exactly **20 cards** and at most **120 deck points**. Points are a construction limit, separate from Energy spent during battle. Each card costs `2 + Energy + rarity surcharge`: Common +0, Rare +3, Epic +5, Legendary/Elite +6, Mythic +9. Copy limits are 3 Common, 2 Rare and 1 of every other rarity, also limited by copies owned. A deck can contain at most 6 Epic/Legendary/Elite/Mythic cards combined, including at most 2 Mythics. Match levels are earned through draws and cannot be preloaded into decks. These are initial deck-building limits, not a claim of finished match balance.
+
+Existing saves migrate without losing credits, collection or the old deck. Old decks that violate the new rules stay available as drafts, with a legal starter available for battles. Drafts and names persist across restarts. With eight invalid drafts, the game uses its built-in starter until a legal deck is selected.
+
+CPU decks use five squad themes (Cryogenic Cell, Cyber Siege, Akimbo Patrol, Void Choir and Heavy Metal), retain their three-card combo, and vary supporting units within an Energy curve. CPU lists obey the same construction rules. Tests generate 100 seeded CPU lists and check their legality, squad membership and reproducibility; these are deck-generation checks, not 100 simulated matches.
+
+
+Armory **Deck Combos** evaluates the working deck, including unsaved edits. Green names are included, red names are missing, and rainbow recipes have all their pieces in the deck. Each recipe lists missing members; click it to filter the Armory to matching cards, then use **Clear Squad Filter** to return. This does not claim the bonus is active in battle: members still need to be drawn and deployed together. CPU deck generation has a 35% chance to look for a legal support-card swap that increases its number of complete combos while preserving its core three-card theme. Its combat planner already evaluates squad damage and held combo pieces.
+
+
+## Retaliation
+
+Every direct monster attack receives one counter from its targeted defender: **half the defender's current Attack, rounded up**. Snapshot Attack before the hit, including reinforcement, squad attack bonuses and Chill. The counter happens even if the defender dies or blocks the hit with a shield. Counter damage ignores armor. A shield is consumed to absorb 1 counter damage; it still blocks a normal incoming hit completely. Weakness/resistance and Prism damage bonuses are not added to counter damage. Counter damage does not trigger another counter, splash, drain, Chill or special kill bonuses. Normal destruction and death-spawn rules still apply. Every strike can provoke a counter; an attacker killed by a counter loses its remaining strikes. Direct controller Health attacks, splash recipients and events such as BFG do not provoke counters. Both factions follow the same rules, and the CPU predicts counter damage when choosing moves. Combat displays a COUNTER label and impact effect.
+
+
+Balance tuning after the first retaliation/squad sample: Mythic unit Soul cost is now **2**, with Energy costs unchanged. Minigunner costs **3 Energy** (was 4), Cryocubus **4** (was 5), and Cyber Mancubus **5** (was 6); deck-point costs follow those changes. Armor still reduces normal attacks by 1 but cannot reduce retaliation. Shields still block normal hits, but consume themselves to absorb only 1 retaliation damage. Both sides and CPU predictions use these rules.
+
+
+The balance harness also supports `--balance-test --diverse-hundred`: 100 distinct legal player-side decks across ten styles, one match each, versus 100 distinct seeded CPU lists. It uses fresh match seeds 2026101800-2026101899 and saves `reports/balance-100-distinct-decks.json`. Each test deck has at least five units costing at most 2 Energy. Styles receive ten samples each; this is broad coverage, not a reliable individual-deck win rate. Full card lists and runtime card definitions are saved with the results.
+
+
+### Repeated balance audits
+
+Current durability tuning adds 1 base HP to selected Monster Mix units and armored units, once per card even when both conditions apply. Fire and Rocket weakness bonuses are +1; other damage types receive +2 against their weakness. Normal damage, direct Health attacks and retaliation still use their existing rules.
+
+Run both independent audit shards with `--balance-test --audit --shard=0 --audit-tag=baseline` and `--balance-test --audit --shard=1 --audit-tag=baseline` through `scripts/balance_test.gd`. Together they test the existing 100 distinct lists five times each against the same five seeded CPU lists (500 matches). Add `--fresh --audit-tag=fresh` to each shard for 100 newly generated lists and unseen match seeds. These commands do not modify normal saves.
+
+Run `python scripts/report_balance_audit.py baseline fresh` afterward to validate list legality and opponent coverage and write the comparison report. The practical screening target is 40-70% score per style (draws count half), no timeouts, at most 10% draws and at most 20% Hell Collapse finishes. It is an automated prototype playtest target, not a guarantee for every custom deck or human matchup.
+
+For a second opponent sample, add `--audit-round=2` and use distinct tags `baseline-r2` / `fresh-r2`. This preserves the lists and adds 1000 to match seeds. Compare all four batches with `python scripts/report_balance_audit.py baseline fresh baseline-r2 fresh-r2`; the report retains every batch and adds pooled results, without mixing different card definitions.
+
+Latest completed audit (13 October 2026): 2,000 games across 200 distinct player-side decks and 20 seeded CPU lists, covering all five CPU formations. Pooled style scores were 54.8-64.8% (draws count half); the final 500-game batch also passed independently. There were 47 draws, zero timeouts, and 255 Hell Collapse finishes; average length was 12.70 rounds. Current stats were retained after validation. Full results and limitations: `reports/balance-audit-report.txt`.
+
+### Save a hand card for a squad
+
+Right-click a card in your hand to toggle a cyan **SAVED FOR SQUAD** reminder. Each duplicate copy can be marked separately, including unaffordable cards. The marker stays with that copy across turns and hand rearrangements. It is a reminder, not a play lock: you may still drag the card to play or reinforce, consuming its marker. A new match clears all markers. Right-click during a drag still cancels the drag.
+
+### Squad Starter and visible CPU reinforcement
+
+Armory > My Decks > Squad Starter creates a separate 20-card preset with affordable repeated units and five complete squad recipes. Use Deck selects it for the next match; Edit Cards and Rename let you customize it. Existing decks are preserved. In 50 paired CPU matchups it won 36 games (13 losses, 1 draw), versus 26 wins for the original UAC Starter (21 losses, 3 draws). See `reports/starter-and-reinforcement-report.txt` for the sample and limitations.
+
+CPU reinforcements now reveal the supporting card, pause for identification, and move onto their highlighted target before applying the bonus. Both monster names are shown. No hidden cards are revealed ahead of the committed move.
+
+### Attack presentation timing and pack projectiles
+
+Attacks now use at least 0.60 seconds of anticipation (0.42 on repeat strikes), extending for longer frame sequences, plus longer projectile travel and recovery. Minigunner includes its previously omitted MissileLoop E/F frames and shows four timed tracers per strike with repeated attack sounds. Its three actual strikes, damage and retaliation rules are unchanged. The pack importer extracts native front/side projectile and impact sprites for 46 selected monsters, including Dark/Frost/Pyro Imps and the Minigunner; other attacks retain fallbacks. These sprites are read as data, without executing mod code.
+
+
+### Wolfenstein bosses
+
+Three cards from the supplied Wolfenstein archives are appended as collection IDs 145Ã¢â‚¬â€œ147. Existing decks and collection progress are preserved; old collections receive the new cards. Find them at the end of the Armory, including the NEW 66 filter. CPU deck generation can select them under the existing deck rules.
+
+- **Mecha-Hitler**: Legendary, 7 Energy, 2 Attack, 7 Health, two attacks and Armor 1. The first hit that reaches half starting Health breaks his suit, discards excess damage and leaves him at half Health (rounded up). He then uses the unarmored sprites and has no armor. Reinforcement never restores the suit. Shields block before this rule; retaliation and splash can break the suit too. Later hits can kill normally. CPU simulations share the same damage rule.
+- **Dr. Schabbs**: Rare, 3 Energy, 2 Attack, 4 Health. Uses his rotating needle projectile; an unshielded hit applies the existing -1 Attack debuff for the target's next combat phase.
+- **Hans Grosse**: Epic, 4 Energy, 2 Attack, 6 Health. Twin chaingun attacks and Bullet resistance.
+
+All three have front/side idle and attack animations, original summon/attack/death audio, and levels 1Ã¢â‚¬â€œ10. Mecha-Hitler's unarmored form belongs to the same card. Rebuild assets with `scripts/import_wolf_bosses.py`; archive scripts are read as data, never executed. Supplied credits are preserved under `assets/wolf_bosses/credits`. Validation: `scripts/wolf_roster_test.gd` with `--balance-test`; optional `--visual-test` captures the roster. These are initial card costs, not a new statistical balance claim.
+
+Demolitron uses its Missile2 minigun sprites and chaingun audio: 4 Energy, 2 Attack, 6 Health at level 1, two bullet barrages with alternating barrel tracers and no splash. Each barrage resolves one hit and one counter. Squad bonuses remain unchanged.
+
+
+### Guided deck builder
+
+Open **Armory > My Decks > Guided Deck Builder**. Choose up to three squads (optional), pick suggested cards using the rarity filters, then review and name the new deck. Click a picked name to remove one copy. Hover over a suggested card for its ability. Suggestions prioritize missing squad roles and a mix of early units, mid-cost fighters and heavier threats; they enforce ownership, copy limits, rarity caps and the 120-point budget. “Fill With Suggestions” fills available slots without replacing your choices. Suggestions are starting points, not a promise of an optimal deck.
+
+The review screen shows complete/missing chosen squads, cheap-unit count and premium count. You can save an incomplete draft, return to Edit Cards in the Armory, rename it, and explicitly choose Use Deck when ready. Cancelling the guide creates no deck; saving creates a separate entry without overwriting existing decks or changing the active battle deck. The library still holds up to eight decks. Tests: `scripts/deck_guide_test.gd` covers all 18 squad seeds, fill, ownership, filters, UI additions/removals, naming and activation.
+
+
+### Rarity budget update (14 October 2026)
+Premium-heavy selections may exhaust 120 points before 20 cards. They remain unfinished drafts and cannot enter battle. The guided builder separates deck points from battle Energy on every suggestion and picked row, shows the remaining budget and rarity caps, and calculates the cheapest finish. Auto-fill preserves manual choices and reserves completion budget when possible. Existing over-budget decks remain saved drafts; the refreshed UAC starter costs 95 points. Generated CPU decks obey the same rules. Combat stats and Energy are unchanged. Checks: deck_budget_test.gd, deck_test.gd, deck_guide_test.gd, combat smoke tests, and --budget-hundred (100 distinct decks/matches).
+
+## Commanders
+
+Choose Ashfang (Imp), Oculus (Cacodemon), Iron Tyrant (Cyberdemon), Goremaw (Pinky), or Captain Graves (Marine). The character chooser opens the first time you launch with no saved character. Click CHANGE CHARACTER below your portrait to change the selection for the next match. Each match randomly picks one of the other four commanders as your opponent; the opponent portrait and name appear beside their Health at the top.
+
+Each commander now has a hero power costing **5 Souls, once per round**. Click your portrait then an enemy card or enemy Health, or drag the portrait to that target. Right-click or Escape cancels without spending Souls. Hover the portrait for the rules. No friendly fire or retaliation; normal unit shields and armour apply, and base damage does not add type weaknesses. The CPU earns one Soul for each player unit killed and uses the same powers and costs before its attacks. Selection is saved with your collection; changing it during a match applies next match.
+
+| Commander | Power |
+| --- | --- |
+| Ashfang | Hellfire Hex: 3 damage; surviving original unit loses 1 ATK for its next attack phase. |
+| Oculus | Swoop and Bite: 3 damage; heal your hero for 1. |
+| Iron Tyrant | Siege Barrage: 2 to a unit and each adjacent unit, or 3 to the opposing hero. |
+| Goremaw | Bone Crusher: 4 to a unit, or 2 to the opposing hero. |
+| Captain Graves | Rocket Strike: 3 to a unit plus 1 to adjacent units, or 3 to the opposing hero. |
+
+These powers have functional and animation tests, but are new balance changes; earlier balance reports predate hero powers.
+
+When your power becomes available, your portrait briefly wiggles with a purple pulse and POWER READY label. The reminder repeats every 20 seconds of idle play while affordable and unused; menus, targeting and combat pause it. Both heroes shake and emit short-lived pixel blood when their Health is damaged, including direct attacks, hero powers and Hell Collapse. Reactions follow talking or attacking portraits and do not consume combat randomness.
+
+Battle announcements and large headings use the original red STCFN message glyphs decoded from your local Doom WAD. Animated text uses linear filtering, eased entrances, staggered letters and subtle waves. Small stats retain Tiny5 for readability. Opposing commanders enlarge near the centre with a slight random offset and tilt, speak in larger red lettering, and follow a curved return path to their Health display and have individual opening, advantage, danger, victory and defeat lines. Mid-match reactions have a 12-second cooldown and each situation triggers once per match; results always receive a final line. This presentation consumes no combat randomness and adds no waits to combat. Missing WAD glyphs fall back to the readable UI font.
+
+
+## Asset credits
+
+This is an unofficial fan-made prototype. Doom and its original characters, artwork and sounds belong to their respective owners. Additional monster art and sounds originate from Mega Monster Mix and the supplied Wolfenstein boss packs; included pack credits are retained under `assets/wolf_bosses/credits`. Tiny5 font licensing is included with the font assets. No blanket license is granted here for third-party assets.
+
+## Export
+
+Developed and tested with Godot 4.7.2. Install the matching Windows export template and point the preset's custom release template at `windows_release_x86_64.exe` (or use the installed default template). **Windows Share** excludes the local IWAD and documentation captures; **Windows Demo** can include local runtime data. Export presets embed the project data in the EXE.

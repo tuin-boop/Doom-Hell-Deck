@@ -1,0 +1,33 @@
+DOOM: HELL DECK - 100 DISTINCT DECKS / 100 MATCHES
+13 October 2026
+
+Player-side bot: 56 wins; CPU: 41 wins; draws: 3.
+Average length: 11.98 turns; median 12; range 8-18.
+Finishes: 90 combat, 10 Hell Collapse, 0 round-limit timeouts.
+Card coverage: 144 of 145 collection cards included in the player-side test decks.
+Deck points: 113-120; mean 119.7 / 120.
+
+STYLE RESULTS (ten DIFFERENT decks per row; one match per deck)
+Style                 Wins Losses Draws  Average turns
+Cheap pressure          6      4     0      11.70
+Balanced                6      4     0      10.80
+Monster mix             2      8     0      12.70
+Shields                 6      3     1      11.70
+Armor                   3      6     1      13.00
+Mythic                  6      4     0      11.70
+Fire                    8      2     0      11.30
+Energy                  5      5     0      11.80
+Rockets                 8      2     0      12.70
+Squad combos            6      3     1      12.40
+
+INTERPRETATION
+The strongest sampled styles were Fire and Rockets; the weakest were Armor and Monster mix. These are follow-up candidates, not proven rankings.
+One win or loss does not establish an individual deck's strength. Even each style has only ten trials, and styles have overlapping cards and abilities. Repeat promising and weak lists across multiple opponents and seeds before changing card values.
+
+METHOD
+100 unique player-side card multisets; 100 unique CPU multisets. All 200 lists validated against the 20-card, 120-point, copy, premium and Mythic limits. Every player-side deck has at least five low-cost units. Styles bias generation toward their theme; squad decks contain a complete recipe and Mythic decks contain two Mythics.
+Fresh match seeds 2026101800-2026101899; generator seed 2026101700. Real combat code with current retaliation, shield/armor changes, 2-Soul Mythics, reduced Monster Mix costs, levels, reinforcement and turn-locked squad bonuses. Both bots use the shared placement planner. Player events, Soul Surge and resurrection use the existing heuristics; CPU retains its normal themed unit decks and no Soul economy. This tests the current asymmetric game, not a symmetric first-player-advantage experiment.
+No card values were changed for this run. Normal user saves were disabled. Full deck compositions, final health, per-turn history and card definitions are included in the raw JSON.
+
+Raw data: balance-100-distinct-decks.json
+Run log: balance-100-distinct-decks.log

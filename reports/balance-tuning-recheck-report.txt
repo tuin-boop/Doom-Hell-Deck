@@ -1,0 +1,35 @@
+DOOM: HELL DECK - BALANCE TUNING RECHECK
+13 October 2026
+
+CHANGES
+- Counterattacks ignore armor. Normal attacks still receive the usual armor reduction.
+- Shields absorb 1 counter damage and are consumed; they still fully block a normal hit.
+- Mythic Soul cost: 3 -> 2. Energy costs unchanged.
+- Minigunner Energy: 4 -> 3; Cryocubus: 5 -> 4; Cyber Mancubus: 6 -> 5.
+- Card descriptions, displayed Soul prices and CPU damage predictions updated.
+
+100 NEW MATCHES - SAME PLAYER DECKS, CPU LISTS AND SEEDS AS BASELINE
+Deck                 Before wins    After wins   New average turns
+UAC Starter           12/20           8/20           13.65
+Monster Mix            7/20          12/20           13.10
+Cheap pressure        16/20          16/20           12.10
+Rare and Elite        17/20          15/20           11.25
+Mythic and Souls       7/20          12/20           11.80
+
+Overall: 63 player-side wins, 37 CPU wins, no draws (previously 59/41).
+Average length: 12.38 turns, down from 12.84.
+87 combat finishes and 13 Hell Collapse finishes (previously 91 and 9).
+74 winners finished at 5 Health or less (previously 78). No round-limit timeouts.
+
+ASSESSMENT
+The requested weak decks improved: Monster Mix and Mythic/Souls both reached 60% wins. Rare/Elite fell from 85% to 75%. The spread narrowed from 35%-85% to 40%-80%, but this is not fully balanced.
+The UAC Starter regressed to 40%, and Cheap Pressure remains strongest at 80% while spending only 74 deck points. Review Starter resilience and cheap reinforcement efficiency next. Avoid further blanket defensive nerfs until those effects are isolated.
+The overall player-side win rate rose to 63%; improving deck variety has not established equal faction strength. The bot on the player side can spend Souls and use events/resurrection; the CPU uses its normal unit decks. Twenty trials per deck remain a small sample, and all four tuning changes were applied together, so no single change can be credited for an outcome.
+
+VALIDATION
+Verified 100 completed matches, identical source-card deck compositions and paired seed/opponent lists. Both runs used the same 20 seeds across five decks. Combat regression, all 63 imported units, deck validation and retaliation/AI parity checks passed. No gameplay errors or assertions in the match log. No additional tuning was made after this run.
+
+FILES
+Raw tuned data: balance-retaliation-squads-tuned-100.json
+Baseline data: balance-retaliation-squads-100.json
+Log: balance-retaliation-squads-tuned-100.log
