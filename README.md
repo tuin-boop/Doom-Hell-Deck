@@ -4,7 +4,7 @@ A Godot 4 tabletop card battler with four lanes, original Doom sprites, animated
 
 ## Windows download
 
-Download the ZIP from [Releases](https://github.com/tuin-boop/Doom-Hell-Deck/releases/latest), extract it, and run **DOOM-Hell-Deck.exe**. No Godot or .NET installation is required.
+Download the ZIP from [Releases](https://github.com/tuin-boop/Doom-Hell-Deck/releases/tag/v0.1.0), extract it, and run **DOOM-Hell-Deck.exe**. No Godot or .NET installation is required.
 
 Place your own **DOOM2.WAD** beside the EXE for the original Doom monster sprites and sounds. The commercial IWAD is not included in the public download or repository. The game also checks the supported Steam installation path, and `DOOM_WAD` can specify another location.
 
