@@ -1,75 +1,66 @@
 extends SceneTree
 const Game = preload("res://scripts/main.gd")
 func _initialize() -> void:
-	assert("--balance-test" in OS.get_cmdline_user_args())
 	run.call_deferred()
+func capture(name: String) -> void:
+	await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("res://captures/"+name+".png")
 func run() -> void:
+	assert("--balance-test" in OS.get_cmdline_user_args())
 	var g = Game.new()
 	root.add_child(g)
-	root.warp_mouse(Vector2(1420,920))
-	g.frontend.started = false
-	g.frontend.at_home = true
-	g.modal = "home"
-	await process_frame
-	if "--visual-test" in OS.get_cmdline_user_args():
-		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("res://captures/main-menu.png")
-	g.modal_click(Vector2(200,430))
-	assert(g.modal=="decks")
-	g.deck_manager_click(Vector2(700,170))
-	assert(g.modal=="collection")
-	g.close_collection()
-	assert(g.modal=="decks")
-	g.deck_manager_click(Vector2(1150,800))
-	assert(g.modal=="home")
-	g.modal_click(Vector2(200,510))
-	assert(g.modal=="commanders")
-	g.modal_click(Vector2(700,680))
-	assert(g.modal=="home" and g.commander_selected)
-	g.modal_click(Vector2(200,595))
-	assert(g.modal=="options")
-	g.modal_click(Vector2(530,410))
-	assert(is_equal_approx(g.master_volume,0.7))
-	g.modal_click(Vector2(610,410))
-	assert(is_equal_approx(g.master_volume,0.8))
-	var old_view: bool = g.cinematic_enabled
-	g.modal_click(Vector2(200,490))
-	assert(g.cinematic_enabled!=old_view)
-	await process_frame
-	if "--visual-test" in OS.get_cmdline_user_args():
-		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("res://captures/options-menu.png")
-	g.modal_click(Vector2(200,730))
-	g.modal_click(Vector2(200,350))
-	assert(g.frontend.started and not g.frontend.at_home)
-	g.battle_tools.pending = true
+	g.commander_selected = true
+	g.new_battle()
+	var hand: Array = g.hand.duplicate()
+	var wins: int = g.wins
+	var credits: int = g.credits
+	g.frontend.open(g)
+	assert(g.modal=="leave_match" and not g.ended and g.frontend.started)
+	await capture("leave-match-warning")
+	g.frontend.click(g,Vector2(300,605))
+	assert(g.modal=="" and g.hand==hand and not g.ended)
 	g.modal = "mulligan"
+	g.battle_tools.pending = true
 	g.frontend.open(g)
-	g.modal_click(Vector2(200,350))
-	assert(g.modal=="mulligan")
-	g.battle_tools.pending = false
-	g.modal = ""
-	g.player_hp = 17
-	var saved_hand: Array = g.hand.duplicate()
+	var escape := InputEventKey.new()
+	escape.pressed = true
+	escape.keycode = KEY_ESCAPE
+	assert(g.frontend.handle(g,escape))
+	assert(g.modal=="mulligan" and g.battle_tools.pending)
 	g.frontend.open(g)
-	g.modal_click(Vector2(200,350))
-	assert(g.player_hp==17 and g.hand==saved_hand and g.modal=="")
-	g.frontend.open(g)
-	g.modal_click(Vector2(200,680))
+	g.frontend.click(g,Vector2(300,525))
+	assert(g.modal=="home" and g.ended and not g.frontend.started and not g.battle_tools.pending)
+	assert(g.wins==wins and g.credits==credits)
+	g.frontend.handle(g,escape)
+	assert(g.modal=="home","No Escape-to-resume path")
+	g.frontend.click(g,Vector2(300,355))
 	assert(g.modal=="new_match")
-	g.modal_click(Vector2(200,585))
-	assert(g.modal=="home" and g.player_hp==17)
-	g.modal_click(Vector2(200,680))
-	g.modal_click(Vector2(200,500))
-	assert(g.player_hp==30 and not g.frontend.at_home)
-	g.modal = "reward"
+	await capture("choose-match-mode")
+	g.frontend.click(g,Vector2(300,580))
+	assert(g.random_mode and not g.ended and g.frontend.started)
 	g.frontend.open(g)
-	g.frontend.resume(g)
-	assert(g.modal=="reward")
+	g.frontend.click(g,Vector2(300,525))
+	g.frontend.click(g,Vector2(300,355))
+	g.frontend.click(g,Vector2(300,440))
+	assert(not g.random_mode and not g.ended)
+	g.enemy_hp = 0
+	g.check_end()
+	g.modal_click(Vector2(450,400))
+	g.modal_click(Vector2(850,875))
+	assert(g.modal=="new_match","Victory Next Match selects mode")
+	g.frontend.handle(g,escape)
+	assert(g.modal=="home")
+	g.frontend.click(g,Vector2(300,600))
+	assert(g.modal=="options")
+	g.frontend.handle(g,escape)
+	assert(g.modal=="home")
+	g.new_battle()
 	g.busy = true
 	g.frontend.open(g)
-	assert(g.modal=="reward")
-	print("PASS: menu navigation, deck/character routes, options, resume, mulligan/results preservation, new-match confirmation and animation lock")
+	assert(g.modal=="","Cannot leave midway through an attack")
+	g.busy = false
+	print("PASS: leave warning, cancel and Escape preservation, confirmed abandonment without rewards, no resume, random/built choice, victory next-match picker, options and combat lock")
 	g.queue_free()
 	await process_frame
 	quit()

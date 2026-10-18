@@ -13,6 +13,10 @@ func capture(name: String) -> void:
 	await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("res://captures/deck-guide-"+name+".png")
+func click(pos: Vector2) -> void:
+	game.deck_guide_click(pos)
+	game.guide_tutorial = false
+
 func run() -> void:
 	game = Game.new()
 	root.add_child(game)
@@ -31,30 +35,31 @@ func run() -> void:
 	game.modal = "decks"
 	game.deck_manager_click(Vector2(450,860))
 	assert(game.modal=="deck_guide")
-	game.deck_guide_click(game.guide_squad_rect(1).get_center())
-	game.deck_guide_click(game.guide_squad_rect(3).get_center())
+	game.guide_tutorial = false
+	click(game.guide_squad_rect(1).get_center())
+	click(game.guide_squad_rect(3).get_center())
 	await capture("squads")
-	game.deck_guide_click(Vector2(1100,870))
+	click(Vector2(1100,870))
 	assert(game.guide_step==1 and Guide.complete(game.guide_cards,1) and Guide.complete(game.guide_cards,3))
 	var original: Array = game.guide_cards.duplicate()
-	game.deck_guide_click(Vector2(76+3*125+10,160))
+	click(Vector2(76+3*125+10,160))
 	assert(game.guide_rarity==2)
 	var suggestions := Guide.suggestions(game.guide_cards,game.guide_squads,game.collection,2)
 	assert(not suggestions.is_empty() and suggestions.all(func(id): return Cards.DATA[id].rarity==2))
-	game.deck_guide_click(game.guide_card_rect(0).get_center())
+	click(game.guide_card_rect(0).get_center())
 	assert(game.guide_cards.size()==original.size()+1)
 	await capture("cards")
-	game.deck_guide_click(Vector2(1000,225+(game.guide_cards.size()-1)*25))
+	click(Vector2(1000,225+(game.guide_cards.size()-1)*25))
 	assert(game.guide_cards==original,"Removal edits only the chosen copy")
-	game.deck_guide_click(Vector2(650,810))
+	click(Vector2(650,810))
 	assert(Rules.issue(game.guide_cards,game.collection).is_empty())
 	for id in original: assert(game.guide_cards.count(id)>=original.count(id))
-	game.deck_guide_click(Vector2(1100,870))
+	click(Vector2(1100,870))
 	assert(game.guide_step==2)
 	await capture("review")
 	var old_active: int = game.deck_book.active
 	var count: int = game.deck_book.entries.size()
-	game.deck_guide_click(Vector2(1100,870))
+	click(Vector2(1100,870))
 	assert(game.modal=="deck_name" and game.deck_book.entries.size()==count+1)
 	game.name_input.text = "My Guided Squad"
 	game.finish_deck_name(true)

@@ -10,7 +10,7 @@ const BASE_DATA := [
 	{"name":"BARON OF HELL", "art":"BOSS", "cost":4, "atk":3, "hp":6, "type":"ENERGY", "rarity":1, "ability":"Bulwark / fire resistant", "weak":"ROCKET", "resist":"FIRE"},
 	{"name":"ARCH-VILE", "art":"VILE", "cost":4, "atk":2, "hp":5, "type":"FIRE", "rarity":2, "ability":"3 Souls: revive / 2-turn cooldown", "weak":"ROCKET", "resist":"FIRE"},
 	{"name":"CYBERDEMON", "art":"CYBR", "cost":6, "atk":5, "hp":8, "type":"ROCKET", "rarity":3, "ability":"Rockets / 2 adjacent damage", "weak":"ENERGY", "resist":"BULLET"},
-	{"name":"BFG 9000", "art":"BFUG", "cost":6, "atk":0, "hp":0, "type":"ENERGY", "rarity":2, "board_damage":4, "exhaust":true, "ability":"Charge / 4 damage to all enemies. Exhaust: once per copy each match.", "weak":"", "resist":""},
+	{"name":"BFG 9000", "art":"BFUG", "cost":7, "atk":0, "hp":0, "type":"ENERGY", "rarity":2, "board_damage":4, "exhaust":true, "ability":"Charge / 4 damage to all enemies. Exhaust: once per copy each match.", "weak":"", "resist":""},
 	{"name":"MEDIKIT", "art":"", "cost":1, "atk":0, "hp":0, "type":"EVENT", "rarity":0, "exhaust":true, "ability":"Restore 6 Health. Exhaust: once per copy each match.", "weak":"", "resist":""},
 	{"name":"SOUL HARVEST", "art":"SKUL", "cost":1, "atk":0, "hp":0, "type":"EVENT", "rarity":1, "ability":"Gain 3 Souls", "weak":"", "resist":""},
 	{"name":"JOHN CARMACK", "art":"CARMACK", "cost":4, "atk":2, "hp":6, "type":"ENERGY", "rarity":3, "ability":"On play: shield adjacent allies. Blocks a hit or absorbs 1 counter damage; no stacking.", "weak":"ROCKET", "resist":"ENERGY"},
@@ -36,7 +36,7 @@ const MYTHIC_NAMES := ["ASH SOVEREIGN","THE UNDYING","WORLD EATER","DOOM HARVEST
 const PACK = preload("res://scripts/monster_roster.gd")
 const LEGACY_SIZE := 82
 const WOLF = preload("res://scripts/wolf_roster.gd")
-const CATALOG_SIZE := 148
+const CATALOG_SIZE := 155
 static var DATA: Array = build_levels()
 
 static func build_levels() -> Array:
@@ -96,9 +96,16 @@ static func build_catalog() -> Array:
 			result.append(card)
 	result.append_array(PACK.DATA.duplicate(true))
 	result.append_array(WOLF.DATA.duplicate(true))
+	result.append({"name":"DAISY", "art":"DAISY", "actor":"Daisy", "cost":2, "atk":1, "hp":2, "type":"MELEE", "rarity":2, "ambush":true, "starting_shield":true, "ability":"Lucky foot: blocks first hit; counters consume the shield for 1 less damage. Ambush: attacks this turn. Bunny Guard squad with Doomguy.", "weak":"FIRE", "resist":""})
+	result.append({"name":"PLASMA GUN", "art":"PLAS", "cost":4, "atk":4, "hp":0, "type":"ENERGY", "rarity":1, "targeted":true, "exhaust":true, "projectile":"PLSS", "ability":"Choose any monster: deal 4 damage. Shields and armour apply. No counterattack. Exhaust: once per copy each match.", "weak":"", "resist":""})
+	result.append({"name":"PISTOL","art":"PIST","cost":2,"atk":2,"hp":0,"type":"BULLET","rarity":0,"targeted":true,"exhaust":true,"projectile":"","weapon_shots":1,"weapon_splash":0,"weapon_sound":"DSPISTOL","ability":"Choose any monster: deal 2 damage. Shields and armour apply. No counter. Exhaust: once per copy each match.","weak":"","resist":""})
+	result.append({"name":"SHOTGUN","art":"SHOT","cost":3,"atk":3,"hp":0,"type":"BULLET","rarity":0,"targeted":true,"exhaust":true,"projectile":"","weapon_shots":1,"weapon_splash":0,"weapon_sound":"DSSHOTGN","ability":"Choose any monster: deal 3 damage. Shields and armour apply. No counter. Exhaust: once per copy each match.","weak":"","resist":""})
+	result.append({"name":"SUPER SHOTGUN","art":"SGN2","cost":5,"atk":6,"hp":0,"type":"BULLET","rarity":1,"targeted":true,"exhaust":true,"projectile":"","weapon_shots":1,"weapon_splash":0,"weapon_sound":"DSDSHTGN","ability":"Choose any monster: deal 6 damage. Shields and armour apply. No counter. Exhaust: once per copy each match.","weak":"","resist":""})
+	result.append({"name":"CHAINGUN","art":"MGUN","cost":5,"atk":1,"hp":0,"type":"BULLET","rarity":1,"targeted":true,"exhaust":true,"projectile":"","weapon_shots":5,"weapon_splash":0,"weapon_sound":"DSPISTOL","ability":"Choose any monster: 5 hits of 1 damage. Shields and armour apply. No counter. Exhaust: once per copy each match.","weak":"","resist":""})
+	result.append({"name":"ROCKET LAUNCHER","art":"LAUN","cost":6,"atk":5,"hp":0,"type":"ROCKET","rarity":1,"targeted":true,"exhaust":true,"projectile":"MISL","weapon_shots":1,"weapon_splash":2,"weapon_sound":"DSRLAUNC","ability":"Choose any monster: deal 5 damage. Adjacent monsters take 2. Shields and armour apply. No counter. Exhaust: once per copy each match.","weak":"","resist":""})
 	# Extra durability for pack units and armor; overlapping categories do not stack.
 	for id in result.size():
-		if id >= LEGACY_SIZE or result[id].get("armor",0) > 0:
+		if result[id].hp>0 and (id >= LEGACY_SIZE or result[id].get("armor",0) > 0):
 			result[id].hp += 1
 	return result
 

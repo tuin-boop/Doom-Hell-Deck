@@ -1,4 +1,5 @@
 extends Node2D
+const Weapons = preload("res://scripts/weapons.gd")
 
 const Commanders = preload("res://scripts/commanders.gd")
 const COMMANDER_BUTTON := Rect2(53,125,150,160)
@@ -14,6 +15,7 @@ var master_volume := 0.8
 var fullscreen := false
 
 const Cards = preload("res://scripts/cards.gd")
+var match_flair = preload("res://scripts/match_flair.gd").new()
 var battle_tools = preload("res://scripts/battle_tools.gd").new()
 const Squads = preload("res://scripts/squads.gd")
 const COMBOS_BUTTON := Rect2(1190,740,208,42)
@@ -96,6 +98,9 @@ var ended := false
 var won := false
 var modal := ""
 var rewards: Array = []
+var reward_claimed := false
+var next_random_mode := false
+var random_mode := false
 var feed: Array[String] = []
 var clock := 0.0
 var moving_side := -1
@@ -114,6 +119,7 @@ var minigun_firing := false
 var attack_pose_duration := 0.6
 var sprite_effects: Array = []
 var cinematic_enabled := true
+var duel_splash_targets: Array = []
 var duel_active := false
 var duel_mix := 0.0
 var duel_target_lane := -1
@@ -175,6 +181,7 @@ func _ready() -> void:
 		art.load_wad("C:/Program Files (x86)/Steam/steamapps/common/Ultimate Doom/base/DOOM.WAD")
 	art.load_selected_pack()
 	art.load_selected_pack("res://assets/wolf_bosses/manifest.json")
+	art.load_selected_pack("res://assets/daisy/manifest.json")
 	audio.monster_sounds = art.monster_sounds
 	audio.sounds = art.sounds
 	art.textures["CARMACK"] = [preload("res://assets/cards/carmack-head.png")]
@@ -204,6 +211,10 @@ func _ready() -> void:
 		capture.call_deferred()
 
 func new_battle() -> void:
+	reward_claimed = false
+	random_mode = next_random_mode
+	duel_splash_targets.clear()
+	match_flair.reset()
 	frontend.started = true
 	frontend.at_home = false
 	battle_tools.reset(not ("--balance-test" in OS.get_cmdline_user_args() or "--smoke-test" in OS.get_cmdline_user_args() or "--capture" in OS.get_cmdline_user_args()))
@@ -225,7 +236,7 @@ func new_battle() -> void:
 	cpu_director.reset(randi())
 	friendly = [{},{},{},{}]
 	enemy = [{}, {}, {}, {}]
-	deck = deck_book.battle_cards()
+	deck = random_match_deck() if random_mode else deck_book.battle_cards()
 	deck.shuffle()
 	hand.clear()
 	squad_marks.clear()
@@ -233,7 +244,7 @@ func new_battle() -> void:
 	grave.clear()
 	feed.clear()
 	player_hp = 30
-	enemy_hp = 30 + mini(wins,5)*2
+	enemy_hp = 30 if random_mode else 30 + mini(wins,5)*2
 	max_energy = 3
 	energy = 3
 	souls = 0
@@ -249,7 +260,7 @@ func new_battle() -> void:
 	enemy_energy = 3
 	enemy_hand.clear()
 	enemy_discard.clear()
-	enemy_deck = EnemyAI.deck_for(wins)
+	enemy_deck = random_match_deck() if random_mode else EnemyAI.deck_for(wins)
 	enemy_deck.shuffle()
 	enemy_spent = 0
 	enemy_plays = 0
@@ -257,6 +268,11 @@ func new_battle() -> void:
 		draw_enemy_card()
 	log_line("Reduce the enemy's Health to zero.")
 	if battle_tools.pending: modal = "mulligan"
+
+func random_match_deck() -> Array:
+	var result: Array = []
+	for slot in 20: result.append(rng.randi_range(0,Cards.CATALOG_SIZE-1))
+	return result
 
 func draw_card() -> void:
 	if hand.size() >= 6:
@@ -267,7 +283,7 @@ func draw_card() -> void:
 		grave.clear()
 		deck.shuffle()
 	if not deck.is_empty():
-		hand.append(player_director.take(deck,hand,turn==1,turn,enemy_hp-player_hp))
+		hand.append(deck.pop_back() if random_mode else player_director.take(deck,hand,turn==1,turn,enemy_hp-player_hp))
 
 func log_line(message: String) -> void:
 	battle_tools.record(turn,message)
@@ -316,8 +332,9 @@ func button(rect: Rect2, text: String, active := true) -> void:
 	label_at(rect.position + Vector2(15,rect.size.y/2+6), text, font_size, INK if active else MUTED)
 
 func _process(delta: float) -> void:
+	match_flair.tick(self,delta)
 	if battle_tools.pending and modal=="": modal = "mulligan"
-	battle_voice.visible = modal in ["","reward","defeat","draw"]
+	battle_voice.visible = modal in ["","reward","defeat","draw"] and not hero_power.armed and not targeting_weapon()
 	battle_voice.set_process(battle_voice.visible)
 	clock += delta
 	for effect in sprite_effects:
@@ -346,12 +363,13 @@ func _draw() -> void:
 	var display_size := background_size*cover_scale
 	draw_texture_rect(BACKGROUND,Rect2((Vector2(1440,940)-display_size)/2,display_size),false)
 	draw_rect(Rect2(0,0,1440,940),Color(0.01,0.014,0.022,0.38))
+	match_flair.draw_toys(self)
 	for i in 16:
 		var mote := Vector2(fmod(i*137.0+sin(clock*0.25+i)*30,1440),fmod(i*83.0-clock*7+1880,940))
 		draw_circle(mote,1.3,Color(1,0.48,0.16,0.16))
-	if frontend.at_home or modal in ["home","options","new_match"]:
+	if frontend.at_home or modal in ["home","options","new_match","leave_match"]:
 		frontend.draw(self)
-		if modal not in ["home","options","new_match"]: draw_modal()
+		if modal not in ["home","options","new_match","leave_match"]: draw_modal()
 		return
 	button(MENU_BUTTON,"MENU",not busy)
 	label_at(Vector2(34,66),"DOOM",42,Color("bb5843"))
@@ -466,7 +484,7 @@ func _draw() -> void:
 	elif SURGE_BUTTON.has_point(get_global_mouse_position()):
 		label_at(Vector2(37,710),"Spend 3 Souls: +2 Energy",14,INK)
 	if dragging and drag_index >= 0 and drag_index < hand.size():
-		if Cards.DATA[hand[drag_index]].hp == 0:
+		if Cards.DATA[hand[drag_index]].hp == 0 and not targeting_weapon():
 			draw_rect(PLAY_AREA,Color(0.35,0.7,0.6,0.08))
 			label_at(Vector2(558,395),"RELEASE ON TABLE TO CAST",18,INK)
 		card(Rect2(drag_position-Vector2(84,112),Vector2(168,210)),hand[drag_index],{},true,Vector2.ZERO,0.0,false,-1.0,squad_marks.has(drag_index))
@@ -545,6 +563,16 @@ func inspected_card() -> int:
 				return row[i].id
 	return hand[selected] if selected >= 0 and selected < hand.size() else -1
 
+func inspected_unit_location() -> Vector2i:
+	var mouse := get_global_mouse_position()
+	for i in range(hand.size()-1,-1,-1):
+		if hand_rect(i).has_point(mouse): return Vector2i(-1,-1)
+	for side in 2:
+		var row: Array = friendly if side==0 else enemy
+		for lane in 4:
+			if not row[lane].is_empty() and lane_rect(side,lane).has_point(mouse): return Vector2i(side,lane)
+	return Vector2i(-1,-1)
+
 func paragraph(pos: Vector2, text: String, width: float, size: int, color: Color) -> float:
 	var line := ""
 	var y := pos.y
@@ -562,11 +590,15 @@ func paragraph(pos: Vector2, text: String, width: float, size: int, color: Color
 func draw_inspector(id: int) -> void:
 	var data: Dictionary = Cards.DATA[id]
 	var color: Color = TYPE_COLORS.get(data.type,INK)
+	var inspected := inspected_unit_location()
+	var shown_attack: int = data.atk
+	if inspected.x>=0:
+		shown_attack = Squads.attack_value(friendly if inspected.x==0 else enemy,inspected.y)
 	draw_tactical_inspector(id)
 	panel(Rect2(1150,138,262,322),Color(0.025,0.038,0.04,0.94),Color("4a504a"))
 	label_at(Vector2(1166,163),RARITY_NAMES[data.rarity]+(" / "+Cards.DATA[Cards.base_id(id)].name if data.has("base_id") else ""),11,RARITY[data.rarity])
 	label_at(Vector2(1166,190),data.name,20,INK)
-	label_at(Vector2(1166,223),("%d " % data.atk if data.hp > 0 else "")+data.type+(" DAMAGE" if data.hp > 0 or id == 9 else ""),17,color)
+	label_at(Vector2(1166,223),(("%d X %d " % [data.weapon_shots,shown_attack] if data.get("weapon_shots",1)>1 else "%d " % shown_attack) if data.hp > 0 or data.get("targeted",false) else "")+data.type+(" DAMAGE" if data.hp > 0 or id == 9 or data.get("targeted",false) else ""),17,color)
 	var y := paragraph(Vector2(1166,253),data.ability,228,13,INK)+7
 	if data.hp > 0:
 		y = paragraph(Vector2(1166,y),"WEAK TO  "+(data.weak+"  (+%d)" % Cards.weakness_bonus(data.weak) if data.weak != "" else "NONE"),228,14,Color("e9987d"))
@@ -631,6 +663,10 @@ func draw_tactical_inspector(id: int) -> void:
 	panel(Rect2(28,132,246,153),Color(0.025,0.038,0.04,0.95),Color("596854"))
 	label_at(Vector2(41,157),"LEVEL %d / 10" % data.level,18,ORANGE)
 	var text := "Reinforce once: +1 ATK, +2 HP. Higher incoming level upgrades this unit."
+	var inspected := inspected_unit_location()
+	if inspected.x>=0:
+		var row: Array = friendly if inspected.x==0 else enemy
+		if row[inspected.y].get("reinforced",false): text = "REINFORCED: +1 ATK, +2 HP applied. Cannot reinforce again. Current HP: %d." % row[inspected.y].hp
 	var names: Array = []
 	for combo in Squads.COMBOS:
 		if combo.groups.any(func(group): return Squads.matches(id,group)):
@@ -839,7 +875,7 @@ func card(rect: Rect2, id: int, unit: Dictionary = {}, chosen := false, offset :
 		label_at(Vector2(x+12,-y-11),"ATK %d" % displayed_attack(unit,id),19,type_color)
 		label_at(Vector2(15,-y-11),"HP %d" % int(unit.get("hp",data.hp)),19,Color("a9d5b0"))
 	else:
-		label_at(Vector2(x+12,-y-11),"DRAG TO CAST",12,INK)
+		label_at(Vector2(x+12,-y-11),"CLICK TO AIM" if data.get("targeted",false) else "DRAG TO CAST",12,INK)
 	if unit.get("shield",false):
 		draw_arc(Vector2(0,y+83),43,0,TAU,40,Color("77caff"),2)
 	if not unit.is_empty() and not unit.get("ready",true):
@@ -877,10 +913,23 @@ func _notification(what: int) -> void:
 		cancel_drag()
 		selected = -1
 
+func weapon_target_at(pos: Vector2) -> int:
+	for side in 2:
+		var row: Array = friendly if side==0 else enemy
+		for lane in 4:
+			if not row[lane].is_empty() and lane_rect(side,lane).has_point(pos): return side*4+lane
+	return -1
+
+func targeting_weapon() -> bool:
+	return selected>=0 and selected<hand.size() and Cards.DATA[hand[selected]].get("targeted",false)
+
 func drop_card(pos: Vector2) -> void:
 	if selected < 0 or selected >= hand.size():
 		return
-	if Cards.DATA[hand[selected]].hp == 0:
+	if targeting_weapon():
+		var target := weapon_target_at(pos)
+		if target>=0: play_card(target)
+	elif Cards.DATA[hand[selected]].hp == 0:
 		if PLAY_AREA.has_point(pos):
 			play_card(-1)
 	else:
@@ -893,6 +942,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouse:
 		event = make_input_local(event)
 	if frontend.handle(self,event): return
+	if modal=="matchup":
+		if (event is InputEventKey and event.pressed and event.keycode in [KEY_SPACE,KEY_ESCAPE,KEY_ENTER]) or (event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and Rect2(550,770,340,55).has_point(event.position)):
+			match_flair.finish_intro(self)
+		return
 	if hero_power.handle(event): return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
@@ -962,6 +1015,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if modal != "":
 		modal_click(pos)
 		return
+	if match_flair.click_toy(self,pos): return
 	if battle_tools.HISTORY_BUTTON.has_point(pos):
 		battle_tools.open_history(self)
 		return
@@ -1022,8 +1076,13 @@ func play_card(lane: int) -> void:
 	var data: Dictionary = Cards.DATA[id]
 	if data.hp > 0 and (lane < 0 or lane >= 4):
 		return
-	if not can_afford(id) or (lane >= 0 and not friendly[lane].is_empty() and not Squads.can_reinforce(friendly[lane],id)):
+	if data.get("targeted",false):
+		if lane<0 or lane>=8: return
+		var target_row: Array = friendly if lane<4 else enemy
+		if target_row[lane%4].is_empty(): return
+	if not can_afford(id) or (data.hp>0 and lane >= 0 and not friendly[lane].is_empty() and not Squads.can_reinforce(friendly[lane],id)):
 		return
+	var weapon_origin := hand_rect(selected).get_center()
 	energy -= data.cost
 	souls -= int(data.get("soul_cost",0))
 	var base := Cards.base_id(id)
@@ -1076,7 +1135,15 @@ func play_card(lane: int) -> void:
 	else:
 		if not data.get("exhaust",false):
 			discard.append(id)
-		if id == 10:
+		if data.get("targeted",false):
+			busy = true
+			cancel_drag()
+			var target_side := int(lane/4)
+			var target_lane := lane%4
+			await fire_weapon(id,target_side,target_lane,weapon_origin,0)
+			busy = false
+			check_end()
+		elif id == 10:
 			audio.play("DSITEMUP")
 			player_hp = mini(30,player_hp+6)
 			log_line("Medikit restores 6 Health.")
@@ -1093,12 +1160,35 @@ func play_card(lane: int) -> void:
 			for i in 4:
 				if not enemy[i].is_empty():
 					spawn_impact(9,lane_rect(1,i).get_center())
-					hit(1,i,data.board_damage,"ENERGY")
+					hit(1,i,data.board_damage,"ENERGY",false,id)
 			burst(Vector2(720,258),Color("b2ff66"),90)
 			audio.play("DSRXPLOD",-9)
 			charge = 0.0
 			busy = false
 			check_end()
+
+func fire_weapon(id: int, target_side: int, lane: int, origin: Vector2, owner: int) -> void:
+	var data: Dictionary = Cards.DATA[id]
+	var row: Array = friendly if target_side==0 else enemy
+	var originals := row.duplicate()
+	log_line(("CPU / " if owner==1 else "")+data.name+" fired.")
+	battle_tools.record(turn,data.name+" fired","%s weapon; target lane %d. No counterattack." % ["CPU" if owner==1 else "YOUR",lane+1])
+	for shot in Weapons.schedule(id,lane):
+		if row[shot.lane].is_empty() or not is_same(row[shot.lane],originals[shot.lane]): continue
+		var destination := lane_rect(target_side,shot.lane).get_center()
+		projectile_type = data.type
+		projectile_art = data.get("projectile","")
+		projectile_side = owner
+		projectile = origin
+		audio.play(data.get("weapon_sound","DSBFG" if id==9 else "DSPLASMA"),-10)
+		var shot_tween := create_tween()
+		shot_tween.tween_property(self,"projectile",destination,0.2 if data.get("weapon_shots",1)>1 else 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		await shot_tween.finished
+		projectile = Vector2(-100,-100)
+		spawn_impact(id,destination)
+		hit(target_side,shot.lane,shot.damage,data.type,false,id)
+		audio.impact(data.type)
+	await get_tree().create_timer(0.35).timeout
 
 func attack_frame(id: int, age: float, count: int) -> int:
 	if (Cards.DATA[id].get("actor","")=="Minigunner" or Cards.DATA[id].get("dual_minigun",false)) and count>=3:
@@ -1209,9 +1299,15 @@ func draw_duel() -> void:
 	var attacker_alive: bool = not attackers[moving_lane].is_empty() and attackers[moving_lane].id==duel_attacker
 	var attacker_fade := fade if attacker_alive or retaliation_started<0 else fade*maxf(0,1.0-(clock-retaliation_started)/0.3)
 	draw_duel_monster(duel_attacker,duel_start+moving_offset,clock-attack_started if duel_attacking else -1.0,attacker_fade,retaliation_started>=0,moving_side==0,duel_attacker_unit)
+	for extra in duel_splash_targets:
+		var unit: Dictionary = extra.unit
+		var opacity := fade
+		if unit.hp<=0 and duel_struck: opacity *= maxf(0,1-(clock-duel_impact_time)/0.9)
+		draw_duel_monster(unit.id,extra.center,-1,opacity,duel_struck,moving_side==1,unit,0.6)
+		label_at(extra.center+Vector2(-70,74),"LANE %d / SPLASH ONLY" % (extra.lane+1),11,Color(Color("ffd378"),opacity))
 	label_at(Vector2(360,635),Cards.DATA[duel_attacker].name+"  >  "+(Cards.DATA[duel_defender].name if duel_defender>=0 else "HEALTH"),17,Color(0.9,0.85,0.7,fade))
 
-func draw_duel_monster(id: int, center: Vector2, attack_age: float, opacity: float, struck: bool, face_right: bool, unit: Dictionary = {}) -> void:
+func draw_duel_monster(id: int, center: Vector2, attack_age: float, opacity: float, struck: bool, face_right: bool, unit: Dictionary = {}, visual_scale := 1.0) -> void:
 	if opacity<=0:
 		return
 	var key: String = Cards.art_key(id,unit)
@@ -1223,15 +1319,31 @@ func draw_duel_monster(id: int, center: Vector2, attack_age: float, opacity: flo
 	var frame := attack_frame(id,attack_age,frames.size()) if attack_age>=0 else int(clock*3)%frames.size()
 	var texture: Texture2D = frames[frame]
 	var size := texture.get_size()
-	size *= minf(200.0/size.x,190.0/size.y)
-	draw_ellipse_shadow(center+Vector2(0,95),Vector2(size.x*0.4,10))
+	size *= minf(200.0/size.x,190.0/size.y)*visual_scale
+	draw_ellipse_shadow(center+Vector2(0,95*visual_scale),Vector2(size.x*0.4,10))
 	var tint := Color(1,0.45,0.35,opacity) if struck and hit_flash>0.45 else Color(1,1,1,opacity)
 	if Cards.base_id(id)==14:
 		tint.a *= 0.6
-	var sprite_rect := Rect2(Vector2(center.x-size.x*0.5,center.y+95-size.y),size)
+	var sprite_rect := Rect2(Vector2(center.x-size.x*0.5,center.y+95*visual_scale-size.y),size)
 	if face_right:
 		sprite_rect.size.x = -size.x
 	draw_texture_rect(texture,sprite_rect,false,tint)
+
+func duel_body_center(id: int, anchor: Vector2, unit: Dictionary, visual_scale := 1.0) -> Vector2:
+	var frames: Array = art.side_textures.get(Cards.art_key(id,unit),[])
+	if frames.is_empty(): return anchor
+	var size: Vector2 = frames[0].get_size()
+	size *= minf(200.0/size.x,190.0/size.y)*visual_scale
+	return anchor+Vector2(0,95*visual_scale-size.y*0.55)
+
+func duel_hit_position(side: int, lane: int) -> Vector2:
+	if not duel_active: return lane_rect(side,lane).get_center()
+	if side==moving_side and lane==moving_lane: return duel_body_center(duel_attacker,duel_start+moving_offset,duel_attacker_unit)
+	if side==1-moving_side:
+		if lane==duel_target_lane: return duel_body_center(duel_defender,duel_finish+counter_offset,duel_defender_unit)
+		for extra in duel_splash_targets:
+			if extra.lane==lane: return duel_body_center(extra.unit.id,extra.center,extra.unit,0.6)
+	return lane_rect(side,lane).get_center()
 
 func can_afford(id: int) -> bool:
 	return energy >= Cards.DATA[id].cost and souls >= int(Cards.DATA[id].get("soul_cost",0))
@@ -1244,7 +1356,7 @@ func draw_enemy_card() -> void:
 		enemy_discard.clear()
 		enemy_deck.shuffle()
 	if not enemy_deck.is_empty():
-		enemy_hand.append(cpu_director.take(enemy_deck,enemy_hand,turn==1,turn,player_hp-enemy_hp))
+		enemy_hand.append(enemy_deck.pop_back() if random_mode else cpu_director.take(enemy_deck,enemy_hand,turn==1,turn,player_hp-enemy_hp))
 
 func draw_cpu_support() -> void:
 	var destination := lane_rect(1,int(cpu_support.lane)).get_center()
@@ -1270,13 +1382,34 @@ func animate_cpu_reinforcement(id: int, lane: int) -> void:
 	cpu_support.clear()
 
 func deploy_enemy_cards() -> void:
-	var moves := EnemyAI.plan(enemy,friendly,enemy_hand,enemy_energy,enemy_hp,player_hp)
+	for id in enemy_hand.duplicate():
+		if id not in [10,11] or Cards.DATA[id].cost>enemy_energy: continue
+		if id==10 and enemy_hp>24: continue
+		enemy_energy -= Cards.DATA[id].cost
+		enemy_spent += Cards.DATA[id].cost
+		enemy_plays += 1
+		enemy_hand.erase(id)
+		if id==10: enemy_hp = mini(30,enemy_hp+6)
+		else:
+			hero_power.cpu_souls += 3
+			enemy_discard.append(id)
+		log_line("CPU uses "+Cards.DATA[id].name+".")
+	for attempt in 6:
+		var weapon := Weapons.best(enemy_hand,friendly,enemy_energy)
+		if weapon.id<0: break
+		enemy_energy -= Cards.DATA[weapon.id].cost
+		enemy_spent += Cards.DATA[weapon.id].cost
+		enemy_plays += 1
+		enemy_hand.erase(weapon.id)
+		await fire_weapon(weapon.id,0,weapon.lane,Vector2(488,60),1)
+	var moves := EnemyAI.plan(enemy,friendly,enemy_hand.filter(func(id): return Cards.DATA[id].hp>0),enemy_energy,enemy_hp,player_hp,hero_power.cpu_souls)
 	for move in moves:
 		var id: int = move.id
 		var lane: int = move.lane
-		if not enemy_hand.has(id) or Cards.DATA[id].cost > enemy_energy or (not enemy[lane].is_empty() and not Squads.can_reinforce(enemy[lane],id)):
+		if not enemy_hand.has(id) or Cards.DATA[id].cost > enemy_energy or Cards.DATA[id].get("soul_cost",0)>hero_power.cpu_souls or (not enemy[lane].is_empty() and not Squads.can_reinforce(enemy[lane],id)):
 			continue
 		enemy_energy -= Cards.DATA[id].cost
+		hero_power.cpu_souls -= Cards.DATA[id].get("soul_cost",0)
 		enemy_spent += Cards.DATA[id].cost
 		enemy_plays += 1
 		enemy_hand.erase(id)
@@ -1297,6 +1430,7 @@ func end_turn() -> void:
 	if busy or ended:
 		return
 	busy = true
+	match_flair.observe(friendly)
 	Squads.lock_combat(friendly)
 	battle_voice.announce("YOUR ATTACK")
 	Squads.lock_combat(enemy)
@@ -1358,11 +1492,12 @@ func end_turn() -> void:
 	elif player_hp<=12 and player_hp<enemy_hp:
 		battle_voice.react("winning")
 
-func damage_hero(side: int, amount: int) -> void:
+func damage_hero(side: int, amount: int, source := "") -> void:
 	var before := player_hp if side==0 else enemy_hp
 	var lost := mini(maxi(0,before),maxi(0,amount))
 	if side==0: player_hp -= lost
 	else: enemy_hp -= lost
+	if side==1: match_flair.record(source,lost,false)
 	hero_feedback.hurt(side,lost)
 	if lost>0: battle_tools.record(turn,("YOUR HERO" if side==0 else "ENEMY HERO")+" takes %d damage" % lost,"Health: %d -> %d. Incoming damage: %d." % [before,before-lost,amount])
 
@@ -1394,6 +1529,7 @@ func attack(side: int, lane: int) -> void:
 		units[lane].erase("chilled")
 
 func attack_once(side: int, lane: int, followup := false) -> void:
+	duel_splash_targets.clear()
 	counter_visual_active = false
 	pending_counter_death.clear()
 	counter_animating = false
@@ -1431,8 +1567,13 @@ func attack_once(side: int, lane: int, followup := false) -> void:
 		duel_attacking = false
 		duel_start = Vector2(475,425) if side==0 else Vector2(950,425)
 		duel_finish = Vector2(950,425) if side==0 else Vector2(475,425)
-		start = duel_start
-		finish = duel_finish
+		var splash_radius: int = data.get("splash",2 if Cards.base_id(id)==8 else (1 if Cards.base_id(id)==3 else 0))
+		if splash_radius>0:
+			for adjacent in [target_lane-1,target_lane+1]:
+				if adjacent>=0 and adjacent<4 and not targets[adjacent].is_empty():
+					duel_splash_targets.append({"lane":adjacent,"unit":targets[adjacent],"center":Vector2(1080 if side==0 else 345,265 if adjacent<target_lane else 555)})
+		start = duel_body_center(duel_attacker,duel_start,duel_attacker_unit)
+		finish = duel_hit_position(1-side,target_lane)
 		var dissolve := create_tween()
 		dissolve.tween_property(self,"duel_mix",1.0,0.16 if followup else 0.28)
 		await dissolve.finished
@@ -1477,21 +1618,21 @@ func attack_once(side: int, lane: int, followup := false) -> void:
 	if targets[target_lane].is_empty():
 		audio.play("DSPLPAIN",-14)
 		if side == 0:
-			damage_hero(1,Squads.attack_value(units,lane))
+			damage_hero(1,Squads.attack_value(units,lane),data.name)
 		else:
 			damage_hero(0,Squads.attack_value(units,lane))
 		burst(finish,ORANGE,12)
 		numbers.append({"pos":finish,"text":"-%d HEALTH" % Squads.attack_value(units,lane),"life":0.8,"color":ORANGE})
 	else:
-		hit(1-side,target_lane,Squads.damage(units,lane,targets[target_lane].id),data.type)
+		hit(1-side,target_lane,Squads.damage(units,lane,targets[target_lane].id),data.type,false,id)
 	if main_hit_landed:
 		apply_attack_traits(side,target_lane,data)
 	var splash: int = data.get("splash",2 if Cards.base_id(id) == 8 else (1 if Cards.base_id(id) == 3 else 0))
 	if splash > 0:
 		for adjacent in [target_lane-1,target_lane+1]:
 			if adjacent >= 0 and adjacent < 4 and not targets[adjacent].is_empty():
-				spawn_impact(id,lane_rect(1-side,adjacent).get_center())
-				hit(1-side,adjacent,splash,data.type)
+				spawn_impact(id,duel_hit_position(1-side,adjacent))
+				hit(1-side,adjacent,splash,data.type,false,id)
 	if side == 0 and (Cards.base_id(id) == 13 or data.get("kill_souls",0)>0) and kills > kills_before:
 		var bonus := kills-kills_before
 		souls += bonus
@@ -1547,7 +1688,7 @@ func animate_counter(id: int, side: int, lane: int, target_lane: int, destinatio
 	spawn_impact(id,destination)
 	audio.impact(data.type)
 	numbers.append({"pos":destination+Vector2(0,-34),"text":"COUNTER","life":0.75,"color":Color("ff6068")})
-	hit(side,lane,damage,data.type,true)
+	hit(side,lane,damage,data.type,true,id)
 	log_line(data.name+" retaliates for %d (shield absorbs 1; ignores armor)." % damage)
 	var retreat := create_tween()
 	retreat.tween_interval(0.38)
@@ -1568,7 +1709,7 @@ func apply_attack_traits(side: int, lane: int, data: Dictionary) -> void:
 	var targets: Array = enemy if side==0 else friendly
 	if data.get("chill",false) and not targets[lane].is_empty():
 		targets[lane].chilled = true
-		var pos := lane_rect(1-side,lane).get_center()
+		var pos := duel_hit_position(1-side,lane)
 		burst(pos,Color("9deaff"),16)
 		numbers.append({"pos":pos,"text":"CHILLED -1 ATK","life":1.0,"color":Color("9deaff")})
 	if data.get("lifesteal",0)>0:
@@ -1577,7 +1718,7 @@ func apply_attack_traits(side: int, lane: int, data: Dictionary) -> void:
 		else:
 			enemy_hp = mini(30+mini(wins,5)*2,enemy_hp+data.lifesteal)
 
-func hit(side: int, lane: int, damage: int, kind: String, counter := false) -> void:
+func hit(side: int, lane: int, damage: int, kind: String, counter := false, source_id := -1, source := "") -> void:
 	var targets: Array = friendly if side == 0 else enemy
 	if targets[lane].is_empty():
 		return
@@ -1586,9 +1727,7 @@ func hit(side: int, lane: int, damage: int, kind: String, counter := false) -> v
 	var had_shield: bool = targets[lane].shield
 	var armor_before: int = 0 if counter else Cards.armor(targets[lane])
 	var target_name: String = ("YOUR " if side==0 else "CPU ")+Cards.DATA[targets[lane].id].name+" / LANE %d" % (lane+1)
-	var center := duel_finish if duel_active and side==1-moving_side and lane==duel_target_lane else lane_rect(side,lane).get_center()
-	if duel_active and side==moving_side and lane==moving_lane:
-		center = duel_start+moving_offset
+	var center := duel_hit_position(side,lane)
 	if targets[lane].shield:
 		audio.play("DSITMBK",-14)
 		targets[lane].shield = false
@@ -1600,6 +1739,8 @@ func hit(side: int, lane: int, damage: int, kind: String, counter := false) -> v
 		damage -= 1
 	var suit_was_broken: bool = targets[lane].get("suit_broken",false)
 	damage = Cards.receive_damage(targets[lane],damage,counter)
+	if side==1:
+		match_flair.record(Cards.DATA[source_id].name if source_id>=0 else source,mini(previous_hp,maxi(0,previous_hp-targets[lane].hp)),targets[lane].hp<=0,source_id)
 	battle_tools.record(turn,target_name+" takes %d%s" % [damage," COUNTER" if counter else " DAMAGE"],"%s hit. Incoming: %d. Shield reduction: %d. Armour: %d%s. HP: %d -> %d. Applied: %d. Incoming normal-attack damage already includes type and squad modifiers; suit protection can limit damage." % [kind,incoming_damage,1 if had_shield else 0,armor_before," (ignored by counters)" if counter else "",previous_hp,maxi(0,targets[lane].hp),damage])
 	if not suit_was_broken and targets[lane].get("suit_broken",false):
 		burst(center,Color("a9c3d5"),48)
@@ -1713,6 +1854,10 @@ func check_end() -> bool:
 
 func draw_modal() -> void:
 	draw_rect(Rect2(0,0,1440,940),Color(0.005,0.009,0.015,0.94))
+	if modal=="matchup":
+		match_flair.draw_intro(self)
+		return
+	if modal in ["reward","defeat","draw"]: match_flair.draw_highlights(self)
 	if modal in ["mulligan","history","energy_curve"]:
 		battle_tools.draw(self)
 		return
@@ -1738,7 +1883,7 @@ func draw_modal() -> void:
 			label_at(rect.position+Vector2(0,211),"%d PTS / %d E   %d/%d COPIES" % [DeckRules.points(i),Cards.DATA[i].cost,decklist.count(i),mini(collection[i],DeckRules.copies(i))],14,MUTED)
 			button(Rect2(rect.position+Vector2(0,225),Vector2(rect.size.x,36)),"REMOVE A COPY")
 		button(Rect2(76,819,320,55),"SAVE / USE DECK" if DeckRules.issue(decklist,collection).is_empty() else "SAVE DRAFT / RETURN")
-		button(Rect2(432,819,300,55),"USE MIX STARTER" if pack_only else "RESTORE STARTER")
+		button(Rect2(432,819,300,55),"RESTORE STARTER")
 		button(PACK_FILTER,"ALL CARDS" if pack_only else "NEW %d" % (Cards.CATALOG_SIZE-Cards.LEGACY_SIZE))
 		button(PREVIOUS_PAGE,"< PREV",collection_page > 0)
 		button(NEXT_PAGE,"NEXT >",(collection_page+1)*COLLECTION_PAGE_SIZE < armory_count())
@@ -1752,10 +1897,12 @@ func draw_modal() -> void:
 		draw_deck_manager()
 	elif modal == "reward":
 		label_at(Vector2(395,190),"CONTAINMENT SUCCESSFUL",36,ORANGE)
-		label_at(Vector2(420,235),"+75 CREDITS  /  CHOOSE A CARD FOR YOUR COLLECTION",16)
+		label_at(Vector2(420,235),"+75 CREDITS  /  REWARD CLAIMED" if reward_claimed else "+75 CREDITS  /  CHOOSE A CARD FOR YOUR COLLECTION",16)
 		for i in rewards.size():
 			card(Rect2(365+i*244,320,195,230),rewards[i])
-		label_at(Vector2(421,614),"Choose a reward to return to the table for a new match.",17,MUTED)
+		label_at(Vector2(421,614),"Reward saved. Choose where to go next." if reward_claimed else "Choose one reward, then return home or start your next match.",17,MUTED)
+		button(Rect2(400,850,300,55),"MAIN MENU",reward_claimed)
+		button(Rect2(740,850,300,55),"NEXT MATCH",reward_claimed)
 	else:
 		label_at(Vector2(440,325),"MUTUAL DESTRUCTION" if modal=="draw" else "CONTAINMENT BREACHED",36,Color("ec8a78"))
 		label_at(Vector2(442,376),"Hell claims both sides. The match is a draw." if modal=="draw" else Commanders.entry(enemy_commander).name+" wins. Rebuild your strategy and try again.",17,MUTED)
@@ -1781,7 +1928,10 @@ func collection_rect(index: int) -> Rect2:
 	return Rect2(76+(slot%6)*216,150+(slot/6)*300,178,184)
 
 func modal_click(pos: Vector2) -> void:
-	if modal in ["home","options","new_match"]:
+	if modal=="deck_guide" and guide_tutorial:
+		deck_guide_click(pos)
+		return
+	if modal in ["home","options","new_match","leave_match"]:
 		frontend.click(self,pos)
 		return
 	if modal in ["mulligan","history","energy_curve"]:
@@ -1889,17 +2039,24 @@ func modal_click(pos: Vector2) -> void:
 		if Rect2(76,819,320,55).has_point(pos):
 			close_collection()
 		if Rect2(432,819,300,55).has_point(pos):
-			decklist = DeckRules.legalize(Cards.pack_starter()) if pack_only else Cards.STARTER.duplicate()
+			decklist = Cards.STARTER.duplicate()
 			deck_message = "Starter loaded. Save to use it next match."
 	elif modal == "reward":
+		if reward_claimed:
+			if Rect2(400,850,300,55).has_point(pos):
+				frontend.open(self)
+				frontend.started = false
+			elif Rect2(740,850,300,55).has_point(pos): frontend.choose_match(self)
+			return
 		for i in rewards.size():
 			if Rect2(365+i*244,320,195,230).has_point(pos):
 				audio.play("DSITEMUP",-12)
 				collection[rewards[i]] += 1
+				reward_claimed = true
 				save_progress()
-				new_battle()
+				return
 	elif Rect2(490,451,400,64).has_point(pos):
-		new_battle()
+		frontend.choose_match(self)
 
 func close_collection() -> void:
 	store_deck_draft()
@@ -2408,8 +2565,8 @@ func run_smoke_test() -> void:
 	energy = 5
 	selected = 0
 	await play_card(-1)
-	assert(hand==[9] and energy==5 and enemy[0].hp==4,"BFG needs six energy")
-	energy = 6
+	assert(hand==[9] and energy==5 and enemy[0].hp==4,"BFG needs seven energy")
+	energy = 7
 	await play_card(-1)
 	assert(enemy[0].is_empty() and enemy[1].hp==2 and enemy[2].hp==4 and not enemy[2].shield and energy==0,"Nerfed BFG deals four damage, leaves Pinky alive, and respects shields")
 	enemy = [Cards.unit(1),Cards.unit(6),Cards.unit(1),{}]
@@ -2481,11 +2638,14 @@ func run_roster_tests() -> void:
 	var old_deck := decklist.duplicate()
 	modal = "collection"
 	collection_page = 1
-	decklist.erase(decklist[0])
+	decklist = []
+	pack_only = false
+	deck_only = false
+	armory_combo_filter = -1
 	modal_click(NEXT_PAGE.get_center())
 	assert(collection_page==2)
 	modal_click(collection_rect(24).get_center())
-	assert(decklist.size()==20 and decklist.has(24),"Last Armory page adds the correct card")
+	assert(decklist==[24],"Armory page adds the correct card to an editable draft")
 	collection_page = ceili(float(Cards.CATALOG_SIZE)/COLLECTION_PAGE_SIZE)-1
 	modal_click(NEXT_PAGE.get_center())
 	assert(collection_page==ceili(float(Cards.CATALOG_SIZE)/COLLECTION_PAGE_SIZE)-1,"Pagination stops at last page")
@@ -2653,6 +2813,9 @@ var guide_cards: Array = []
 var guide_rarity := -1
 var guide_page := 0
 var guide_message := ""
+var guide_editing := -1
+var guide_tutorial := false
+var guide_repair: Dictionary = {}
 
 func draw_deck_manager() -> void:
 	if modal == "deck_name":
@@ -2662,7 +2825,7 @@ func draw_deck_manager() -> void:
 		button(Rect2(460,320,250,55),"CANCEL")
 		return
 	label_at(Vector2(76,65),"UAC / MY DECKS",32,ORANGE)
-	label_at(Vector2(76,104),"20 cards / 120 points. Drafts are saved; only legal decks can enter battle.",20)
+	label_at(Vector2(76,104),"20 cards / 120 points. Open GUIDE for step-by-step help, suggested cuts and finishing a draft.",20)
 	for i in deck_book.entries.size():
 		var item: Dictionary = deck_book.entries[i]
 		var y: float = 140.0+i*70
@@ -2675,16 +2838,15 @@ func draw_deck_manager() -> void:
 			button(Rect2(1010,y+9,150,44),"DELETE")
 			button(Rect2(1180,y+9,150,44),"KEEP")
 		else:
-			button(Rect2(660,y+9,145,44),"EDIT CARDS")
-			button(Rect2(820,y+9,145,44),"USE DECK",problem.is_empty())
+			button(Rect2(600,y+9,120,44),"EDIT CARDS")
+			button(Rect2(730,y+9,120,44),"GUIDE")
+			button(Rect2(860,y+9,120,44),"USE DECK",problem.is_empty())
 			button(Rect2(980,y+9,145,44),"RENAME")
 			button(Rect2(1140,y+9,190,44),"DELETE",deck_book.entries.size()>1)
 	label_at(Vector2(76,743),deck_message,18,ORANGE)
 	button(Rect2(76,780,270,55),"NEW EMPTY DECK",deck_book.entries.size()<DeckBook.LIMIT)
 	button(Rect2(366,780,270,55),"UAC STARTER",deck_book.entries.size()<DeckBook.LIMIT)
-	button(Rect2(656,780,270,55),"MONSTER MIX STARTER",deck_book.entries.size()<DeckBook.LIMIT)
 	button(Rect2(1080,780,276,55),"MAIN MENU" if frontend.at_home else "BACK TO TABLE")
-	button(Rect2(76,842,270,40),"SQUAD STARTER",deck_book.entries.size()<DeckBook.LIMIT)
 	button(Rect2(366,842,270,40),"GUIDED DECK BUILDER",deck_book.entries.size()<DeckBook.LIMIT)
 	label_at(Vector2(656,867),"Pick squads / choose cards / make it yours",17,MUTED)
 	label_at(Vector2(76,911),"Up to 8 decks. Deck points are a building limit, not currency. Energy is spent during battle.",18,MUTED)
@@ -2739,18 +2901,21 @@ func deck_manager_click(pos: Vector2) -> void:
 				return
 			if Rect2(1180,y+9,150,44).has_point(pos): deleting_deck = -1
 			continue
-		if Rect2(660,y+9,145,44).has_point(pos):
+		if Rect2(730,y+9,120,44).has_point(pos):
+			open_guided_deck(i)
+			return
+		if Rect2(600,y+9,120,44).has_point(pos):
 			editing_deck = i
 			decklist = deck_book.entries[i].cards.duplicate()
 			collection_page = 0
 			deck_message = ""
 			modal = "collection"
 			return
-		if Rect2(820,y+9,145,44).has_point(pos):
+		if Rect2(860,y+9,120,44).has_point(pos):
 			if deck_book.activate(i,collection):
 				deck_message = deck_book.entries[i].name+" selected for the next match."
 				save_progress()
-			else: deck_message = DeckRules.issue(deck_book.entries[i].cards,collection)
+			else: deck_message = DeckRules.completion_message(deck_book.entries[i].cards,collection)+" Open GUIDE for suggested cuts."
 		if Rect2(980,y+9,145,44).has_point(pos):
 			open_deck_name(i)
 			return
@@ -2762,30 +2927,29 @@ func deck_manager_click(pos: Vector2) -> void:
 		return
 	if deck_book.entries.size()>=DeckBook.LIMIT: return
 	if Rect2(366,842,270,40).has_point(pos):
-		guide_step = 0
-		guide_squads = []
-		guide_cards = []
-		guide_rarity = -1
-		guide_page = 0
-		guide_message = ""
-		modal = "deck_guide"
+		open_guided_deck(-1)
 		return
 	if Rect2(76,780,270,55).has_point(pos):
 		open_deck_name(-1)
 		return
-	if Rect2(76,842,270,40).has_point(pos):
-		editing_deck = deck_book.create("Squad Starter",Cards.SQUAD_STARTER)
-		decklist = Cards.SQUAD_STARTER.duplicate()
-		deck_message = "Squad Starter created. Use Deck to select it, or Edit Cards / Rename."
+	if Rect2(366,780,270,55).has_point(pos):
+		editing_deck = deck_book.create("UAC Starter",Cards.STARTER)
+		decklist = Cards.STARTER.duplicate()
+		deck_message = "Starter created. Use it now or edit and rename it."
 		save_progress()
-		return
-	for preset in 2:
-		if Rect2(366+preset*290,780,270,55).has_point(pos):
-			var cards: Array = Cards.STARTER.duplicate() if preset==0 else DeckRules.legalize(Cards.pack_starter())
-			editing_deck = deck_book.create("UAC Starter" if preset==0 else "Monster Mix",cards)
-			decklist = cards.duplicate()
-			deck_message = "Starter created. Use it now or edit and rename it."
-			save_progress()
+
+func open_guided_deck(index: int) -> void:
+	guide_editing = index
+	guide_cards = deck_book.entries[index].cards.duplicate() if index>=0 else []
+	guide_squads = []
+	for i in Squads.COMBOS.size():
+		if DeckGuide.complete(guide_cards,i) and guide_squads.size()<3: guide_squads.append(i)
+	guide_step = 1 if index>=0 else 0
+	guide_page = 0
+	guide_rarity = -1
+	guide_message = "Editing "+str(deck_book.entries[index].name)+". Changes apply only when you save." if index>=0 else ""
+	guide_tutorial = true
+	modal = "deck_guide"
 
 func deck_combo_count(cards: Array) -> int:
 	return Squads.active(cards.map(func(id): return Cards.unit(id))).size()
@@ -2866,8 +3030,9 @@ func guide_card_rect(index: int) -> Rect2:
 func draw_deck_guide() -> void:
 	if guide_step>0: button(battle_tools.CURVE_BUTTON,"ENERGY CURVE")
 	label_at(Vector2(76,64),"BUILD YOUR HELL DECK",32,ORANGE)
-	label_at(Vector2(76,105),["1 / PICK UP TO THREE SQUADS","2 / PICK YOUR CARDS","3 / REVIEW YOUR DECK"][guide_step],24)
+	label_at(Vector2(76,105),["1 / PICK UP TO THREE SQUADS","2 / PICK YOUR CARDS","3 / REVIEW YOUR DECK","MAKE ROOM TO FINISH"][guide_step],24)
 	button(Rect2(1160,40,196,48),"CANCEL")
+	button(Rect2(940,40,196,48),"HOW THIS WORKS")
 	if guide_step==0:
 		label_at(Vector2(76,136),"Optional: choose a theme, then swap any suggested monster. Squad pieces may share a deck.",17,MUTED)
 		for i in Squads.COMBOS.size():
@@ -2926,6 +3091,15 @@ func draw_deck_guide() -> void:
 			button(Rect2(220,793,130,42),"NEXT >",guide_page+1<pages)
 			label_at(Vector2(374,820),"%d / %d" % [guide_page+1,pages],16,MUTED)
 			button(Rect2(526,793,400,42),"FILL WITH SUGGESTIONS",guide_cards.size()<20)
+		elif guide_step==3:
+			label_at(Vector2(76,177),"KEEP YOUR IDEA. FREE SOME POINTS.",24,ORANGE)
+			paragraph(Vector2(76,220),DeckRules.completion_message(guide_cards,collection)+" Removing a card also creates a slot to fill. These cuts leave enough budget for a legal 20-card deck.",830,18,INK)
+			for i in mini(guide_repair.get("cuts",[]).size(),7):
+				var id: int = guide_repair.cuts[i]
+				label_at(Vector2(90,325+i*40),"REMOVE "+Cards.DATA[id].name+" / FREE %d POINTS" % DeckRules.points(id),19,RARITY[Cards.DATA[id].rarity])
+			paragraph(Vector2(76,635),"Expensive picks are suggested first, with a preference for keeping completed squads and cheap early units. You can instead remove any card from the list yourself.",820,17,MUTED)
+			button(Rect2(480,850,440,55),"APPLY CUTS / KEEP BUILDING" if not guide_repair.get("cuts",[]).is_empty() else "NO CUTS NEEDED / KEEP BUILDING",guide_repair.get("possible",false))
+			if not guide_repair.get("possible",false): label_at(Vector2(76,730),"Not enough eligible owned cards to finish. Keep this as a draft.",18,ORANGE)
 		else:
 			label_at(Vector2(76,177),"A STARTING POINT. MAKE IT YOURS.",25,ORANGE)
 			label_at(Vector2(76,219),"Your picks stay editable in the Armory. Saving does not switch your battle deck.",18)
@@ -2943,9 +3117,45 @@ func draw_deck_guide() -> void:
 			button(Rect2(1040,850,316,55),"SAVE / NAME DECK" if DeckRules.issue(guide_cards,collection).is_empty() else "SAVE UNFINISHED DRAFT")
 		button(Rect2(76,850,250,55),"< SQUADS" if guide_step==1 else "< CHOOSE CARDS")
 		if guide_step==1: button(Rect2(1040,850,316,55),"REVIEW >")
+		if guide_step in [1,2]: button(Rect2(360,850,350,55),"HELP FINISH / SUGGEST CUTS")
 	label_at(Vector2(76,938),guide_message,16,ORANGE)
+	if guide_tutorial: draw_guide_tutorial()
 
 func deck_guide_click(pos: Vector2) -> void:
+	if guide_tutorial:
+		if Rect2(570,590,300,55).has_point(pos): guide_tutorial = false
+		return
+	if Rect2(940,40,196,48).has_point(pos):
+		guide_tutorial = true
+		return
+	if guide_step in [1,2] and Rect2(360,850,350,55).has_point(pos):
+		guide_repair = DeckGuide.repair(guide_cards,guide_squads,collection)
+		guide_step = 3
+		return
+	if guide_step==3 and Rect2(480,850,440,55).has_point(pos):
+		if guide_repair.get("possible",false):
+			guide_cards = guide_repair.kept.duplicate()
+			guide_step = 1
+			guide_message = "Cuts applied to your draft. Add your own cards or use FILL WITH SUGGESTIONS."
+		return
+	var prior_step := guide_step
+	deck_guide_action(pos)
+	if guide_step!=prior_step and guide_step in [0,1,2]: guide_tutorial = true
+
+func draw_guide_tutorial() -> void:
+	draw_rect(Rect2(0,0,1440,940),Color(0,0,0,0.8))
+	panel(Rect2(330,260,780,425),Color("101a1e"),ORANGE)
+	label_at(Vector2(365,310),"DECK BUILDING / "+["SQUADS","POINTS AND ENERGY","READY FOR BATTLE","MAKING ROOM"][guide_step],25,ORANGE)
+	var lessons := [
+		"Start with a plan. A squad is a group of matching monsters that grants a bonus when deployed together in different lanes. Pick up to three, or skip this step. Choosing a squad suggests its pieces; it does not force you to keep them.",
+		"Build exactly 20 cards within 120 deck points. Points are your building budget; Energy is what you pay each turn in battle. Start with cheap monsters, add squad pieces, then a few costly threats or weapons. Rarer cards use more points, so filling every slot with rares will not fit. If you run short, HELP FINISH suggests cuts. Nothing is removed until you apply them.",
+		"Check your early monsters and completed squads. Common cards allow 3 copies, Rares 2, other rarities 1. You may include up to 6 premium cards, including 2 Mythics. Save unfinished work as a draft. A complete deck becomes playable when you select USE DECK in My Decks.",
+		"Removing an expensive card frees points but also adds an empty slot. The suggestions account for both. Apply cuts, then fill the open slots yourself or use suggestions. Your saved deck stays unchanged until you save."
+	]
+	paragraph(Vector2(365,365),lessons[guide_step],710,21,INK)
+	button(Rect2(570,590,300,55),"GOT IT / CONTINUE")
+
+func deck_guide_action(pos: Vector2) -> void:
 	if Rect2(1160,40,196,48).has_point(pos):
 		modal = "decks"
 		return
@@ -2965,9 +3175,10 @@ func deck_guide_click(pos: Vector2) -> void:
 	for i in guide_cards.size():
 		if Rect2(985,219+i*25,371,25).has_point(pos):
 			guide_cards.remove_at(i)
+			if guide_step==3: guide_repair = DeckGuide.repair(guide_cards,guide_squads,collection)
 			return
 	if Rect2(76,850,250,55).has_point(pos):
-		guide_step -= 1
+		guide_step = 1 if guide_step==3 else guide_step-1
 		return
 	if guide_step==1:
 		for i in 7:
@@ -2987,11 +3198,12 @@ func deck_guide_click(pos: Vector2) -> void:
 				if guide_card_rect(slot%8).has_point(pos):
 					guide_cards.append(options[slot])
 					return
-	elif Rect2(1040,850,316,55).has_point(pos):
-		if deck_book.entries.size()>=DeckBook.LIMIT:
+	elif guide_step==2 and Rect2(1040,850,316,55).has_point(pos):
+		if guide_editing<0 and deck_book.entries.size()>=DeckBook.LIMIT:
 			guide_message = "Deck library is full. Delete an unused deck before saving."
 			return
-		editing_deck = deck_book.create("Guided Deck",guide_cards)
+		editing_deck = guide_editing if guide_editing>=0 else deck_book.create("Guided Deck",guide_cards)
+		deck_book.entries[editing_deck].cards = guide_cards.duplicate()
 		decklist = guide_cards.duplicate()
 		save_progress()
 		open_deck_name(editing_deck)
@@ -3004,7 +3216,7 @@ func open_commanders() -> void:
 	modal = "commanders"
 
 func commander_choice_rect(index: int) -> Rect2:
-	return Rect2(80+index*260,240,240,300)
+	return Rect2(70+index*218,240,202,280)
 
 func draw_commander_portrait(rect: Rect2, id: String, tint: Color) -> void:
 	draw_rect(rect.grow(5),Color("101714"))
@@ -3013,7 +3225,7 @@ func draw_commander_portrait(rect: Rect2, id: String, tint: Color) -> void:
 
 func draw_commanders() -> void:
 	label_at(Vector2(80,115),"CHOOSE YOUR COMMANDER",38,ORANGE)
-	label_at(Vector2(80,158),"Five faces of Hell. Every match pits you against a random OTHER commander.",20,INK)
+	label_at(Vector2(80,158),"Six faces of Hell. Every match pits you against a random OTHER commander.",20,INK)
 	label_at(Vector2(80,191),"Each commander has a unique hero power. 5 Souls, once per round. Click or drag your portrait to attack.",17,MUTED)
 	for i in Commanders.ROSTER.size():
 		var choice: Dictionary = Commanders.ROSTER[i]
@@ -3021,10 +3233,10 @@ func draw_commanders() -> void:
 		var picked: bool = commander_draft == choice.id
 		var tint := ORANGE if picked else MUTED
 		panel(rect,Color("101714"),tint)
-		draw_commander_portrait(Rect2(rect.position+Vector2(12,12),Vector2(216,216)),choice.id,tint)
-		label_at(rect.position+Vector2(12,257),choice.name,23,tint)
-		label_at(rect.position+Vector2(12,283),choice.kind,16,MUTED)
-		label_at(rect.position+Vector2(0,322),hero_power.POWERS[choice.id].name,16,Color("c36aff"))
+		draw_commander_portrait(Rect2(rect.position+Vector2(12,12),Vector2(178,178)),choice.id,tint)
+		label_at(rect.position+Vector2(12,225),choice.name,18,tint)
+		label_at(rect.position+Vector2(12,250),choice.kind,16,MUTED)
+		label_at(rect.position+Vector2(0,305),hero_power.POWERS[choice.id].name,15,Color("c36aff"))
 		if picked:
 			label_at(rect.position+Vector2(68,-18),"SELECTED",20,ORANGE)
 	label_at(Vector2(80,595),hero_power.POWERS[commander_draft].description,19,INK)

@@ -4,13 +4,17 @@ A Godot 4 tabletop card battler with four lanes, original Doom sprites, animated
 
 ## Windows download
 
-Download the ZIP from [Releases](https://github.com/tuin-boop/Doom-Hell-Deck/releases/tag/v0.1.0), extract it, and run **DOOM-Hell-Deck.exe**. No Godot or .NET installation is required.
+Download the ZIP from [Releases](https://github.com/tuin-boop/Doom-Hell-Deck/releases/tag/v0.2.0), extract it, and run **DOOM-Hell-Deck.exe**. No Godot or .NET installation is required.
 
 Place your own **DOOM2.WAD** beside the EXE for the original Doom monster sprites and sounds. The commercial IWAD is not included in the public download or repository. The game also checks the supported Steam installation path, and `DOOM_WAD` can specify another location.
 
 ## Screenshots
 
-![Main menu](docs/screenshots/main-menu.png)
+![Choose a match mode](docs/screenshots/main-menu.png)
+
+![Six commanders, including Synapse](docs/screenshots/commanders.png)
+
+![Guided deck building](docs/screenshots/deck-help.png)
 
 | Squad battle | Cacodemon hero ability |
 | --- | --- |
@@ -22,7 +26,7 @@ Screenshots show staged in-game moments using the full local asset setup.
 
 ## Main menu
 
-The game opens on a title screen with Play, Deck Builder, Choose Character, Options and Quit. During a match, use MENU or Escape to return, then Resume Match to continue with the same cards and health. New Match asks before abandoning the current match. Deck and character changes apply to the next match. Matches remain in memory only; quitting ends the match, while decks and settings stay saved.
+The game opens on a title screen with Play, Deck Builder, Choose Character, Options and Quit. During a match, MENU or Escape asks whether to leave. Confirming ends the match without a victory reward; Keep Playing cancels. There is no Resume Match option. Play and the victory screen's Next Match button open a Built Deck / Random Cards chooser. Deck and character changes apply to the next match. Matches remain in memory only; quitting ends the match, while decks and settings stay saved.
 
 Options save master volume, fullscreen and the side-view Battle View setting automatically. Escape backs out of Options, and returns through the deck-building screens.
 
@@ -279,3 +283,41 @@ This is an unofficial fan-made prototype. Doom and its original characters, artw
 ## Export
 
 Developed and tested with Godot 4.7.2. Install the matching Windows export template and point the preset's custom release template at `windows_release_x86_64.exe` (or use the installed default template). **Windows Share** excludes the local IWAD and documentation captures; **Windows Demo** can include local runtime data. Export presets embed the project data in the EXE.
+
+## Quick-play presentation and Daisy
+
+Matches remain standalone; there is no campaign. After the opening redraw, both commanders slam into a short matchup screen with individual challenge lines. Click Fight or press Space, Enter or Escape to skip; it also finishes automatically.
+
+Victory, defeat and draw screens show your strongest completed squad (ranked by combined ATK), largest actual single hit, and card name with the most kills. Shield blocks and overkill do not inflate the damage highlight. Counter and splash kills count for their source card; hero powers can earn biggest hit but are not counted as card kills.
+
+During your turn, click the skulls, lava falls or lower building painted into the existing background. The supplied `assets/backgrounds/hellscape-glow-mask.png` restricts red illumination to the skull eyes and marked architectural/lava details. There are no added tabletop toy sprites. Lava details continuously breathe on a slow nine-second cycle, while the skull eyes glow briefly at staggered intervals. Clicks add a temporary pulse. Effects stay behind the cards/UI, including during combat; foreground controls take click priority. These cosmetic interactions are disabled during combat, menus and card selection/dragging and do not alter gameplay resources or combat RNG.
+
+**Daisy** is card 148: Epic, 2 Energy, 1 ATK, 3 HP, melee, Ambush and a first-hit shield. Daisy + Doomguy form **Bunny Guard**, granting the standard +1 damage against units squad bonus. She is available in the Armory, rewards and normal roster pools, including level variants. Existing base card IDs remain unchanged.
+
+Daisy sprites and bite audio were extracted from the supplied `Doom_Deluxe_Beta1.pk3`; attribution from the mod credits the sprites to the Skulltag Team and the actor to Sergeant_Mark_IV. See `assets/daisy/SOURCE.txt`. Mod scripts are not executed. Card stats are new prototype values, not a completed balance study.
+
+
+## Ranged weapon cards
+
+Click a weapon, then click a monster (or drag onto it). The moving red arrow previews actual damage, including shields, armour, burst hits and adjacent splash. Right-click or Escape cancels without spending Energy. Hero powers use the same aiming arrow. Weapons do not trigger retaliation and exhaust after use; both players obey the same damage rules. Generated CPU decks can include a small weapon package.
+
+| Weapon | Energy | Effect |
+| --- | ---: | --- |
+| Pistol | 2 | 2 damage |
+| Shotgun | 3 | 3 damage |
+| Plasma Gun | 4 | 4 damage |
+| Super Shotgun | 5 | 6 damage |
+| Chaingun | 5 | Five 1-damage hits; each hit checks shields and armour |
+| Rocket Launcher | 6 | 5 damage plus 2 to each occupied adjacent lane |
+| BFG 9000 | 7 | 4 damage to all enemy monsters |
+
+Targeted weapons can hit a monster on either board; they cannot target heroes. No chainsaw or melee weapon cards. The BFG remains a board-wide event. A burst stops when its original victim dies, so it cannot continue into a newly spawned replacement.
+
+Weapon checks: `scripts/weapons_test.gd` compares live damage and previews for both sides against ordinary, shielded, armoured, transforming and death-spawning monsters. `scripts/balance_test.gd -- --balance-test --weapon-hundred` runs 100 side-swapped matches across seven individual weapon packages and three mixed packages; add `--weapon-holdout` for fresh seeds. Balance results are AI estimates, not proof of human-play balance.
+
+
+## Synapse and Random Cards
+
+Synapse is the sixth selectable commander, using the supplied Arachnotron portrait. Plasma Volley costs 5 Souls once per round: target a monster to hit it and up to two other occupied enemy lanes for 1 damage each, or target the enemy hero for 3 damage. Extra targets are the nearest occupied lanes, with lower lanes breaking ties. Target previews show the additional victims; shields apply, and no victim counters.
+
+Starting a match opens a choice between Built Deck and Random Cards. Random Cards gives both sides independently sampled 20-card decks from the full collection roster, regardless of ownership, copy caps or deck points. Cards start at level one, draw weighting is disabled, and both heroes start at 30 Health. Normal Energy/Soul costs, hand limits, exhaust and discard recycling still apply. Neither mode overwrites a saved deck.

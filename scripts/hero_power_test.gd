@@ -35,7 +35,7 @@ func run() -> void:
 		var rule: Dictionary = power.POWERS[id]
 		await power.activate(0,1)
 		assert(game.enemy[1].hp==10-rule.damage)
-		assert(game.enemy[0].hp==10-rule.get("splash",0) and game.enemy[2].hp==10-rule.get("splash",0))
+		assert(game.enemy[0].hp==10-(1 if rule.get("volley",false) else rule.get("splash",0)) and game.enemy[2].hp==10-(1 if rule.get("volley",false) else rule.get("splash",0)))
 		assert(game.player_hp==20+rule.get("heal",0),"No unit counter against a hero power")
 		assert(power.target_at(game.lane_rect(0,1).get_center())==-1,"Player power cannot target a friendly lane")
 		assert(game.souls==0 and power.used[0] and not game.busy and not power.active)
@@ -131,7 +131,7 @@ func run() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://captures/hero-power-rocket.png")
 		while power.active: await process_frame
-	print("PASS: all five powers, direct hero damage, splash, shields, no counters, Soul cost, once per round, invalid targets, input cancellation, CPU lethal and Soul income")
+	print("PASS: all six powers, direct hero damage, splash, shields, no counters, Soul cost, once per round, invalid targets, input cancellation, CPU lethal and Soul income")
 	game.queue_free()
 	await process_frame
 	quit()

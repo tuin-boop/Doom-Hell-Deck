@@ -8,7 +8,7 @@ var selected := -1
 var return_modal := ""
 var curve_cards: Array = []
 const HISTORY_BUTTON := Rect2(1190,800,208,40)
-const CURVE_BUTTON := Rect2(800,40,220,48)
+const CURVE_BUTTON := Rect2(720,40,210,48)
 
 func reset(interactive: bool) -> void:
 	pending = interactive
@@ -22,7 +22,7 @@ func record(round_number: int, title: String, detail := "") -> void:
 	if events.size()>2000: events.pop_back()
 	selected = -1
 
-func exchange(hand: Array, deck: Array, indices: Array, director) -> void:
+func exchange(hand: Array, deck: Array, indices: Array, director, random_mode := false) -> void:
 	var returned: Array = []
 	var kept: Array = []
 	for i in hand.size():
@@ -31,7 +31,7 @@ func exchange(hand: Array, deck: Array, indices: Array, director) -> void:
 	# Rejected copies stay out of the draw pile until every replacement is dealt.
 	director.history.assign(kept)
 	for i in returned.size():
-		if not deck.is_empty(): kept.append(director.take(deck,kept,true,1,0))
+		if not deck.is_empty(): kept.append(deck.pop_back() if random_mode else director.take(deck,kept,true,1,0))
 		else: kept.append(returned.pop_back())
 	hand.assign(kept)
 	deck.append_array(returned)
@@ -39,17 +39,18 @@ func exchange(hand: Array, deck: Array, indices: Array, director) -> void:
 
 func confirm(game) -> void:
 	if not pending: return
-	exchange(game.hand,game.deck,replaced.keys(),game.player_director)
+	exchange(game.hand,game.deck,replaced.keys(),game.player_director,game.random_mode)
 	var cpu_reject: Array = []
 	for i in game.enemy_hand.size():
 		var card: Dictionary = Cards.DATA[game.enemy_hand[i]]
 		if card.cost>3 or card.get("soul_cost",0)>0: cpu_reject.append(i)
-	exchange(game.enemy_hand,game.enemy_deck,cpu_reject,game.cpu_director)
+	exchange(game.enemy_hand,game.enemy_deck,cpu_reject,game.cpu_director,game.random_mode)
 	pending = false
 	replaced.clear()
 	game.modal = ""
 	game.log_line("Opening hands ready. Your turn.")
 	game.battle_voice.reset(game.enemy_commander)
+	if not ("--balance-test" in OS.get_cmdline_user_args() or "--smoke-test" in OS.get_cmdline_user_args()): game.match_flair.start_intro(game)
 
 func open_history(game) -> void:
 	return_modal = game.modal

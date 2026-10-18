@@ -2,6 +2,7 @@ extends Node2D
 const Commanders = preload("res://scripts/commanders.gd")
 const COST := 5
 const POWERS := {
+	"synapse":{"name":"PLASMA VOLLEY","description":"1 damage to your chosen enemy monster and up to two nearest others, or 3 damage to the enemy hero.","damage":1,"hero":3,"kind":"ENERGY","art":"APLS","sound":"DSPLASMA","volley":true},
 	"ashfang":{"name":"HELLFIRE HEX","description":"3 damage. A surviving unit loses 1 ATK next attack phase.","damage":3,"hero":3,"kind":"FIRE","art":"BAL1","sound":"DSFIRSHT","chill":true},
 	"oculus":{"name":"SWOOP AND BITE","description":"3 damage to a unit or hero. Restore 1 Health.","damage":3,"hero":3,"kind":"MELEE","art":"","sound":"DSSGTATK","heal":1},
 	"iron_tyrant":{"name":"SIEGE BARRAGE","description":"2 damage to a unit and its neighbours, or 3 to a hero.","damage":2,"hero":3,"kind":"ROCKET","art":"MISL","sound":"DSRLAUNC","splash":2},
@@ -52,6 +53,7 @@ func target_at(pos: Vector2, owner := 0) -> int:
 	return -1
 
 func handle(event: InputEvent) -> bool:
+	if event is InputEventMouse: pointer = event.position
 	if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE and armed:
 		armed = false
 		return true
@@ -100,8 +102,7 @@ func _draw() -> void:
 			if not game.enemy[lane].is_empty():
 				draw_rect(game.lane_rect(1,lane).grow(4),Color("c36aff"),false,3)
 		draw_rect(Rect2(435,8,480,100),Color("c36aff"),false,2)
-		draw_line(Vector2(128,185),pointer,Color(0.8,0.45,1,0.6),3,true)
-		draw_texture_rect(Commanders.entry(game.player_commander).portrait,Rect2(pointer-Vector2(42,42),Vector2(84,84)),false,Color(1,1,1,0.8))
+		draw_aim_arrow(Vector2(128,185),pointer,target>=0)
 		label_at(Vector2(300,670),"%s  /  %s" % [power.name,power.description],15,Color("f1caff"))
 		label_at(Vector2(300,690),"DROP / CLICK A TARGET   -   RIGHT CLICK OR ESC TO CANCEL",13)
 		if target>=0:
@@ -110,7 +111,26 @@ func _draw() -> void:
 			if target<4:
 				var preview: Dictionary = game.enemy[target].duplicate(true)
 				predicted = 0 if preview.shield else game.Cards.receive_damage(preview,power.damage)
+			if target<4 and power.get("volley",false):
+				for extra in volley_lanes(game.enemy,target).slice(1):
+					draw_rect(game.lane_rect(1,extra).grow(7),Color("ffb063"),false,4)
+					label_at(game.lane_rect(1,extra).position+Vector2(0,-9),"%d DAMAGE" % (0 if game.enemy[extra].shield else 1),16,Color("f1caff"))
 			label_at(where,"%d DAMAGE%s" % [predicted," + SPLASH" if target<4 and power.has("splash") else ""],16,Color("f1caff"))
+	if not game.busy and game.targeting_weapon():
+		var mouse: Vector2 = pointer
+		var target: int = game.weapon_target_at(mouse)
+		for owner in 2:
+			var row: Array = game.friendly if owner==0 else game.enemy
+			for lane in 4:
+				if not row[lane].is_empty(): draw_rect(game.lane_rect(owner,lane).grow(4),Color("ffab55"),false,2)
+		draw_aim_arrow(game.hand_rect(game.selected).get_center(),mouse,target>=0)
+		label_at(Vector2(300,670),game.Cards.DATA[game.hand[game.selected]].name+" / CHOOSE ANY MONSTER / RIGHT CLICK OR ESC TO CANCEL",15,Color("ffcc88"))
+		if target>=0:
+			var row: Array = game.friendly if target<4 else game.enemy
+			var result: Dictionary = game.Weapons.preview(game.hand[game.selected],row,target%4)
+			for lane in 4:
+				if lane==target%4 or result.loss[lane]>0:
+					label_at(game.lane_rect(int(target/4),lane).position+Vector2(0,-9),"%d DAMAGE / NO COUNTER" % result.loss[lane],14,Color("ffcc88"))
 	if active:
 		var extent := 120*portrait_scale
 		draw_texture_rect(Commanders.entry(hero).portrait,Rect2(portrait_position+game.hero_feedback.offset(side)-Vector2.ONE*extent/2,Vector2.ONE*extent),false)
@@ -175,19 +195,35 @@ func activate(owner: int, target: int) -> void:
 	attack_phase = "impact"
 	impact_size = 5
 	game.audio.impact(power.kind)
+	if power.get("volley",false):
+		game.sprite_effects.append({"key":"APBX","first":0,"count":5,"pos":destination,"age":0.0,"duration":0.45,"size":95.0})
 	if power.kind=="ROCKET":
 		game.sprite_effects.append({"key":"MISL","first":1,"count":3,"pos":destination,"age":0.0,"duration":0.45,"size":110.0})
 	if target==4:
-		game.damage_hero(1-owner,int(power.hero))
+		game.damage_hero(1-owner,int(power.hero),power.name)
 		game.numbers.append({"pos":destination,"text":"-%d HEALTH" % power.hero,"life":1.0,"color":Color("ff8e42")})
 	else:
 		var original: Dictionary = row[target]
 		var blocked: bool = original.shield
-		game.hit(1-owner,target,power.damage,power.kind)
+		game.hit(1-owner,target,power.damage,power.kind,false,-1,power.name)
 		if power.get("chill",false) and not blocked and is_same(row[target],original): row[target].chilled = true
+		if power.get("volley",false):
+			for extra in volley_lanes(row,target).slice(1):
+				shot = portrait_position
+				shot_key = power.art
+				var extra_pos: Vector2 = game.lane_rect(1-owner,extra).get_center()
+				shot_direction = (extra_pos-shot).normalized()
+				shooting = true
+				game.audio.play(power.sound)
+				var bolt := create_tween()
+				bolt.tween_property(self,"shot",extra_pos,0.32)
+				await bolt.finished
+				shooting = false
+				game.sprite_effects.append({"key":"APBX","first":0,"count":5,"pos":extra_pos,"age":0.0,"duration":0.45,"size":80.0})
+				game.hit(1-owner,extra,1,"ENERGY",false,-1,power.name)
 		for adjacent in [target-1,target+1]:
 			if power.has("splash") and adjacent>=0 and adjacent<4 and not row[adjacent].is_empty():
-				game.hit(1-owner,adjacent,power.splash,power.kind)
+				game.hit(1-owner,adjacent,power.splash,power.kind,false,-1,power.name)
 	if power.has("heal"):
 		if owner==0: game.player_hp = mini(30,game.player_hp+int(power.heal))
 		else: game.enemy_hp = mini(30+mini(game.wins,5)*2,game.enemy_hp+int(power.heal))
@@ -218,6 +254,9 @@ func cpu_turn() -> void:
 			var unit: Dictionary = game.friendly[lane]
 			if unit.is_empty(): continue
 			var value := minf(unit.hp,power.damage)+(3 if unit.hp<=power.damage and not unit.shield else 0)
+			if power.get("volley",false):
+				for extra in volley_lanes(game.friendly,lane).slice(1):
+					if not game.friendly[extra].shield: value += 1+(3 if game.friendly[extra].hp<=1 else 0)
 			for adjacent in [lane-1,lane+1]:
 				if adjacent>=0 and adjacent<4 and not game.friendly[adjacent].is_empty(): value += power.get("splash",0)
 			if value>score:
@@ -226,3 +265,38 @@ func cpu_turn() -> void:
 	game.busy = false
 	await activate(1,target)
 	game.busy = true
+
+# Shared moving segmented arrow for hero powers and targeted weapons.
+func draw_aim_arrow(origin: Vector2, tip: Vector2, valid: bool) -> void:
+	var delta := tip-origin
+	if delta.length()<24: return
+	var control := (origin+tip)*0.5+Vector2(-minf(75,delta.length()*0.12),-65)
+	var tint := Color("ff4428") if valid else Color("bc4635")
+	var points := PackedVector2Array()
+	for i in 33:
+		var t := float(i)/32
+		points.append(origin*(1-t)*(1-t)+control*2*(1-t)*t+tip*t*t)
+	draw_polyline(points,Color(0.3,0.01,0,0.25),18,true)
+	var count := maxi(2,int(delta.length()/32))
+	for i in count:
+		var t := (i+fposmod(game.clock*1.6,1.0))/count
+		if t>0.94: continue
+		var pos := origin*(1-t)*(1-t)+control*2*(1-t)*t+tip*t*t
+		var tangent := ((control-origin)*(1-t)+(tip-control)*t).normalized()
+		draw_set_transform(pos,tangent.angle())
+		draw_rect(Rect2(-10,-7,20,14),Color("3c100b"))
+		draw_rect(Rect2(-8,-5,16,10),tint)
+		draw_line(Vector2(-7,-5),Vector2(7,-5),Color("ffb063"),2,true)
+	draw_set_transform(Vector2.ZERO)
+	var forward := (tip-control).normalized()
+	var normal := forward.orthogonal()
+	draw_colored_polygon(PackedVector2Array([tip,tip-forward*27+normal*15,tip-forward*21,tip-forward*27-normal*15]),tint)
+	if valid:
+		draw_arc(tip,23+sin(game.clock*6)*2,game.clock,game.clock+TAU*0.85,32,Color("ffbe64"),3,true)
+
+func volley_lanes(row: Array, chosen: int) -> Array:
+	var other: Array = []
+	for lane in 4:
+		if lane!=chosen and not row[lane].is_empty(): other.append(lane)
+	other.sort_custom(func(a,b): return absi(a-chosen)<absi(b-chosen) or (absi(a-chosen)==absi(b-chosen) and a<b))
+	return [chosen]+other.slice(0,2)

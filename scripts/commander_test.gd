@@ -19,7 +19,7 @@ func run() -> void:
 			var rival := Commanders.opponent(character.id,random)
 			assert(rival != character.id and Commanders.valid(rival))
 			seen[rival] = true
-		assert(seen.size()==4)
+		assert(seen.size()==Commanders.ROSTER.size()-1)
 	var saved: Dictionary = game.progress_data().duplicate(true)
 	saved.commander = "oculus"
 	assert(game.apply_saved_progress(saved))

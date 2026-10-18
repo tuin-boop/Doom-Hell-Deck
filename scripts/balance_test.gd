@@ -133,7 +133,11 @@ func run() -> void:
 			var control: Array = game.EnemyAI.deck_for(0,2026105100+profile_index).filter(func(id): return id not in focus_ids)
 			control = game.DeckRules.legalize(control)
 			# Put required cards first so budget legalization cannot silently omit them.
-			var featured: Array = game.DeckRules.legalize(profiles[profile]+control)
+			var featured: Array = profiles[profile].duplicate()
+			for card in control:
+				if game.DeckRules.issue(featured+[card],[],false).is_empty() and game.DeckRules.cheapest_fill(featured+[card],[],true,true).size()==20:
+					featured.append(card)
+			featured = game.DeckRules.cheapest_fill(featured,[],true,true)
 			for id in profiles[profile]: assert(featured.count(id)>=profiles[profile].count(id))
 			setups[profile+" / player"] = featured
 			wolf_opponents[profile+" / player"] = control
@@ -164,6 +168,30 @@ func run() -> void:
 		games_per_deck = 5
 		seed_start = 2026107200
 		output_path = "res://reports/balance-mythic-rare-review-100.json"
+	if "--weapon-hundred" in OS.get_cmdline_user_args():
+		wolf_audit = true
+		setups = {}
+		var profiles := {"Pistol":[150,150],"Shotgun":[151,151],"Super Shotgun":[152,152],"Chaingun":[153,153],"Rocket Launcher":[154,154],"Plasma Gun":[149,149],"BFG":[9],"Light weapons":[150,151,153],"Heavy weapons":[149,152,154],"Weapon heavy":[150,151,152,153,154,149]}
+		var profile_index := 0
+		for profile in profiles:
+			var control: Array = game.EnemyAI.deck_for(0,2026109100+profile_index,false)
+			var featured: Array = profiles[profile].duplicate()
+			for card in control:
+				if game.DeckRules.issue(featured+[card],[],false).is_empty() and game.DeckRules.cheapest_fill(featured+[card],[],true,true).size()==20:
+					featured.append(card)
+			featured = game.DeckRules.cheapest_fill(featured,[],true,true)
+			for id in profiles[profile]: assert(featured.count(id)>=profiles[profile].count(id))
+			setups[profile+" / player"] = featured
+			wolf_opponents[profile+" / player"] = control
+			setups[profile+" / cpu"] = control
+			wolf_opponents[profile+" / cpu"] = featured
+			profile_index += 1
+		games_per_deck = 5
+		seed_start = 2026109200
+		output_path = "res://reports/balance-weapons-100.json"
+		if "--weapon-holdout" in OS.get_cmdline_user_args():
+			seed_start += 100
+			output_path = "res://reports/balance-weapons-holdout-100.json"
 	for name in setups:
 		setups[name] = game.DeckRules.legalize(setups[name])
 		assert(setups[name].size() == 20)
@@ -259,6 +287,7 @@ func run() -> void:
 	quit()
 
 func score_card(id: int, lane: int) -> float:
+	if game.Weapons.is_weapon(id): return game.Weapons.score(id,game.enemy,lane-4 if lane>=4 else lane)
 	var data: Dictionary = Cards.DATA[id]
 	if data.hp == 0:
 		if id == 10:
@@ -298,12 +327,18 @@ func choose_plays() -> void:
 	for step in 24:
 		if game.ended:
 			return
+		var weapon: Dictionary = game.Weapons.best(game.hand,game.enemy,game.energy)
+		if weapon.id>=0:
+			game.selected = game.hand.find(weapon.id)
+			await game.play_card(-1 if weapon.id==9 else weapon.lane+4)
+			plays[weapon.id] = plays.get(weapon.id,0)+1
+			continue
 		var best := 0.0
 		var index := -1
 		var lane := -1
 		for i in game.hand.size():
 			var id: int = game.hand[i]
-			if not game.can_afford(id) or Cards.DATA[id].hp>0:
+			if not game.can_afford(id) or Cards.DATA[id].hp>0 or game.Weapons.is_weapon(id):
 				continue
 			for slot in ([-1] if Cards.DATA[id].hp==0 else [0,1,2,3]):
 				if slot >= 0 and not game.friendly[slot].is_empty():

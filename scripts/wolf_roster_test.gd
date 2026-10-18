@@ -16,7 +16,7 @@ func run() -> void:
 	old.resize(145)
 	old.fill(3)
 	assert(game.apply_saved_progress({"version":2,"wins":4,"credits":123,"collection":old,"deck":Cards.SQUAD_STARTER.duplicate()}))
-	assert(game.collection.size()==148 and game.decklist==Cards.SQUAD_STARTER and game.wins==4 and game.credits==123)
+	assert(game.collection.size()==Cards.CATALOG_SIZE and game.decklist==Cards.SQUAD_STARTER and game.wins==4 and game.credits==123)
 	var mech := Cards.by_actor("MechaHitler")
 	assert(mech==145 and Cards.by_actor("Schabbs")==146 and Cards.by_actor("Hans")==147)
 	for id in range(145,148):

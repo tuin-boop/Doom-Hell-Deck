@@ -15,8 +15,8 @@ func run() -> void:
 	root.add_child(game)
 	game.cinematic_enabled = false
 	AudioServer.set_bus_mute(0,true)
-	assert(Cards.CATALOG_SIZE==148 and Cards.DATA.size()==1480)
-	assert(Cards.PACK.DATA.size()==63 and Squads.COMBOS.size()==18)
+	assert(Cards.CATALOG_SIZE==155 and Cards.DATA.size()==1550)
+	assert(Cards.PACK.DATA.size()==63 and Squads.COMBOS.size()==19)
 	var old_collection: Array = []
 	old_collection.resize(82)
 	old_collection.fill(3)

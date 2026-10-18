@@ -13,7 +13,7 @@ const THEMES := [
 	["Metalfoot","Minigunner","Demolitron"]
 ]
 
-static func deck_for(encounter: int, seed_value: int = -1) -> Array:
+static func deck_for(encounter: int, seed_value: int = -1, include_weapons := true) -> Array:
 	var random := RandomNumberGenerator.new()
 	if seed_value<0: random.randomize()
 	else: random.seed = seed_value
@@ -40,6 +40,14 @@ static func deck_for(encounter: int, seed_value: int = -1) -> Array:
 	result = DeckRules.legalize(result)
 	if random.randf()<0.35:
 		result = add_support_combo(result,random)
+	if include_weapons and random.randf()<0.4:
+		for attempt in 2:
+			var weapon_ids := [149,150,151,152,153,154]
+			var id: int = weapon_ids[random.randi_range(0,weapon_ids.size()-1)]
+			var slot := random.randi_range(3,result.size()-1)
+			var candidate := result.duplicate()
+			candidate[slot] = id
+			if DeckRules.issue(candidate).is_empty(): result = candidate
 	return result
 
 static func add_support_combo(cards: Array, random: RandomNumberGenerator) -> Array:
@@ -70,7 +78,7 @@ static func plan(board: Array, opponent: Array, hand: Array, energy: int, health
 		for state in beam:
 			var seen := {}
 			for id in state.hand:
-				if seen.has(id) or Cards.DATA[id].cost > state.energy or Cards.DATA[id].get("soul_cost",0) > state.souls:
+				if Cards.DATA[id].hp<=0 or seen.has(id) or Cards.DATA[id].cost > state.energy or Cards.DATA[id].get("soul_cost",0) > state.souls:
 					continue
 				seen[id] = true
 				for lane in 4:

@@ -34,7 +34,7 @@ func run() -> void:
 	for seed_value in 100:
 		var cpu := AI.deck_for(seed_value%6,seed_value)
 		assert(Rules.issue(cpu,owned).is_empty())
-		assert(cpu.all(func(id): return Cards.DATA[id].hp>0),"CPU filler must be playable units")
+		assert(cpu.all(func(id): return Cards.DATA[id].hp>0 or Cards.DATA[id].get("targeted",false)),"CPU cards must be playable units or weapons")
 		assert(cpu==AI.deck_for(seed_value%6,seed_value))
 		var squad := false
 		for theme in AI.THEMES:

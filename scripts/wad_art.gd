@@ -72,7 +72,7 @@ func load_wad(path: String) -> bool:
 		if lumps.has(glyph_name):
 			var glyph := decode_patch(bytes,lumps[glyph_name][0],lumps[glyph_name][1],palette)
 			if glyph != null: font_glyphs[String.chr(code)] = glyph
-	for prefix in ["TROO", "SARG", "POSS", "SPOS", "HEAD", "SKUL", "BOSS", "CYBR", "VILE", "PLAY", "BFUG", "CPOS", "BOS2", "SKEL", "FATT", "BSPI", "PAIN", "SPID", "SSWV", "BBRN"]:
+	for prefix in ["TROO", "SARG", "POSS", "SPOS", "HEAD", "SKUL", "BOSS", "CYBR", "VILE", "PLAY", "BFUG", "PLAS", "PIST", "SHOT", "SGN2", "MGUN", "LAUN", "CPOS", "BOS2", "SKEL", "FATT", "BSPI", "PAIN", "SPID", "SSWV", "BBRN"]:
 		var frames: Array[Texture2D] = []
 		for pose in ["A", "B"]:
 			for suffix in ["1", "0"]:
@@ -88,6 +88,9 @@ func load_wad(path: String) -> bool:
 						frames.append(texture)
 					break
 		textures[prefix] = frames
+	# Pistol has no world pickup sprite; use its first-person ready frame.
+	if textures.get("PIST",[]).is_empty() and lumps.has("PISGA0"):
+		textures["PIST"] = [decode_patch(bytes,lumps.PISGA0[0],lumps.PISGA0[1],palette)]
 	for prefix in ATTACK_POSES:
 		attack_textures[prefix] = load_frames(bytes,lumps,palette,prefix,ATTACK_POSES[prefix])
 		side_textures[prefix] = load_frames(bytes,lumps,palette,prefix,"AB",["3","0","1"])

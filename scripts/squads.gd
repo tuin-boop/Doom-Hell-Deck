@@ -36,6 +36,7 @@ static func build_combos() -> Array:
 			groups.append([id])
 			names.append(Cards.DATA[id].name.capitalize())
 		result.append({"name":recipe[0],"groups":groups,"bonus":recipe[2],"rule":" + ".join(names)})
+	result.append({"name":"BUNNY GUARD","groups":[[22],[Cards.by_actor("Daisy")]],"bonus":"breach","rule":"Doomguy + Daisy"})
 	return result
 
 static func matches(id: int, group: Array) -> bool:

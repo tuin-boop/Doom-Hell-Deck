@@ -80,3 +80,26 @@ static func fill(deck: Array, selected: Array, owned: Array) -> Array:
 
 static func complete(deck: Array, index: int) -> bool:
 	return not Squads.members(deck.map(func(id): return Cards.unit(id)),Squads.COMBOS[index]).is_empty()
+
+# Suggest cuts without touching the player's draft; prefer keeping completed squads.
+static func repair(deck: Array, selected: Array, owned: Array) -> Dictionary:
+	var kept := deck.duplicate()
+	var cuts: Array = []
+	while Rules.cheapest_fill(kept,owned).size()<Rules.SIZE or not Rules.issue(kept,owned,false).is_empty():
+		if kept.is_empty(): break
+		var best_slot := -1
+		var best_score := -1e9
+		for slot in kept.size():
+			var candidate := kept.duplicate()
+			candidate.remove_at(slot)
+			var score_value: float = Rules.points(kept[slot])*10
+			for index in Squads.COMBOS.size():
+				if complete(kept,index) and not complete(candidate,index): score_value -= 200 if index in selected else 100
+			if Cards.DATA[kept[slot]].cost<=2: score_value -= 15
+			if score_value>best_score:
+				best_score = score_value
+				best_slot = slot
+		cuts.append(kept[best_slot])
+		kept.remove_at(best_slot)
+	var full := fill(kept,selected,owned)
+	return {"cuts":cuts,"kept":kept,"possible":Rules.issue(full,owned).is_empty(),"full":full}
