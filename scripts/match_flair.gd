@@ -10,6 +10,14 @@ var squad_name := "No squad formed"
 var squad_power := 0
 var toy_age := [99.0,99.0,99.0,99.0,99.0]
 var scenery_time := 0.0
+var scenery_rng := RandomNumberGenerator.new()
+var next_scenery_effect := 0.0
+var ambient_started := [-99.0,-99.0,-99.0,-99.0,-99.0]
+var green_eyes := [false,false,false,false,false]
+
+func _init() -> void:
+	scenery_rng.randomize()
+	next_scenery_effect = scenery_rng.randf_range(10.0,45.0)
 
 func reset() -> void:
 	intro_age = 0
@@ -51,6 +59,11 @@ func finish_intro(g) -> void:
 
 func tick(g, delta: float) -> void:
 	scenery_time += delta
+	if scenery_time>=next_scenery_effect:
+		var region := scenery_rng.randi_range(0,4)
+		ambient_started[region] = scenery_time
+		if region in [0,3]: green_eyes[region] = scenery_rng.randf()<0.4
+		next_scenery_effect = scenery_time+scenery_rng.randf_range(10.0,45.0)
 	for i in toy_age.size(): toy_age[i] += delta
 	if g.modal=="matchup":
 		var before := intro_age
@@ -189,24 +202,22 @@ func click_toy(g, pos: Vector2) -> bool:
 		if Geometry2D.is_point_in_polygon(pos,scenery_points(g,i)):
 			if toy_age[i]<0.4: return true
 			toy_age[i] = 0
-			g.audio.play("DSFIRXPL" if i in [0,3] else "DSSWTCHN",-26)
+			if i in [0,3]: green_eyes[i] = scenery_rng.randf()<0.4
 			return true
 	return false
 
 func ambient_strength(index: int, time: float) -> float:
-	if index in [1,2,4]:
-		# Each lava area breathes continuously, slightly out of phase.
-		return 0.12+0.38*(0.5-0.5*cos(time*TAU/9.0+float(index)*0.8))
-	# Eye sockets wake briefly at different intervals; no combat RNG is consumed.
-	var period := 19.0 if index==0 else 27.0
-	var delay := 5.0 if index==0 else 13.0
-	if time<delay: return 0.0
-	var age := fposmod(time-delay,period)
-	return sin(age/3.6*PI)*0.65 if age<3.6 else 0.0
+	var age: float = time-ambient_started[index]
+	var duration := 6.0 if index in [1,2,4] else 3.6
+	if age<0 or age>=duration: return 0.0
+	# Quiet red bloom fades smoothly in and out; scheduling uses cosmetic RNG only.
+	return pow(sin(age/duration*PI),2)*0.65
 
 func draw_toys(g) -> void:
 	prepare_mask()
 	for i in MASK_REGIONS.size():
+		# Skull chroma masks are rendered independently by scenery_animation.
+		if i in [0,3]: continue
 		var age: float = toy_age[i]
 		var clicked := 0.0
 		if age<2.4:

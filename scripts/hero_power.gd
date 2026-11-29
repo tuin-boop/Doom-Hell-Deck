@@ -2,6 +2,7 @@ extends Node2D
 const Commanders = preload("res://scripts/commanders.gd")
 const COST := 5
 const POWERS := {
+	"tuin":{"name":"SECOND WIND","description":"Give one friendly monster on the board +2 HP. Can exceed its starting HP.","buff_hp":2,"damage":0,"hero":0,"kind":"ENERGY","art":"","sound":"DSGETPOW"},
 	"synapse":{"name":"PLASMA VOLLEY","description":"1 damage to your chosen enemy monster and up to two nearest others, or 3 damage to the enemy hero.","damage":1,"hero":3,"kind":"ENERGY","art":"APLS","sound":"DSPLASMA","volley":true},
 	"ashfang":{"name":"HELLFIRE HEX","description":"3 damage. A surviving unit loses 1 ATK next attack phase.","damage":3,"hero":3,"kind":"FIRE","art":"BAL1","sound":"DSFIRSHT","chill":true},
 	"oculus":{"name":"SWOOP AND BITE","description":"3 damage to a unit or hero. Restore 1 Health.","damage":3,"hero":3,"kind":"MELEE","art":"","sound":"DSSGTATK","heal":1},
@@ -46,9 +47,12 @@ func available(owner := 0) -> bool:
 	return not game.busy and not game.ended and game.modal=="" and not used[owner] and (game.souls if owner==0 else cpu_souls)>=COST
 
 func target_at(pos: Vector2, owner := 0) -> int:
-	var row: Array = game.enemy if owner==0 else game.friendly
+	var support: bool = POWERS[game.player_commander if owner==0 else game.enemy_commander].has("buff_hp")
+	var target_side: int = owner if support else 1-owner
+	var row: Array = game.friendly if target_side==0 else game.enemy
 	for lane in 4:
-		if not row[lane].is_empty() and game.lane_rect(1-owner,lane).has_point(pos): return lane
+		if not row[lane].is_empty() and game.lane_rect(target_side,lane).has_point(pos): return lane
+	if support: return -1
 	if (Rect2(435,8,480,100) if owner==0 else Rect2(55,290,150,125)).has_point(pos): return 4
 	return -1
 
@@ -94,9 +98,17 @@ func _draw() -> void:
 	var power: Dictionary = POWERS[game.player_commander]
 	label_at(Vector2(35,111),"%s / 5 SOULS" % power.name,12,Color("c36aff") if available() else Color("899493"))
 	if not armed and Rect2(62,120,132,148).has_point(get_global_mouse_position()):
-		label_at(Vector2(300,670),power.description+"  (Shields / armour apply.)",15,Color("f1caff"))
+		label_at(Vector2(300,670),power.description+("" if power.has("buff_hp") else "  (Shields / armour apply.)"),15,Color("f1caff"))
 		label_at(Vector2(300,690),"USED THIS ROUND" if used[0] else "5 SOULS / CLICK OR DRAG PORTRAIT / ONCE PER ROUND",13)
-	if armed:
+	if armed and power.has("buff_hp"):
+		var target := target_at(pointer)
+		for lane in 4:
+			if not game.friendly[lane].is_empty(): draw_rect(game.lane_rect(0,lane).grow(4),Color("9df6b7"),false,3)
+		draw_aim_arrow(Vector2(128,185),pointer,target>=0)
+		label_at(Vector2(300,670),"SECOND WIND / CHOOSE A FRIENDLY MONSTER / +2 HP",15,Color("9df6b7"))
+		label_at(Vector2(300,690),"RIGHT CLICK OR ESC TO CANCEL",13)
+		if target>=0: label_at(game.lane_rect(0,target).position+Vector2(0,-9),"HP %d -> %d" % [game.friendly[target].hp,game.friendly[target].hp+2],18,Color("9df6b7"))
+	if armed and not power.has("buff_hp"):
 		var target := target_at(pointer)
 		for lane in 4:
 			if not game.enemy[lane].is_empty():
@@ -142,7 +154,7 @@ func _draw() -> void:
 				draw_set_transform(shot,shot_direction.angle()+PI if shot_key=="MISL" else 0)
 				draw_texture_rect(texture,Rect2(-shot_size/2,shot_size),false)
 				draw_set_transform(Vector2.ZERO)
-			else: draw_circle(shot,14,Color("ff8e42"))
+			else: draw_circle(shot,14,Color("9df6b7") if hero=="tuin" else Color("ff8e42"))
 		if impact_size>0:
 			draw_arc(impact,impact_size,0,TAU,24,Color(1,0.55,0.2,1-impact_size/90),5,true)
 		if attack_phase=="windup":
@@ -150,6 +162,9 @@ func _draw() -> void:
 
 func activate(owner: int, target: int) -> void:
 	if not available(owner) or target<0 or target>4: return
+	if POWERS[game.player_commander if owner==0 else game.enemy_commander].has("buff_hp"):
+		await grant_health(owner,target)
+		return
 	var row: Array = game.enemy if owner==0 else game.friendly
 	if target<4 and row[target].is_empty(): return
 	armed = false
@@ -247,6 +262,22 @@ func activate(owner: int, target: int) -> void:
 func cpu_turn() -> void:
 	if cpu_souls<COST or used[1] or game.ended: return
 	var power: Dictionary = POWERS[game.enemy_commander]
+	if power.has("buff_hp"):
+		var best := -1
+		var best_value := -1.0
+		for lane in 4:
+			if game.enemy[lane].is_empty(): continue
+			var unit: Dictionary = game.enemy[lane]
+			var data: Dictionary = game.Cards.DATA[unit.id]
+			var value: float = data.atk*data.get("strikes",1)+(3 if unit.hp<=2 else 0)
+			if value>best_value:
+				best_value = value
+				best = lane
+		if best>=0:
+			game.busy = false
+			await activate(1,best)
+			game.busy = true
+		return
 	var target := 4
 	var score := float(power.hero)
 	if game.player_hp>power.hero:
@@ -300,3 +331,47 @@ func volley_lanes(row: Array, chosen: int) -> Array:
 		if lane!=chosen and not row[lane].is_empty(): other.append(lane)
 	other.sort_custom(func(a,b): return absi(a-chosen)<absi(b-chosen) or (absi(a-chosen)==absi(b-chosen) and a<b))
 	return [chosen]+other.slice(0,2)
+
+func grant_health(owner: int, target: int) -> void:
+	var row: Array = game.friendly if owner==0 else game.enemy
+	if target>=4 or row[target].is_empty(): return
+	armed = false
+	used[owner] = true
+	if owner==0: game.souls -= COST
+	else: cpu_souls -= COST
+	game.busy = true
+	active = true
+	side = owner
+	hero = "tuin"
+	attack_phase = "windup"
+	var home := Vector2(128,185) if owner==0 else Vector2(488,60)
+	var destination: Vector2 = game.lane_rect(owner,target).get_center()
+	portrait_position = home
+	portrait_scale = 1
+	focus = 0
+	game.battle_voice.speech_age = 99
+	game.battle_voice.announce("SECOND WIND")
+	var windup := create_tween().set_parallel(true)
+	windup.tween_property(self,"portrait_scale",1.35,0.55)
+	windup.tween_property(self,"focus",1.0,0.4)
+	await windup.finished
+	attack_phase = "support"
+	game.audio.play("DSGETPOW")
+	shooting = true
+	shot_key = ""
+	shot = home
+	var flight := create_tween()
+	flight.tween_property(self,"shot",destination,0.65).set_trans(Tween.TRANS_SINE)
+	await flight.finished
+	shooting = false
+	row[target].hp += 2
+	game.burst(destination,Color("9df6b7"),32)
+	game.numbers.append({"pos":destination,"text":"+2 HP","life":1.2,"color":Color("9df6b7")})
+	game.battle_tools.record(game.turn,"TUIN / SECOND WIND","%s lane %d: %s gains +2 HP (now %d)." % ["YOUR" if owner==0 else "CPU",target+1,game.Cards.DATA[row[target].id].name,row[target].hp])
+	var recovery := create_tween().set_parallel(true)
+	recovery.tween_property(self,"portrait_scale",1.0,0.6)
+	recovery.tween_property(self,"focus",0.0,0.6)
+	await recovery.finished
+	active = false
+	attack_phase = ""
+	game.busy = false

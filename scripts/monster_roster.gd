@@ -40,7 +40,7 @@ const DATA := [
     "art": "MMM_D3PistolMan",
     "base_id": 1,
     "actor": "D3PistolMan",
-    "cost": 2,
+    "cost": 3,
     "atk": 3,
     "hp": 3,
     "type": "BULLET",

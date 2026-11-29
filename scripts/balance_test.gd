@@ -40,6 +40,9 @@ func run() -> void:
 	game.cinematic_enabled = false
 	# Same code paths and animations, accelerated. Audio muted for unattended testing.
 	AudioServer.set_bus_mute(0,true)
+	if "--cheese-cost-trial" in OS.get_cmdline_user_args():
+		for card in Cards.DATA:
+			if card.get("actor","")=="D3PistolMan": card.cost = mini(8,3+int(card.level/4))
 	var setups := {"Mirror":game.EnemyAI.DECK.duplicate()} if "--mirror" in OS.get_cmdline_user_args() else decks()
 	var seed_start := 2026101400 if "--holdout" in OS.get_cmdline_user_args() else 2026101300
 	var output_path := "res://reports/balance-final-"+("mirror" if "--mirror" in OS.get_cmdline_user_args() else ("holdout" if "--holdout" in OS.get_cmdline_user_args() else "training"))+".json"
@@ -192,6 +195,25 @@ func run() -> void:
 		if "--weapon-holdout" in OS.get_cmdline_user_args():
 			seed_start += 100
 			output_path = "res://reports/balance-weapons-holdout-100.json"
+	if "--cheese-hundred" in OS.get_cmdline_user_args():
+		var cheese = preload("res://scripts/cheese_decks.gd")
+		wolf_audit = true
+		setups = {}
+		var n := 0
+		for style in cheese.STYLES:
+			for version in 2:
+				var featured: Array = cheese.build(style,version)
+				var control: Array = game.EnemyAI.deck_for(0,2026101950+n)
+				var label: String = style+" v"+str(version+1)
+				setups[label+" / player"] = featured
+				wolf_opponents[label+" / player"] = control
+				setups[label+" / cpu"] = control
+				wolf_opponents[label+" / cpu"] = featured
+				n += 1
+		games_per_deck = 5
+		seed_start = 2026101960
+		output_path = "res://reports/balance-cheese-100.json"
+		if "--cheese-cost-trial" in OS.get_cmdline_user_args(): output_path = "res://reports/balance-cheese-cost-trial-100.json"
 	for name in setups:
 		setups[name] = game.DeckRules.legalize(setups[name])
 		assert(setups[name].size() == 20)
@@ -324,6 +346,8 @@ func score_card(id: int, lane: int) -> float:
 	return value
 
 func choose_plays() -> void:
+	# Isolate card costs from hero selection: neither bot spends Souls on powers.
+	if "--cheese-hundred" in OS.get_cmdline_user_args(): game.hero_power.used = [true,true]
 	for step in 24:
 		if game.ended:
 			return

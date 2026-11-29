@@ -11,3 +11,7 @@ __pycache__/
 reports/*.log
 reports/*.translation
 reports/balance-*.json
+
+# Local review material and original artwork backups are not release sources.
+reports/
+art/

@@ -72,7 +72,7 @@ func load_wad(path: String) -> bool:
 		if lumps.has(glyph_name):
 			var glyph := decode_patch(bytes,lumps[glyph_name][0],lumps[glyph_name][1],palette)
 			if glyph != null: font_glyphs[String.chr(code)] = glyph
-	for prefix in ["TROO", "SARG", "POSS", "SPOS", "HEAD", "SKUL", "BOSS", "CYBR", "VILE", "PLAY", "BFUG", "PLAS", "PIST", "SHOT", "SGN2", "MGUN", "LAUN", "CPOS", "BOS2", "SKEL", "FATT", "BSPI", "PAIN", "SPID", "SSWV", "BBRN"]:
+	for prefix in ["TROO", "SARG", "POSS", "SPOS", "HEAD", "SKUL", "BOSS", "CYBR", "VILE", "PLAY", "BFUG", "PLAS", "PIST", "SHOT", "SGN2", "MGUN", "LAUN", "CPOS", "BOS2", "SKEL", "FATT", "BSPI", "PAIN", "SPID", "SSWV", "BBRN", "AMMO", "SOUL", "PSTR"]:
 		var frames: Array[Texture2D] = []
 		for pose in ["A", "B"]:
 			for suffix in ["1", "0"]:

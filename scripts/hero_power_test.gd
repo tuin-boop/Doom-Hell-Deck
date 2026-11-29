@@ -31,6 +31,7 @@ func run() -> void:
 	while power.active: await process_frame
 	assert(game.enemy[1].hp==7)
 	for id in power.POWERS:
+		if power.POWERS[id].has("buff_hp"): continue
 		setup(id)
 		var rule: Dictionary = power.POWERS[id]
 		await power.activate(0,1)

@@ -17,6 +17,7 @@ var speech_center := Vector2(720,300)
 var speech_tilt := 0.0
 const Commanders = preload("res://scripts/commanders.gd")
 const LINES := {
+	"tuin":["LET'S MAKE SOME TROUBLE.","LOOKING GOOD, TEAM!","WE'RE STILL IN THIS.","THAT'S HOW WE DO IT!","ALRIGHT. REMATCH?"],
 	"synapse":["THREE TARGETS. ONE THOUGHT.","YOUR MOVES ARE CALCULATED.","RECALIBRATING...","A FLAWLESS FIRING SOLUTION.","THAT WAS NOT IN THE MODEL."],
 	"ashfang":["LET'S TURN UP THE HEAT!","YOU'RE STARTING TO SIZZLE.","JUST A SCRATCH... RIGHT?","ASHES. JUST AS PLANNED.","WHO PUT OUT MY FIRE?!"],
 	"oculus":["I HAVE MY EYE ON YOU.","I SEE A TASTY VICTORY.","STOP AIMING FOR THE EYE!","A DELICIOUS LITTLE DUEL.","I DID NOT SEE THAT COMING."],
@@ -83,6 +84,9 @@ func lettering(text: String, position: Vector2, scale_value: float, alpha: float
 		else: x += 5*scale_value
 
 func _draw() -> void:
+	# Child CanvasItems can redraw before the parent's next process tick.
+	# Never let a tactical battle portrait cover Hellatro or an open menu.
+	if game!=null and (game.modal not in ["","reward","defeat","draw"] or game.hero_power.armed or game.targeting_weapon()): return
 	if headline_age<3:
 		var alpha := minf(headline_age/0.2,(3-headline_age)/0.5)
 		var size_scale := minf(2.5,790/maxf(1,width(headline,1)))

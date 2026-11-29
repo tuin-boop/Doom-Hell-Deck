@@ -1,12 +1,25 @@
 # DOOM: Hell Deck
 
-A Godot 4 tabletop card battler with four lanes, original Doom sprites, animated cards, monster sounds and an optional side-view battle presentation. There is no walking or level exploration. This is a playable prototype; card balance is still being tuned.
+A Godot 4 card game with two modes: **Hell Deck (alpha)**, a four-lane tactical battler, and **Hellatro (beta)**, an endless combo-building duel with Jokers, shops and boss objectives.
 
 ## Windows download
 
-Download the ZIP from [Releases](https://github.com/tuin-boop/Doom-Hell-Deck/releases/tag/v0.2.0), extract it, and run **DOOM-Hell-Deck.exe**. No Godot or .NET installation is required.
+Download the Windows ZIP from [Releases](https://github.com/tuin-boop/Doom-Hell-Deck/releases), extract it, and run **DOOM-Hell-Deck.exe**. No Godot or .NET installation is required.
 
 Place your own **DOOM2.WAD** beside the EXE for the original Doom monster sprites and sounds. The commercial IWAD is not included in the public download or repository. The game also checks the supported Steam installation path, and `DOOM_WAD` can specify another location.
+
+## v0.3.0 — Hellatro beta
+
+- Saved endless runs, high scores, a guided tutorial and a tabbed Field Guide with illustrated combos and stage unlocks.
+- Animated green table, CRT treatment, larger readable pixel text, card sorting and a flying 3D guide.
+- New named teams, Triple Crossfire, rare card effects, two discard actions per round and stronger combo evolution on the shared table.
+- Select cards and **right-click** to check that selection's combo and expected points. Chance Jokers use averages; the check does not search your whole hand.
+- Hold **Space** for Jokers and the power row: Hammer clears the table; Reload draws two cards without passing; Overcharge charges only the cards currently held for a bonus on the next new combo, never extensions.
+- After Last Draw, choose to play, discard or **Finish Turn**. The game does not announce whether your hand contains a combo.
+- CPU shop decisions now consider build synergy, edition upgrades, Mime ordering and legendary +15 family upgrades, with the same costs, tier unlocks and pack limits as the player.
+- Smaller Joker and portrait textures; original local artwork backups are excluded from the repository and release.
+
+The sections below also document the tactical Hell Deck mode and earlier development systems.
 
 ## Screenshots
 
@@ -321,3 +334,153 @@ Weapon checks: `scripts/weapons_test.gd` compares live damage and previews for b
 Synapse is the sixth selectable commander, using the supplied Arachnotron portrait. Plasma Volley costs 5 Souls once per round: target a monster to hit it and up to two other occupied enemy lanes for 1 damage each, or target the enemy hero for 3 damage. Extra targets are the nearest occupied lanes, with lower lanes breaking ties. Target previews show the additional victims; shields apply, and no victim counters.
 
 Starting a match opens a choice between Built Deck and Random Cards. Random Cards gives both sides independently sampled 20-card decks from the full collection roster, regardless of ownership, copy caps or deck points. Cards start at level one, draw weighting is disabled, and both heroes start at 30 Health. Normal Energy/Soul costs, hand limits, exhaust and discard recycling still apply. Neither mode overwrites a saved deck.
+## Hell Meld
+
+Choose **Hell Meld** on the main menu for a separate five-round card-shedding mode. Each side starts with five cards drawn from 17 classic Doom monster identities, with four copies each. No rarity variants, combat abilities, or Energy payments apply.
+
+Play identical monsters, different monsters sharing a damage type, consecutive printed costs, or two pairs. There is one shared combination in the centre. The next player must extend it to earn the added points. Either side may instead draw at least one card, refill to a minimum hand of three when stock allows, and pass at any time, even with a legal combo; the centre cards are discarded and their opponent leads a fresh combination. Earned points remain. Every round lasts ten turns per player. The highest round score wins; equal scores draw regardless of cards left. Emptying a hand does not end the round: draw on later turns to keep playing. The CPU prioritizes points rather than shedding cards. Round winners earn 30 bonus points. Most rounds won takes the match, then total points breaks a tie.
+
+Spot combinations yourself: no automatic highlights, move solver or live score preview. Click to select a group, then drag it into the centre; **Play Selection** also commits. Invalid or outside drops keep your cards. The eighteen-page **Field Guide** illustrates patterns with monster cards, requirements and upgrade scores. Successful plays reveal the owner, name, animated points and first sightings; extensions get a larger burst and award only the points increase. Reveals finish before the CPU acts or round results appear.
+
+Pairs can become Double Trouble (25), Hell House (45), Twin Legions (65), or War Council (four of either identity; 25 + 20 per card beyond four). Type gatherings and consecutive-cost marches start at 20 and gain 20 per added card, with stronger names. Five cards covering all five damage types form Apocalypse (65). AI searches the same rules, including five-card plays.
+
+The main menu opens with **Hell Deck** (battle setup, built/random decks, deck builder, hero choice) and **Hell Meld** (start immediately). Options and Quit remain shared.
+
+Hell Meld now has a clickable draw pile, animated opening deal and face-down CPU draws. Drawing takes one card and passes, clearing the centre; an empty pile allows a pass without drawing. Card landings have a brief impact flash, shake and pixel sparks, with larger bursts for upgrades. Doom shotgun-cock, pickup, punch, explosion and power-up cues follow draws, slams and reveals; master volume still applies. Background ambience remains silent.
+
+Each Hell Meld round selects one shared modifier: Firestorm (+5 per newly played Fire card), Escalation (+8 per centre extension), or War Bands (+10 per named-team play). Both sides also get the same temporary relic with separate once-per-round charges: Berserk (first extension +15), Soul Sphere (first play of at least three cards +12), or Lucky Shell (first play after drawing/passing +10). Relics trigger automatically and reset each round. All bonuses are included in AI evaluation and shown in the reveal; shared pile values remain base points so bonuses cannot be claimed twice through extensions.
+
+Named teams each score 35: Boss Alliance (Cyberdemon, Spider Mastermind, Baron), Hell Royalty (Baron, Hell Knight, Arch-Vile), and Sky Terror (Lost Soul, Cacodemon, Pain Elemental). All three identities are required. Additional copies of any team member extend it for +15 base points per card. The illustrated guide includes all teams, modifiers and relic rules.
+
+Hell Meld now includes one John Romero Joker (alternate pixel portrait) alongside the 68 classic monster cards. It substitutes for one missing identity; the highest-scoring legal base pattern is chosen, and its resolved identity locks while in the centre. The table shows who Romero represents. Wild cards themselves do not earn Firestorm bonuses.
+
+Apocalypse now extends with another complete set of five damage types: Double Apocalypse totals 150 (+85), and each further complete set adds 85. Three pairs form Triple Threat (65), with larger groups becoming Legion Council. Two of each of at least three consecutive ranks form Double March (70, +30 per additional paired rank); identical pairs are recognized as the pair-family pattern first. Added named teams: Iron Patrol (Zombieman, Chaingunner, Revenant), Furnace Guard (Imp, Baron, Mancubus), Soul Coven (Arch-Vile, Lost Soul, Pain Elemental), and Heavy Metal (Arachnotron, Spider Mastermind, Cyberdemon). AI searches up to six cards and uses the same wildcard and extension rules.
+
+Special Hell Meld reveals now choreograph the centre cards: Apocalypse orbits, teams hop in formation, runs ripple, pairs dance, and a played Romero spins. Doom fireballs, plasma and rockets circle or streak across the table with trails and a final spark burst. Effects end before the next action and do not alter cards or scoring.
+
+Hell Meld cheat: type `johnromerogod` while in the mode to toggle legal-play wiggles and gold outlines. It works without a text box, ignores letter case, and starts off in each new match. Hints follow the current centre and only display on your turn; there is no automatic play.
+
+Match Powers displays the shared automatic bonus, illustrated enhanced monsters, and all six combo-family upgrade totals. Choose upgrades between rounds. Morph and Copy have been removed for both players. Blue Keycard gives +10 for a one-card extension; Magician Arch-Vile gives +15 when playing Romero in a valid combo.
+
+Local music selection: reports/music-picker/index.html contains 974 60-second OGG previews converted from the provided SNES jukebox's SPC songs, with searchable metadata, favourites and JSON export. Original SPC files are retained alongside previews; no songs are installed into the game automatically.
+
+## Hell Radio
+
+Hell Meld now includes 20 personal support Jokers. Draft one of three offers at match start and after each between-round hand upgrade. Keep up to three; replace a chosen slot or skip when full. Both sides have independent slots, and all effects reset for a new match. The collection shows every rule; hover owned cards for growth/progress. Click two of your slots on an idle player turn to swap them (Mime copies the preceding slot, above it on the table). Romero remains a WILD monster card, separate from support Jokers.
+
+Art lives at assets/jokers/<stable_id>.png. Joker Imp, Vampire Imp, Cowboy Doomguy and Lucky Imp use supplied portraits; the other 16 show numbered placeholders. assets/jokers/catalogue.json lists all names, effects and filenames for future art. Restart after adding a PNG. No generated replacement art is required. Cards use pointer-responsive rotation, skew, foreshortening and shadows; Hell Deck cards also tilt in deck menus.
+
+Vampire drains one played species' enhancement for its owner until the next round, while retaining its accumulated +3 bonuses through the match. This is species-based because Hell Meld's enhancement rules apply to all copies of a species. Lucky rolls only on committed plays; AI previews use expected value. Berserker multiplies after additions. Mime copies only fixed conditional score bonuses, excluding growth, chance, other Mimes, multipliers and extra actions. Personal bonuses never alter the shared combination's base value. Tests cover all 20 effects, preview purity, independent ownership, draft/replacement, resets and 100 complete rounds; balance values remain provisional.
+
+The game now includes 51 unique music scores from the locally installed DOOM and DOOM II WADs, in two albums. Open RADIO from the main menu or press F8 during idle gameplay. Choose album order, shuffle within an album, or shuffle all installed music. Clicking an album starts it; clicking a track plays it immediately. Shuffle avoids immediate repeats. Play/pause, Next, Stop, separate music volume, album/track paging and keyboard search are included. Mode, chosen album, volume and on/off state save locally. Music continues through both game modes and menus; the master volume still applies.
+
+WAD MUS scores are rendered through the local TimGM6mb SoundFont as OGG tracks, playing one complete score plus its release tail. These are synthesized renditions, not original audio recordings. Rebuild with scripts/build_doom_radio.py (tinysoundfont and ffmpeg required). Only the current OGG stream is loaded. The radio library is embedded in the demo export; no external player is needed at runtime. The previous SNES library is archived under reports/radio-archive, excluded from exports.
+
+Choose Donkey Kong music in reports/donkey-kong-picker/index.html: 58 previews from Donkey Kong Country 2 and 3, with search, album filters, saved checkboxes and JSON export. The user's 21 selections are installed alongside the 51 DOOM scores (72 tracks total). Wrinkly's Save Cave is the repeating menu theme, including startup and deck building; it is excluded from gameplay playlists. Matches use the chosen radio album/shuffle mode. Returning home restores the menu theme, respecting music pause/stop and volume settings. Radio previews in the menu are temporary. Full-length renders and the source PK3 remain outside the exported game for future selections.
+
+Match Powers lists full upgrade family names and points per play; hover each entry for its qualifying combinations and stacked bonus. Round-win messages distinguish your hand from the CPU's hand, and each round awards its win bonus at most once.
+
+UI polish: passive scoring effects are labeled MATCH BONUS (Fire Affinity, Chain Reaction, Team Spirit), distinct from the Romero Joker card. Hell Meld has a discreet bottom-right F8 radio control. Menu buttons have animated edge highlights and hover glow; larger panels have ember accents. Hover controls for explanations, or cards and Match Powers entries for rule details. Romero has a circulating rainbow border; Gilded and Charged cards have gold and cyan edge sparks.
+
+
+### Hellatro: shop, editions and run rewards
+
+Each round still grants a free Joker and unlocks one slot (up to five). Both
+players then receive 8 shop credits, separate from match points. Credits carry
+between rounds. The Demon Shop offers buy/sell, escalating rerolls, and three
+once-per-shop packs: Joker (4 credits), Edition (3), and Upgrade (3). Each pack
+reveals three choices and grants one. Sell a Joker before replacing a full slot.
+The CPU uses the same income, prices and slot limits.
+
+Eight animated editions add small bonuses: Bloodstained, Golden, Plasma,
+Holographic, Haunted, Infernal, Frozen and Void. One edition per Joker; replacement
+does not stack. Hover for exact rules. Editions resolve as separate scoring beats.
+
+Three rare rule Jokers bring the roster to 50: Rift Walker allows one missing
+March rank; Hell Recruiter lets Imp replace one missing team member; Prism Core
+allows one off-type monster in a Type Gathering. Existing character artwork is
+reused for these three. The opponent needs its own rule Joker to extend a pattern
+that would otherwise be illegal for them.
+
+Rounds 3 and 5 have combo-objective bosses. Each player must complete their own
+two- or three-family checklist within the boss round. An unfinished checklist
+loses 10% per missing goal for three-goal bosses, or 15% per missing goal for
+two-goal bosses (maximum 30%). The score deduction rounds down, once, before
+deciding the winner and adding the win bonus. Only new combos started on a clear table count; extensions still score points but do not complete objectives;
+only the scored family counts. The CPU pursues its own objectives too.
+Between-round route and upgrade
+choices have been removed: Next Round continues to the normal Joker/shop flow.
+Round bonuses and relics are automatic and shared. Permanent family upgrades
+are available through Combo Upgrade packs in the shop.
+
+The final screen has a Run Recap: best play, direct Joker contributions, families,
+records and newly unlocked cosmetic backs. Select backs in Options > Hellatro
+Card Backs or from the recap. Scream King unlocks with a match win; Sleepy Mancubus
+with five draw/pass turns in a completed match; Pirate Cacodemon with ten
+extensions. Golden Slayer requires 1,000 points and Prism five combo families.
+These cosmetics do not change gameplay. Profile data lives in Godot's user data
+folder in `hellatro_profile.cfg`. Add future art through
+`assets/card_backs/catalogue.json`; see the adjacent README.txt.
+
+
+### Hellatro endless runs (current rules)
+
+Hellatro is now a saved endless run of best-of-five stages. First to three round
+wins clears the stage. After five rounds, round wins decide, then stage points;
+an exact tie replays the stage. Losing ends the run. Wins let you continue with
+Jokers, editions, credits and family upgrades. Stage scores reset, but cumulative
+run score continues. Run score and best appear during play; the menu shows best,
+furthest stage and last result. Unfinished runs resume with identical hands,
+RNG state, shop stock and paid pack choices.
+
+CPU gains +3 per scoring play per extra stage. Both players gain +2 per extra
+stage on extensions or four-plus-card plays. Bosses occur every round from stage
+3. New combos: Crossfire at stage 2 (4 distinct monsters, 2 of each of 2 damage
+types; 45 base points), Twin Trinity at stage 3 (two triples; 90), Chaos March at
+stage 4 (4+ distinct ranks with exactly one skipped rank; 55 plus 20 per extra).
+
+Packs explain their rewards before purchase, then shake, split and burst into
+staggered reveals. One purchase per type per shop across all tiers. Reaching
+stage 2 permanently unlocks Rare packs; stage 4 unlocks Legendary packs.
+
+| Pack | Standard | Rare | Legendary |
+| --- | --- | --- | --- |
+| Joker | 4 CR: pick 1 of 3 weighted offers | 7 CR: 3 Uncommon/Rare offers | 10 CR: 3 Rare offers |
+| Edition | 3 CR: pick 1 of 3 editions | 5 CR: pick 1 of 5 | 7 CR: pick 1 of all 8 |
+| Upgrade | 3 CR: +5 to a family | 5 CR: +10 | 8 CR: +15 |
+
+Legendary is the pack tier; its Joker rarity guarantee is Rare. Editions replace
+an old edition without changing the normal Joker ability. Upgrade packs offer
+three families. Stage 2 also unlocks the purple Abyssal Pirate card back; stage
+4 unlocks the gold Hell Sovereign variant. Both reuse supplied artwork and are
+cosmetic.
+
+Checks: endless_run_test.gd covers saving, paid choices and stage transitions;
+endless_ui_test.gd renders the new screens. Thirty seeded automated runs covered
+188 rounds, clearing 19 stages and reaching stage 6. This checks functionality,
+not human difficulty balance.
+
+Interface font: **m6x11plus by Daniel Linssen** — https://managore.itch.io/m6x11 (free to use with attribution).
+
+
+Hellatro training: choose How to Play on the Hellatro menu card for a 28-chapter guided practice course. It covers real drag/drop plays, extensions, refills, sort modes, named teams, wild cards, Joker triggers and editions, packs, trades, family upgrades, bosses, relics, Break the Table, stage progression and reference tools. Practice uses a separate table and does not spend the saved run's resources.
+
+Extension scoring: both players earn half the combo base increase, rounded down.
+The table retains its full value; Joker, card, round, relic and upgrade bonuses
+are added at full strength. A 10-to-30 Imp extension earns 10 base points.
+
+Select cards and press Discard to replace them one for one. Both players get two
+discard actions per round; each action may replace multiple cards. The turn and
+table are preserved. Replacements require enough cards in the remaining deck.
+Discarding does not activate Draw/Pass bonuses or extra-draw effects.
+
+The tenth turn is Final Play: one Last Draw refills/clears the table without
+ending that turn. Remaining discards still work. A legal final combo must be
+played; Finish Turn is available only when no legal play remains. Both players
+use the same rule. Mother's Brood is two Arachnotrons and one Spider Mastermind.
+
+Hellatro extensions keep every card already on the table. Added cards may change the combo category if the whole table forms a valid combo with a strictly higher base value. The extension earns half the base increase, rounded down; bonuses remain full. Extensions never complete boss objectives. Example: Arachnotron pair (10) + Spider Mastermind becomes Mother's Brood (35), earning 12 base points.
+
+JOHNROMEROGOD ranks legal plays using net points, both boss penalties, missing objectives, turns remaining and a bounded search of combos kept in your hand. Rainbow marks the best current legal play; highest immediate points are labelled separately. It can recommend Break the Table before a fresh combo, including the point cost, without treating that combo as a legal extension. Advice uses public state and your hand, never CPU cards or deck order. Chance uses expected values; future draws and opponent moves are unknown.
+
+Music now plays automatically: five Balatro tracks during gameplay, and Wrinkly's Save Cave on the main menu. Soundtrack volume remains in Options. The radio screen and F8 shortcut have been removed. Round introductions and new-stage reminders wait for a click on Next; the bonus/relic page waits for Start Round.

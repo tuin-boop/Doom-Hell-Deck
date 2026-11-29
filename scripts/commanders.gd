@@ -9,6 +9,7 @@ const ROSTER := [
 	{"id":"goremaw", "name":"GOREMAW", "kind":"PINKY", "portrait":preload("res://assets/commanders/goremaw.png")},
 	{"id":"graves", "name":"CAPTAIN GRAVES", "kind":"DOOM MARINE", "portrait":preload("res://assets/commanders/graves.png")},
 	{"id":"synapse", "name":"SYNAPSE", "kind":"ARACHNOTRON", "portrait":preload("res://assets/commanders/synapse.png")},
+	{"id":"tuin", "name":"TUIN", "kind":"SUPPORT", "portrait":preload("res://assets/commanders/tuin.png")},
 ]
 
 static func valid(id: Variant) -> bool:

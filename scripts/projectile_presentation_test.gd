@@ -26,6 +26,8 @@ func run() -> void:
 	assert(game.attack_frame(mini,game.attack_pose_duration+0.09,3)==2)
 	game.minigun_firing = false
 	if "--visual-test" in OS.get_cmdline_user_args():
+		game.battle_voice.speech_age = 99
+		game.battle_voice.headline_age = 99
 		game.cinematic_enabled = true
 		game.friendly = [Cards.unit(mini),{},{},{}]
 		game.enemy = [Cards.unit(1),{},{},{}]
