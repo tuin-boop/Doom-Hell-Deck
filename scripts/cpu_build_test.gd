@@ -19,7 +19,7 @@ func _initialize() -> void:
 	var m=fresh()
 	for tier in 3:
 		m.profile.highest_stage=[1,2,4][tier]
-		m.progression.credits[1]=[3,5,8][tier]
+		m.progression.credits[1]=m.progression.pack_cost(2,tier)
 		var before: int=m.upgrades[1].values().reduce(func(a,b): return a+b,0)
 		assert(Build.combo(m,1))
 		var after: int=m.upgrades[1].values().reduce(func(a,b): return a+b,0)
@@ -29,7 +29,7 @@ func _initialize() -> void:
 	m.profile.highest_stage=4
 	m.upgrades[1]={}
 	for shop in 20:
-		m.progression.credits[1]=8
+		m.progression.credits[1]=m.progression.pack_cost(2,2)
 		assert(Build.combo(m,1))
 	assert(m.upgrades[1].get("team",0)>=9,"CPU can stack at least +45 on named teams across legendary packs")
 	var slots: Array=m.support.slots.duplicate(true)
@@ -57,7 +57,7 @@ func _initialize() -> void:
 	m.support.slots[1]=[14]
 	m.support.editions[1]={14:2}
 	m.support.edition_levels[1]={14:1}
-	m.progression.credits[1]=7
+	m.progression.credits[1]=m.progression.pack_cost(1,2)
 	assert(Build.edition(m,1) and m.progression.credits[1]==0)
 	assert(m.support.edition_of(1,14)==2 and m.support.edition_level(1,14)==2,"Edition pack chooses a beneficial repeat instead of an arbitrary replacement")
 	m.support.slots[1]=[12,14,0]

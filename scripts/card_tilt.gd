@@ -1,14 +1,15 @@
 extends RefCounted
 
-# Project a plane rotating about both horizontal and vertical axes.
+# Cursor-driven skew. Resting cards no longer rock or orbit on a timer.
 static func pose(center: Vector2, pointer_x: float, hovered: bool, resting_angle := 0.0, time := 0.0, seed := 0.0, pointer_y := 0.0) -> Transform2D:
-	var phase := time*0.85+seed*1.73
-	var yaw := sin(phase)*0.19
-	var pitch := cos(phase*0.87)*0.17
-	if hovered:
-		yaw += clampf(pointer_x,-0.5,0.5)*0.38
-		pitch -= clampf(pointer_y,-0.5,0.5)*0.3
-	var plane := Transform2D(Vector2(cos(yaw),sin(pitch)*sin(yaw)),Vector2(0,cos(pitch)),Vector2.ZERO)
-	var roll := sin(phase*0.63)*0.012
-	var orbit := Vector2(sin(phase)*0.8,cos(phase*0.87)*1.1)
-	return Transform2D(resting_angle+roll,center+orbit)*plane
+	if not hovered: return Transform2D(resting_angle,center)
+	var x:=clampf(pointer_x,-0.5,0.5)
+	var y:=clampf(pointer_y,-0.5,0.5)
+	return Transform2D(resting_angle-x*0.045,center)*Transform2D(Vector2(1-absf(x)*0.055,y*x*0.08),Vector2(x*y*0.055,1-absf(y)*0.04),Vector2.ZERO)
+
+static func project(point: Vector2,size: Vector2,pointer: Vector2,resting_angle:=0.0) -> Vector2:
+	var hover:=pointer.clamp(Vector2(-0.5,-0.5),Vector2(0.5,0.5))
+	var depth:=1.0+(point.x/maxf(1,size.x)*hover.x+point.y/maxf(1,size.y)*hover.y)*0.28
+	var warped:=Vector2(point.x*cos(hover.x*0.48),point.y*cos(hover.y*0.40))/depth
+	warped.y+=sin(point.x/maxf(1,size.x)*PI)*hover.y*4.0
+	return warped.rotated(resting_angle-hover.x*0.045)

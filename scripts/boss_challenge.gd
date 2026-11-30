@@ -50,6 +50,10 @@ static func intro(g,m) -> void:
 	UI.text(g,Vector2(160,205),Rules.BOSSES[m.boss].name,40,Color("ffd9a3"))
 	UI.text(g,Vector2(160,247),"Start the required combos on a clear table. You and CPU each have your own checklist.",23,Color("f0ece5"))
 	preload("res://scripts/presentation_fx.gd").vortex(g,Vector2(330,452),190,g.clock,Color("db8be8"),1.0)
+	g.card_finish.effect(g,Rect2(125,260,420,400),10,0.85)
+	g.card_finish.effect(g,Rect2(95,240,460,430),11,0.45)
+	var entrance: float=m.round_intro_age+6.0
+	if entrance>=0 and entrance<0.4: g.card_finish.effect(g,Rect2(100,220,470,470),12,(1-entrance/0.4)*0.7)
 	g.frontend.draw_monster(g,["BOSS","CYBR","FATT"][m.boss],Rect2(215,325,240,260))
 	for i in Rules.BOSSES[m.boss].goals.size():
 		var family: String = Rules.BOSSES[m.boss].goals[i]

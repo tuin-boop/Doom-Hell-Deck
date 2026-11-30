@@ -4,14 +4,24 @@ A Godot 4 card game with two modes: **Hell Deck (alpha)**, a four-lane tactical 
 
 ## Windows download
 
-Download the Windows ZIP from [Releases](https://github.com/tuin-boop/Doom-Hell-Deck/releases), extract it, and run **DOOM-Hell-Deck.exe**. No Godot or .NET installation is required.
+Download the Windows ZIP from [Releases](https://github.com/tuin-boop/Doom-Hell-Deck/releases), extract it, and run **Hellatro.exe**. No Godot or .NET installation is required.
 
 Place your own **DOOM2.WAD** beside the EXE for the original Doom monster sprites and sounds. The commercial IWAD is not included in the public download or repository. The game also checks the supported Steam installation path, and `DOOM_WAD` can specify another location.
+
+## v0.4.2 — Chips, Card Finishes & Suits
+
+- Both players receive 5 chips per round and can earn up to 5 more through combos. Animated chip stacks and sounds accompany earnings; pack prices use chips. Stage-card Supply stays separate.
+- Packs tear open with foil fragments and staggered reveals. Cursor-driven card perspective replaces the old tilt, with expanded animated finishes.
+- Ordinary cards are slightly beige with dark lettering, suit symbols and outlined sprites. Specials and Jokers keep full-color backgrounds with contrasting outlined text. Romero's Wild card has a rainbow treatment.
+- Suits match existing damage types: Bullet/Spades, Fire/Hearts, Rocket/Diamonds, Melee/Clubs and Energy/Stars. Existing combo rules remain; sorting, the tutorial and Field Guide explain them.
+- Hold left click while Jokers count for 2.75x speed. Tutorial pages wait for Next. Includes the new Windows game icon.
+
+Validation includes all 28 tutorial chapters, chip economy, counting speed, CPU build and God advisor checks, contrast across 2,610 Joker/edition combinations and every special palette, catalog rendering, and native selection/drag checks. The earlier 100-round chip symmetry report documents its limits; it does not establish equal strength for every build.
 
 ## v0.4.0 — Special Cards & AI Battles
 
 - Separate personal draw decks with the same 69-card starting composition. Stage-shop purchases stay in their buyer's deck across rounds and saves.
-- Six shared special-card offers after each cleared stage; 12 Supply each, up to two purchases. Standard / Rare / Legendary cost 4 / 6 / 8. Regular Joker shops still use credits.
+- Six shared special-card offers after each cleared stage; 12 Supply each, up to two purchases. Standard / Rare / Legendary cost 4 / 6 / 8. Regular Joker shops now use chips (see v0.4.2).
 - 29 special effects across 17 monsters and three strengths: 1,479 possible offers. Thief is excluded. Pickpocket swaps only ordinary cards temporarily; Guardian blocks swaps and sabotage. Full patterned backgrounds and animated effects identify each style.
 - **JOHNROMEROAI** toggles spectator play: AI controls both sides, drafts, shops and round/stage progression. Type it again to take control. Guide and inspection views pause it; defeat stops it. It defaults off for a fresh or resumed run.
 - Updated God hints, CPU build choices and illustrated Field Guide entries for special cards and personal decks.
@@ -498,7 +508,21 @@ Hellatro extensions keep every card already on the table. Added cards may change
 JOHNROMEROGOD ranks legal plays using net points, both boss penalties, missing objectives, turns remaining and a bounded search of combos kept in your hand. Rainbow marks the best current legal play; highest immediate points are labelled separately. It can recommend Break the Table before a fresh combo, including the point cost, without treating that combo as a legal extension. Advice uses public state and your hand, never CPU cards or deck order. Chance uses expected values; future draws and opponent moves are unknown.
 
 Music now plays automatically: five Balatro tracks during gameplay, and Wrinkly's Save Cave on the main menu. Soundtrack volume remains in Options. The radio screen and F8 shortcut have been removed. Round introductions and new-stage reminders wait for a click on Next; the bonus/relic page waits for Start Round.
-# Engine acknowledgment
+## Latest local changes: chips and card finishes
+
+Ordinary Hellatro monster cards use slightly beige card stock, black names/ranks, dark damage-type labels, subtle printed damage emblems and crisp black sprite outlines. Special cards and Jokers retain their colored faces and finishes without white label panels. Original sprite files remain unchanged.
+
+Damage types also have playing-card suits: Fire Hearts, Rocket Diamonds, Bullet Spades, Melee Clubs, Energy Stars. Corner pips and matching watermarks help identify Flushes. Sort alternates between value and suit; suits are visual aliases for the existing types, with identical scoring, wild-card behavior and CPU rules.
+
+Additional original effects include Infernal flames, red debuff markings for drained monster enhancements, desaturated spent powers and once-per-round Jokers, oily Void highlights, reflective relic/reward surfaces, boss vortices, pack smoke and localized reveal flashes. Cursed cards keep their own curse treatment; status visuals do not change game rules. Hovered Hellatro monster and Joker cards project the whole face as a subdivided perspective mesh, preserving text, tooltips and selection hit areas. Resting cards no longer rock on an idle timer.
+
+Hellatro shops use chips: both players get 5 each round and can earn up to 5 more from combo base gains (10+: 1 chip; 40+: 2; 75+: 3). Extensions use their reduced base gain. Chips carry over; score points and Stage Card Shop Supply remain separate. The voxel stacks use green 1, yellow 5, red 25, purple 125 and cyan 625, with chip clicks during stacking and denomination changes.
+
+Joker packs cost 5/9/13 chips, edition packs 4/6/9, and combo packs 4/6/10. CPU purchases use the same prices. Existing saved credits become chips at the same numeric value. Chip earnings and their round cap are saved.
+
+The game includes original GPU foil, holographic, rainbow and negative finishes, plus a dissolving pack wrapper and staggered card reveals. To rebuild the Windows icon template, run `tools/build_windows_icon_template.py` before exporting; the original template remains intact.
+
+## Engine acknowledgment
 
 Made with Godot Engine, available under the MIT license. See the [Godot Engine license and third-party notices](https://godotengine.org/license/). This acknowledgment is also included in the game package as `assets/GODOT-LICENSE.txt`.
 

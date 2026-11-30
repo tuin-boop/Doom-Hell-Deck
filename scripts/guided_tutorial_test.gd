@@ -46,7 +46,7 @@ func run() -> void:
 			"edition": course.action(g); course.action(g)
 			"pack":
 				course.action(g)
-				assert(course.sandbox.progression.credits[0]==4)
+				assert(course.sandbox.progression.credits[0]==8-course.sandbox.progression.pack_cost(0,0))
 				mouse(course,g,course.card_rect(0,3).get_center())
 				mouse(course,g,course.card_rect(0,3).get_center(),false)
 				course.action(g)

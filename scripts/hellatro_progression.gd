@@ -3,6 +3,21 @@ const Editions = preload("res://scripts/joker_editions.gd")
 var enabled := false
 var active := false
 var credits := [0,0]
+const ROUND_CHIPS := 5
+const COMBO_CHIP_CAP := 5
+var combo_chips := [0,0]
+
+func chip_reward(owner: int,combo: Dictionary) -> int:
+	if not enabled: return 0
+	var base: int=combo.get("base_gain",0)
+	var reward := 3 if base>=75 else 2 if base>=40 else 1 if base>=10 else 0
+	return maxi(0,mini(reward,COMBO_CHIP_CAP-combo_chips[owner]))
+
+func award_chips(owner: int,combo: Dictionary) -> int:
+	var amount := chip_reward(owner,combo)
+	combo_chips[owner]+=amount
+	credits[owner]+=amount
+	return amount
 var funded_round := 0
 var offers: Array = []
 var rerolls := 0
@@ -36,7 +51,7 @@ func draw_pack_art(g, rect: Rect2, kind: int, tier: int) -> void:
 		g.draw_line(corner,corner+Vector2(inward.x*14,0),Color(color,pulse),2)
 		g.draw_line(corner,corner+Vector2(0,inward.y*14),Color(color,pulse),2)
 func pack_cost(kind: int, tier: int) -> int:
-	return [[4,7,10],[3,5,7],[3,5,8]][kind][tier]
+	return [[5,9,13],[4,6,9],[4,6,10]][kind][tier]
 func pack_box(i: int) -> Rect2:
 	return Rect2(100+(i%4)*315,235+int(i/4)*230,295,205) if pack_choices.size()>3 else Rect2(230+i*340,230,290,410)
 func reveal_at(i: int) -> float: return 1.5+i*0.25
@@ -67,6 +82,7 @@ func reset() -> void:
 	active = false
 	preview_pack = -1
 	credits = [0,0]
+	combo_chips = [0,0]
 	funded_round = 0
 	recap_open = false
 	recorded = false
@@ -74,8 +90,8 @@ func reset() -> void:
 	new_record = false
 	recap = {"best":[{},{}],"families":[{},{}],"jokers":[{},{}],"plays":[0,0],"draws":[0,0],"extensions":[0,0],"routes":[]}
 func price(m, id: int, edition: int) -> int:
-	if m.support.VARIANT_TIER.has(id): return [0,9,12,14,18][m.support.VARIANT_TIER[id]]+(2 if edition>0 else 0)
-	return (14 if id in m.support.LEGENDARY else 9 if id in m.support.RARE else (7 if id in m.support.UNCOMMON else 5))+(2 if edition>0 else 0)
+	if m.support.VARIANT_TIER.has(id): return ceili(([0,9,12,14,18][m.support.VARIANT_TIER[id]]+(2 if edition>0 else 0))*1.25)
+	return ceili(((14 if id in m.support.LEGENDARY else 9 if id in m.support.RARE else (7 if id in m.support.UNCOMMON else 5))+(2 if edition>0 else 0))*1.25)
 func sale_price(m, id: int, owner: int) -> int:
 	if m.support.VARIANT_TIER.has(id): return [0,4,5,6,8][m.support.VARIANT_TIER[id]]+(1 if m.support.edition_of(owner,id)>0 else 0)
 	return (6 if id in m.support.LEGENDARY else 4 if id in m.support.RARE else (3 if id in m.support.UNCOMMON else 2))+(1 if m.support.edition_of(owner,id)>0 else 0)
@@ -91,7 +107,8 @@ func open_shop(m) -> void:
 		return
 	active = true
 	if funded_round<m.round_number:
-		for owner in 2: credits[owner] += 8
+		for owner in 2: credits[owner] += ROUND_CHIPS
+		combo_chips=[0,0]
 		funded_round = m.round_number
 	rerolls = 0
 	preview_pack = -1
@@ -101,7 +118,7 @@ func open_shop(m) -> void:
 	apply_edition = -1
 	upgrade_target = -1
 	replace_warning = false
-	message = "Both players receive 8 credits per round. Saved credits carry over."
+	message = "5 chips each round + up to 5 from combos. Saved chips carry over."
 	offers = make_offers(m,0)
 	cpu_shop(m)
 func sell(m, owner: int, slot: int) -> bool:
@@ -123,7 +140,7 @@ func buy(m, index: int) -> bool:
 		message = "Slots full. Sell a Joker below before buying its replacement."
 		return false
 	if credits[0]<item.price:
-		message = "Not enough credits. Save, sell, or continue to the round."
+		message = "Not enough chips. Save, sell, or continue to the round."
 		return false
 	credits[0] -= item.price
 	m.support.slots[0].append(item.id)
@@ -135,12 +152,12 @@ func reroll(m) -> bool:
 	var cost := 2+rerolls
 	if not active or pack_kind>=0: return false
 	if credits[0]<cost:
-		message = "Need %d credits to reroll." % cost
+		message = "Need %d chips to reroll." % cost
 		return false
 	credits[0] -= cost
 	rerolls += 1
 	offers = make_offers(m,0)
-	message = "New offers. The next reroll costs %d credits." % (2+rerolls)
+	message = "New offers. The next reroll costs %d chips." % (2+rerolls)
 	return true
 func open_pack(m, kind: int, tier := 0) -> bool:
 	if not active or pack_kind>=0 or kind in packs_bought or kind<0 or kind>2: return false
@@ -148,7 +165,7 @@ func open_pack(m, kind: int, tier := 0) -> bool:
 	if m.run.enabled and pack_reason(m,kind,tier)!="": return false
 	var cost := pack_cost(kind,tier)
 	if credits[0]<cost:
-		message = "Need %d credits for this pack." % cost
+		message = "Need %d chips for this pack." % cost
 		return false
 	if kind==1 and m.support.slots[0].is_empty(): return false
 	credits[0] -= cost
@@ -261,29 +278,7 @@ func tick(g, delta: float) -> void:
 			g.audio.play(key,-23)
 			g.audio.play("BL_card3",-24)
 func draw_pack_opening(g,m) -> void:
-	var t := pack_age
-	var color: Color = TIER_COLORS[pack_tier]
-	var center := Vector2(720,365)
-	preload("res://scripts/presentation_fx.gd").vortex(g,center,220,t,TIER_COLORS[pack_tier],maxf(0,1-t/3.5))
-	if t<1.5:
-		var split := maxf(0,t-1.0)*420
-		var shake := sin(t*65)*minf(t*9,8) if t<1.0 else 0.0
-		var texture: Texture2D = PACK_ART[pack_kind][pack_tier]
-		if t<1.0:
-			draw_pack_art(g,Rect2(center+Vector2(-120+shake,-180),Vector2(240,360)),pack_kind,pack_tier)
-		else:
-			for half in 2:
-				var direction := -1 if half==0 else 1
-				var rect := Rect2(center+Vector2(-120+half*120+direction*split,-180+split*0.12),Vector2(120,360))
-				g.draw_rect(rect,Color.BLACK)
-				g.draw_texture_rect_region(texture,rect,Rect2(Vector2(half*texture.get_width()/2.0,0),Vector2(texture.get_width()/2.0,texture.get_height())))
-	if t>=1.0:
-		var age := t-1.0
-		for spark in 36+pack_tier*20:
-			var direction := Vector2.from_angle(spark*2.39996)
-			var pos := center+direction*(60+age*(100+spark%7*25))+Vector2(0,age*age*45)
-			g.draw_rect(Rect2(pos,Vector2(3+spark%3,3+spark%3)),Color(color,maxf(0,1-age/2.5)))
-		if age<0.5: g.draw_arc(center,30+age*370,0,TAU,60,Color(color,1-age*2),4)
+	preload("res://scripts/pack_opening_fx.gd").draw(g,PACK_ART[pack_kind][pack_tier],pack_tier,pack_age,TIER_COLORS[pack_tier])
 
 func pack_reason(m, kind: int, tier := 0) -> String:
 	m.profile.ensure_loaded()
@@ -291,7 +286,7 @@ func pack_reason(m, kind: int, tier := 0) -> String:
 	if kind in packs_bought: return "Already purchased here. Available again in the next round's shop."
 	if kind==1 and m.support.slots[0].is_empty(): return "You need an owned Joker to receive an edition."
 	var cost := pack_cost(kind,tier)
-	if credits[0]<cost: return "Need %d credits; you have %d." % [cost,credits[0]]
+	if credits[0]<cost: return "Need %d chips; you have %d." % [cost,credits[0]]
 	return ""
 func pack_description(kind: int) -> String:
 	return ["Reveal three random Jokers and keep ONE. If your slots are full, trade an owned Joker for your choice. The others are discarded. Your pick stays for this match.","Upgrade a Joker you already own. Choose one bonus effect, pick your Joker, then preview and confirm the change. Repeat the SAME edition to strengthen it: 100%, 150%, 175%, then 187.5% (four levels). A different edition replaces it at level 1. Keeps its normal ability and progress. No new slot.","Reveal three combo families and choose ONE. Every play or extension of that family earns +5 for the rest of this match. Stacks with your other family upgrades."][kind]+" One purchase per pack type per shop. Skipping an opened pack gives no refund."
@@ -305,21 +300,21 @@ func draw_pack_preview(g,m) -> void:
 	var title: String = ["JOKER PACK","JOKER UPGRADE PACK","COMBO UPGRADE PACK"][kind]
 	g.label_at(Vector2(250,190),title+" / "+TIER_NAMES[preview_tier],28,TIER_COLORS[preview_tier])
 	var lines: Array = [
-		["Pay %d credits to reveal 3 random Jokers." % cost,"Choose ONE to keep for this match.",["Any rarity; common Jokers are more likely.","All offers are Uncommon or Rare.","Rare Jokers; occasional Legendary variants."][preview_tier],"Full slots? Trade an owned Joker for your pick.","Trading loses the old Joker's edition and progress."],
-		["Pay %d credits to reveal %d Joker upgrades." % [cost,[3,5,8][preview_tier]],"Choose a bonus, pick your Joker, preview and confirm.","That Joker keeps its normal ability.","Edition bonuses require this Joker to activate.","Repeat an edition to strengthen it, up to level 4."],
-		["Pay %d credits to reveal 3 combo families." % cost,"Choose ONE family to upgrade.","Each play or extension of that family gains +%d." % (5*(preview_tier+1)),"Lasts for this match and stacks with upgrades.","Example: a 40-point March becomes %d points." % (40+5*(preview_tier+1))]
+		["Pay %d chips to reveal 3 random Jokers." % cost,"Choose ONE to keep for this match.",["Any rarity; common Jokers are more likely.","All offers are Uncommon or Rare.","Rare Jokers; occasional Legendary variants."][preview_tier],"Full slots? Trade an owned Joker for your pick.","Trading loses the old Joker's edition and progress."],
+		["Pay %d chips to reveal %d Joker upgrades." % [cost,[3,5,8][preview_tier]],"Choose a bonus, pick your Joker, preview and confirm.","That Joker keeps its normal ability.","Edition bonuses require this Joker to activate.","Repeat an edition to strengthen it, up to level 4."],
+		["Pay %d chips to reveal 3 combo families." % cost,"Choose ONE family to upgrade.","Each play or extension of that family gains +%d." % (5*(preview_tier+1)),"Lasts for this match and stacks with upgrades.","Example: a 40-point March becomes %d points." % (40+5*(preview_tier+1))]
 	][kind]
 	for i in lines.size(): g.label_at(Vector2(250,290+i*35),lines[i],24,g.INK)
-	g.label_at(Vector2(250,500),"Buy once per shop. Credits are separate from points.",22,g.MUTED)
-	g.label_at(Vector2(250,535),"Skipping after opening loses the pack and its credits.",22,g.MUTED)
+	g.label_at(Vector2(250,500),"Buy once per shop. Chips are separate from points.",22,g.MUTED)
+	g.label_at(Vector2(250,535),"Skipping after opening loses the pack and its chips.",22,g.MUTED)
 	draw_pack_art(g,Rect2(945,270,230,345),kind,preview_tier)
 	for tier in 3:
 		preload("res://scripts/hellatro_ui.gd").action_button(g,Rect2(250+tier*210,210,195,45),TIER_NAMES[tier],TIER_COLORS[tier],tier==preview_tier)
-		g.ui_help.offer(Rect2(250+tier*210,210,195,45),TIER_NAMES[tier]+" PACK","Preview this tier without spending credits. Price: %d credits. " % pack_cost(kind,tier)+pack_reason(m,kind,tier))
+		g.ui_help.offer(Rect2(250+tier*210,210,195,45),TIER_NAMES[tier]+" PACK","Preview this tier without spending chips. Price: %d chips. " % pack_cost(kind,tier)+pack_reason(m,kind,tier))
 	var reason := pack_reason(m,kind,preview_tier)
 	g.label_at(Vector2(250,635),reason if reason!="" else "Ready to open. You choose your reward after the reveal.",17,g.ORANGE)
 	g.button(Rect2(250,700,280,60),"BACK TO SHOP")
-	g.button(Rect2(860,700,320,60),"BUY & OPEN / %d CR" % cost,reason=="")
+	g.button(Rect2(860,700,320,60),"BUY & OPEN / %d CHIPS" % cost,reason=="")
 	g.ui_help.offer(Rect2(860,700,320,60),title,reason if reason!="" else pack_description(kind))
 
 func draw(g,m) -> void:
@@ -328,7 +323,7 @@ func draw(g,m) -> void:
 	g.draw_rect(Rect2(0,0,1440,940),Color(0.025,0.025,0.03,0.18))
 	g.menu_frame(Rect2(65,45,1310,850))
 	g.label_at(Vector2(105,105),"DEMON SHOP / "+("STAGE %d / " % m.run.stage if m.run.enabled else "")+"ROUND %d" % m.round_number,27,Color("f5f2e9"))
-	g.label_at(Vector2(875,102),"YOU: %d CR / CPU: %d CR" % credits,22,Color("f5f2e9"))
+	g.label_at(Vector2(875,102),"YOU: %d CHIPS / CPU: %d CHIPS" % credits,22,Color("f5f2e9"))
 	g.label_at(Vector2(105,140),message,20,Color("f5f2e9"))
 	if pack_swap>=0:
 		draw_pack_trade(g,m)
@@ -343,9 +338,11 @@ func draw(g,m) -> void:
 			if pack_age<1.35: continue
 			var box := pack_box(i)
 			if pack_age<reveal_at(i):
-				g.draw_rect(box,Color("302323"))
-				m.centered_at(g,"?",box.get_center(),62,g.ORANGE)
+				m.draw_back(g,box.get_center(),Vector2(110,160),sin(pack_age*4+i)*0.035)
 				continue
+			var pop := clampf((pack_age-reveal_at(i))/0.22,0,1)
+			var settle := 1-pow(1-pop,3)
+			box=Rect2(box.get_center()-box.size*lerpf(0.12,1.0,settle)/2,box.size*lerpf(0.12,1.0,settle))
 			preload("res://scripts/presentation_fx.gd").reveal(g,box,pack_age-reveal_at(i),TIER_COLORS[pack_tier],pack_tier==2)
 			if pack_kind==0: m.support.card(g,m,pack_choices[i].id,box,-1,true,pack_choices[i].edition)
 			else:
@@ -368,6 +365,7 @@ func draw(g,m) -> void:
 			draw_wrapped(g,Editions.DATA[apply_edition][1],Vector2(150,330),920,19)
 			g.label_at(Vector2(150,405),"Your Joker keeps its ability. Preview the change before applying.",18,g.MUTED)
 		if pack_age<3.5: draw_pack_opening(g,m)
+		if apply_edition<0: m.chip_stacks.draw(g,m,0,Vector2(165,750),1.15)
 		g.button(Rect2(800,825,235,55),"SKIP PACK")
 	if apply_edition>=0: g.label_at(Vector2(105,455),"YOUR JOKERS / %d OF %d SLOTS" % [m.support.slots[0].size(),m.slot_limit()],22,g.ORANGE)
 	for i in (m.support.slots[0].size() if apply_edition>=0 else 0):
@@ -377,14 +375,14 @@ func draw(g,m) -> void:
 			g.draw_rect(Rect2(107+i*230,472,166,231),Color(1,0.8,0.3,0.6+0.3*sin(g.clock*4)),false,3)
 		if pack_kind<0 or apply_edition>=0:
 			var action_rect := Rect2(105+i*230,715,200,48)
-			g.button(action_rect,"PREVIEW UPGRADE" if apply_edition>=0 else "SELL / %d CR" % sale_price(m,id,0))
-			g.ui_help.offer(action_rect,"PREVIEW UPGRADE" if apply_edition>=0 else "SELL JOKER",("Apply "+Editions.DATA[apply_edition][0]+": "+Editions.DATA[apply_edition][1]+" Repeat the same edition to strengthen it, up to level 4. A different edition replaces the old one." if apply_edition>=0 else "Remove "+m.support.DATA[id][1]+" and gain %d credits. Frees a slot. Its edition and accumulated Joker progress are lost." % sale_price(m,id,0)))
+			g.button(action_rect,"PREVIEW UPGRADE" if apply_edition>=0 else "SELL / %d CHIPS" % sale_price(m,id,0))
+			g.ui_help.offer(action_rect,"PREVIEW UPGRADE" if apply_edition>=0 else "SELL JOKER",("Apply "+Editions.DATA[apply_edition][0]+": "+Editions.DATA[apply_edition][1]+" Repeat the same edition to strengthen it, up to level 4. A different edition replaces the old one." if apply_edition>=0 else "Remove "+m.support.DATA[id][1]+" and gain %d chips. Frees a slot. Its edition and accumulated Joker progress are lost." % sale_price(m,id,0)))
 	if pack_kind<0: g.button(Rect2(1060,745,265,65),"ENTER ROUND")
 	g.button(PACK_MENU_RECT,"MAIN MENU")
 	g.label_at(Vector2(105,855),"Repeat editions: 4 levels with diminishing gains. Different editions replace.",15,Color("f5f2e9"))
-	g.ui_help.offer(Rect2(1055,190,265,60),"REROLL SHOP OFFERS","Replace the three Joker offers. Does not change owned Jokers or reset purchased packs. Costs %d credits now; the next reroll costs %d." % [2+rerolls,3+rerolls])
-	g.ui_help.offer(Rect2(1060,745,265,65),"ENTER ROUND","Leave the shop and start the round. Unspent credits carry over. Shop stock and pack availability refresh next round.")
-	g.ui_help.offer(Rect2(800,825,235,55),"SKIP PACK","Discard this opened pack without taking a reward. Credits are not refunded; this pack type remains purchased until next round.")
+	g.ui_help.offer(Rect2(1055,190,265,60),"REROLL SHOP OFFERS","Replace the three Joker offers. Does not change owned Jokers or reset purchased packs. Costs %d chips now; the next reroll costs %d." % [2+rerolls,3+rerolls])
+	g.ui_help.offer(Rect2(1060,745,265,65),"ENTER ROUND","Leave the shop and start the round. Unspent chips carry over. Shop stock and pack availability refresh next round.")
+	g.ui_help.offer(Rect2(800,825,235,55),"SKIP PACK","Discard this opened pack without taking a reward. Chips are not refunded; this pack type remains purchased until next round.")
 	if upgrade_flash>0 and upgraded_id>=0:
 		var tint := Color("ffda68")
 		g.draw_rect(Rect2(250,150,940,80),Color("182b22"))
@@ -533,7 +531,7 @@ func draw_replace_warning(g,m) -> void:
 		var charge: int = int(m.support.stats[0].get("barrel",0))%3
 		draw_wrapped(g,"Barrel still adds +20 every third scoring play. Charge stays %d/3: %d scoring play(s) until the next explosion. Draw/pass does not charge it." % [charge,3-charge],Vector2(280,586),880,18)
 	else:
-		draw_wrapped(g,"Your Joker keeps its normal ability and accumulated progress. Only its edition changes. The old edition bonus is removed; no extra credits are charged.",Vector2(280,586),880,18)
+		draw_wrapped(g,"Your Joker keeps its normal ability and accumulated progress. Only its edition changes. The old edition bonus is removed; no extra chips are charged.",Vector2(280,586),880,18)
 	g.button(Rect2(290,725,330,55),"KEEP "+Editions.DATA[old][0])
 	g.button(Rect2(820,725,330,55),"REPLACE WITH "+Editions.DATA[apply_edition][0])
 	g.ui_help.offer(Rect2(290,725,330,55),"KEEP CURRENT EDITION","Return to the preview without changing your Joker. You can choose another Joker for the new upgrade.")
@@ -550,10 +548,10 @@ func draw_spacious_shop(g,m) -> void:
 	preload("res://scripts/hellatro_ui.gd").panel(g,Rect2(85,165,235,705),Color("303237"),Color("62656b"))
 	var ui = preload("res://scripts/hellatro_ui.gd")
 	ui.panel(g,Rect2(98,178,209,139),Color("352b17"),Color("987338"))
-	ui.text(g,Vector2(113,209),"YOUR CREDITS",23,Color("ffe3a1"))
+	ui.text(g,Vector2(113,209),"YOUR CHIPS",23,Color("ffe3a1"))
 	var bounce := sin(credit_bounce/0.65*PI)*0.065
 	g.draw_set_transform(Vector2(200,257),sin(g.clock*1.8)*0.006,Vector2.ONE*(1+bounce))
-	var value := "%d CR" % credits[0]
+	var value := str(credits[0])
 	var origin := Vector2(-g.font.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,46).x/2,7)
 	g.draw_string_outline(g.font,origin+Vector2(0,3),value,HORIZONTAL_ALIGNMENT_LEFT,-1,46,3,Color("402810"))
 	g.draw_string(g.font,origin,value,HORIZONTAL_ALIGNMENT_LEFT,-1,46,Color("ffdc65"))
@@ -564,12 +562,13 @@ func draw_spacious_shop(g,m) -> void:
 		var alpha := pow(maxf(0,sin(g.clock*2+spark*2.5)),5)*0.6
 		g.draw_line(Vector2(x-2,y),Vector2(x+2,y),Color(1,0.9,0.45,alpha),1)
 		g.draw_line(Vector2(x,y-2),Vector2(x,y+2),Color(1,0.9,0.45,alpha),1)
-	ui.text(g,Vector2(115,299),"CPU: %d CR" % credits[1],21,Color("c6b991"))
+	ui.text(g,Vector2(115,299),"CPU: %d CHIPS" % credits[1],21,Color("c6b991"))
+	m.chip_stacks.draw(g,m,0,Vector2(128,625),1.0)
 	ui.action_button(g,Rect2(105,335,195,60),"JOKERS",Color("9857c4") if shop_tab==0 else Color("604572"),shop_tab==0)
 	ui.action_button(g,Rect2(105,410,195,60),"UPGRADE PACKS",Color("269ab7") if shop_tab==1 else Color("315d72"),shop_tab==1)
 	g.ui_help.offer(Rect2(105,410,195,60),"UPGRADE PACKS","Find a new Joker, upgrade an owned Joker, or upgrade a combo family. Choose a pack, then select its tier before buying.")
-	ui.action_button(g,Rect2(105,510,195,65),"REROLL / %d CR" % (2+rerolls),Color("b78b2d"),false,shop_tab==0 and credits[0]>=2+rerolls)
-	g.ui_help.offer(Rect2(105,510,195,65),"REROLL JOKERS","Replace the three shop Jokers for %d credits. Packs and your owned Jokers stay." % (2+rerolls))
+	ui.action_button(g,Rect2(105,510,195,65),"REROLL / %d CHIPS" % (2+rerolls),Color("b78b2d"),false,shop_tab==0 and credits[0]>=2+rerolls)
+	g.ui_help.offer(Rect2(105,510,195,65),"REROLL JOKERS","Replace the three shop Jokers for %d chips. Packs and your owned Jokers stay." % (2+rerolls))
 	ui.action_button(g,Rect2(105,680,195,75),"ENTER ROUND",Color("d74f43"),false,true,true)
 	ui.action_button(g,Rect2(105,780,195,55),"MAIN MENU",Color("bd7a28"))
 	g.label_at(Vector2(355,172),"YOUR JOKERS  /  %d OF %d" % [m.support.slots[0].size(),m.slot_limit()],24,g.ORANGE)
@@ -578,8 +577,8 @@ func draw_spacious_shop(g,m) -> void:
 		if i<m.support.slots[0].size():
 			var id: int = m.support.slots[0][i]
 			m.support.card(g,m,id,box,0)
-			g.button(Rect2(box.position.x-3,397,156,40),"SELL / %d CR" % sale_price(m,id,0))
-			g.ui_help.offer(Rect2(box.position.x-3,397,156,40),"SELL JOKER","Gain %d credits. Removes this Joker, its edition and stored progress." % sale_price(m,id,0))
+			g.button(Rect2(box.position.x-3,397,156,40),"SELL / %d CHIPS" % sale_price(m,id,0))
+			g.ui_help.offer(Rect2(box.position.x-3,397,156,40),"SELL JOKER","Gain %d chips. Removes this Joker, its edition and stored progress." % sale_price(m,id,0))
 		else:
 			g.draw_style_box(m.card_style(false),box)
 			m.centered_at(g,"EMPTY" if i<m.slot_limit() else "LOCKED",box.get_center(),22,g.MUTED)
@@ -587,8 +586,8 @@ func draw_spacious_shop(g,m) -> void:
 		for i in offers.size():
 			var item: Dictionary = offers[i]
 			m.support.card(g,m,item.id,stock_box(i),-1,true,item.edition)
-			g.button(stock_action(i),"SOLD" if item.sold else "BUY / %d CR" % item.price,not item.sold)
-			g.ui_help.offer(stock_action(i),m.support.DATA[item.id][1],m.support.DATA[item.id][2]+" Price: %d credits. Requires a free Joker slot." % item.price)
+			g.button(stock_action(i),"SOLD" if item.sold else "BUY / %d CHIPS" % item.price,not item.sold)
+			g.ui_help.offer(stock_action(i),m.support.DATA[item.id][1],m.support.DATA[item.id][2]+" Price: %d chips. Requires a free Joker slot." % item.price)
 	else:
 		for kind in 3:
 			var box := stock_box(kind)
@@ -596,7 +595,7 @@ func draw_spacious_shop(g,m) -> void:
 			g.draw_style_box(m.card_style(false),box)
 			draw_pack_art(g,Rect2(box.position+Vector2(24,8),Vector2(207,285)),kind,0)
 			g.button(stock_action(kind),"PURCHASED" if bought else ["NEW JOKER","UPGRADE YOUR JOKER","UPGRADE A COMBO"][kind],not bought)
-			g.ui_help.offer(stock_action(kind),["NEW JOKER","UPGRADE YOUR JOKER","UPGRADE A COMBO"][kind],"Choose Standard, Rare or Legendary on the next screen. No credits are spent until you click Buy & Open." if not bought else "Already purchased this pack type. Available again in the next round's shop.")
+			g.ui_help.offer(stock_action(kind),["NEW JOKER","UPGRADE YOUR JOKER","UPGRADE A COMBO"][kind],"Choose Standard, Rare or Legendary on the next screen. No chips are spent until you click Buy & Open." if not bought else "Already purchased this pack type. Available again in the next round's shop.")
 			g.label_at(Vector2(box.position.x,887),["New Joker","Upgrade your Joker","Upgrade a combo"][kind],23,g.INK)
 			g.ui_help.offer(box,["JOKER PACK","JOKER UPGRADE","COMBO UPGRADE"][kind],pack_description(kind)+" Choose Standard, Rare or Legendary before buying.")
 func handle_spacious_shop(g,m,p: Vector2) -> void:

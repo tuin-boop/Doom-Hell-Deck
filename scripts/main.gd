@@ -18,6 +18,7 @@ var fullscreen := false
 var joker_reminders := true
 var mode_tutorials := true
 var presentation_fx = preload("res://scripts/presentation_fx.gd").new()
+var card_finish = preload("res://scripts/card_finish_fx.gd").new()
 var menu_blur_texture: ImageTexture
 var menu_blur_open := false
 var table_swirl := true
@@ -180,6 +181,7 @@ var player_director = DrawDirector.new()
 var cpu_director = DrawDirector.new()
 
 func _ready() -> void:
+	add_child(card_finish)
 	setup_crt.call_deferred()
 	presentation_fx.z_index = 90
 	add_child(presentation_fx)

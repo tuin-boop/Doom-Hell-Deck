@@ -31,6 +31,8 @@ func draw(g,m) -> void:
 	var t: float = m.banner_age-0.72
 	if t<0 or m.banner_age>=m.reveal_duration(): return
 	var strength := clampf(float(a.gain)/80,0.3,1.5)
+	if a.gain>=100 and t<1.6:
+		g.card_finish.effect(g,Rect2(515,220,570,380),10,(1-t/1.6)*0.7)
 	var types: Array = []
 	for id in a.get("ids",[]):
 		var kind: String = m.card_data(id).type

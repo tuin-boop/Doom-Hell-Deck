@@ -46,6 +46,8 @@ static func reveal(g, box: Rect2, time: float, color: Color, legendary := false)
  if time<0 or time>1.8: return
  var fade := maxf(0,1-time/1.8)
  var center := box.get_center()
+ if legendary and time<0.35:
+  g.card_finish.effect(g,box.grow(65),12,(1-time/0.35)*0.8)
  vortex(g,center,box.size.y*0.65,time*2,color,fade)
  for i in 16 if legendary else 8:
   var angle := i*TAU/(16 if legendary else 8)+time*0.4

@@ -151,7 +151,7 @@ func draw(g) -> void:
 	elif g.modal=="leave_match":
 		g.label_at(Vector2(140,370),"LEAVE THIS MATCH?",30,g.ORANGE)
 		g.label_at(Vector2(140,425),"Your Hellatro run will be saved. Resume it from the menu." if return_modal=="hell_meld" and g.hell_meld.run.enabled else "Leaving ends this match. You cannot resume it.",20,g.INK)
-		g.label_at(Vector2(140,455),"Your cards, credits, shop choices and current turn are kept." if return_modal=="hell_meld" and g.hell_meld.run.enabled else "No victory reward is awarded for leaving.",18,g.MUTED)
+		g.label_at(Vector2(140,455),"Your cards, chips, shop choices and current turn are kept." if return_modal=="hell_meld" and g.hell_meld.run.enabled else "No victory reward is awarded for leaving.",18,g.MUTED)
 		g.button(Rect2(140,500,505,60),"LEAVE / MAIN MENU")
 		g.button(Rect2(140,580,505,60),"KEEP PLAYING")
 	elif g.modal=="new_match":
@@ -347,9 +347,9 @@ const LESSONS := [
         ["WIN ROUNDS, THEN STAGES", "After both players take ten turns, the higher round score wins.", "Win three rounds to clear a stage. Round wins decide; points break ties.", "A round win adds 30 run-score points. Emptying your hand does not end the round."],
         ["CHOOSE YOUR ROUTE", "Your chosen combo family gains +5 on future plays for the rest of the run.", "Mutation and relic affect BOTH players for the next round only.", "Route control alternates. You and CPU always choose your own combo upgrades."],
         ["FACE THE BOSS", "Boss rounds are rounds 3 and 5 at EVERY stage, including stage 3 onward.", "Read the boss rule in the intro or hover its banner. It affects both players.", "The penalty applies before Joker bonuses. Choose combos that avoid it."],
-        ["SHOP AND OPEN PACKS", "Both players earn 8 credits each round. Credits carry over; points cannot buy items.", "Joker Pack: new Joker. Joker Upgrade: improve one you own. Combo Upgrade: boost a family.", "Preview tiers before paying. Choose one reward; skipping an opened pack gives no refund."],
+        ["SHOP AND OPEN PACKS", "Both players get 5 chips each round, plus up to 5 from combos. Chips buy shop items; points win rounds.", "Joker Pack: new Joker. Joker Upgrade: improve one you own. Combo Upgrade: boost a family.", "Preview tiers before paying. Choose one reward; skipping an opened pack gives no refund."],
         ["VARIANTS AND UPGRADES", "Hidden variants: Rare stage 2, Epic 3, Legendary 4, Mythic 6.", "Each base Joker has four variants. Find more as you go deeper; editions still apply.", "Edition bonuses need the Joker to activate. Replacing an edition removes its old effect."],
-        ["KEEP YOUR RUN GOING", "Win a stage to continue with your Jokers, credits and upgrades. Losing ends the run.", "Quit and resume your saved run from the menu. Your high score is kept after losing.", "Later stages unlock packs and combos and increase CPU pressure. Check the Field Guide."]
+        ["KEEP YOUR RUN GOING", "Win a stage to continue with your Jokers, chips and upgrades. Losing ends the run.", "Quit and resume your saved run from the menu. Your high score is kept after losing.", "Later stages unlock packs and combos and increase CPU pressure. Check the Field Guide."]
 	]
 ]
 

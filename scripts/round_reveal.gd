@@ -19,6 +19,7 @@ static func draw(g,m) -> void:
 		var box := Rect2(x-270,255+(1-enter)*20,540,493)
 		var tint := Color("f5ac35") if column==0 else Color("54b3d0")
 		shell(g,box,tint)
+		if column==1: g.card_finish.effect(g,box.grow(-12),9,0.25)
 		m.centered_at(g,"ROUND BONUS" if column==0 else "DOOM RELIC",Vector2(x,box.position.y+49),28,INK)
 		if elapsed<0: continue
 		var index: int = m.modifier if column==0 else m.relic

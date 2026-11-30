@@ -86,7 +86,7 @@ func description(m,id: int) -> String:
   14: text="+%d if you play your whole hand." % amount(id,8)
   15: text="Draw one card after playing. Keeps the normal turn cost. Extra draws stop at 12 cards in hand."
   16: text="After playing, recover one random ordinary card from the public discard pile. Maximum hand size 12."
-  17: text="Earn 1 regular Joker-shop credit when this copy is played, once per round. Not stage-shop Supply."
+  17: text="Earn 1 regular Joker-shop chip when this copy is played, once per round. Not stage-shop Supply."
   18: text="After playing, swap one random ordinary card remaining in your hand with one in your opponent's. Temporary this round. Guardian blocks it. Special cards are never swapped."
   19: text="After playing, jinx one random ordinary opposing card: -%d when it is next played this round. Guardian blocks it; Purifying cancels the loss." % n
   20: text="Blocks one opposing swap or sabotage per round while held, or after being played. One shared shield use per player per round."
@@ -135,7 +135,7 @@ func score(m,owner: int,ids: Array,combo: Dictionary,extension: bool,roll:=false
     notes.append("Scavenger: recover an ordinary discard")
    17:
     if not runtime.merchant[owner].has(id): utility+=3
-    notes.append("Merchant: one shop credit per round")
+    notes.append("Merchant: one shop chip per round")
    18:
     if m.hands[1-owner].size()>0 and m.hands[owner].size()>ids.size(): utility+=1
     notes.append("Pickpocket: random ordinary-card swap; Guardian may block")

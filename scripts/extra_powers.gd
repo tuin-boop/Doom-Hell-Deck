@@ -54,7 +54,9 @@ static func draw(g,m) -> void:
 			g.button(r,"",ready(m,0,which))
 			if used: UI.panel(g,r,Color("10161d"),Color("39434d"))
 			var ink := Color("7c8792") if used else Color.WHITE
-			g.draw_texture_rect(BOLT if which==0 else RELOAD,Rect2(r.position+Vector2(8,10),Vector2(34,40)),false,Color(0.28,0.32,0.38,0.8) if used else Color.WHITE)
+			var icon: Texture2D=BOLT if which==0 else RELOAD
+			if used: icon=g.card_finish.portrait(icon,true)
+			g.draw_texture_rect(icon,Rect2(r.position+Vector2(8,10),Vector2(34,40)),false)
 			UI.text(g,r.position+Vector2(45,32),"OVERCHARGE" if which==0 else "RELOAD",18,ink)
 			UI.text(g,r.position+Vector2(12,59),"ARMED / USED" if which==0 and m.overcharge_ready[0] else "USED THIS ROUND" if used else "8 POINTS",17,Color("91eaff") if which==0 and m.overcharge_ready[0] else ink if used else Color("91eaff"))
 			UI.text(g,r.position+Vector2(12,77),"+50% CHARGED CARDS" if which==0 else "+2 CARDS",15,ink)

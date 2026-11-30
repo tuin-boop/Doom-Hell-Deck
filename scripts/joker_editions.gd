@@ -26,13 +26,11 @@ static func bonus(edition: int, c: Dictionary) -> int:
 		7: return 4 if c.count==2 else 0
 		8: return 6 if c.count>=4 else 0
 	return 0
-static func draw(g, bounds: Rect2, edition: int, time: float) -> void:
+static func draw(g, bounds: Rect2, edition: int, time: float, background := Color("15252a")) -> void:
 	if edition<=0 or edition>=DATA.size(): return
 	var color := Color(DATA[edition][2])
 	if edition==4: color = Color.from_hsv(fposmod(time*0.12,1),0.5,1)
 	g.draw_rect(bounds.grow(-2),Color(color,0.6+0.3*sin(time*3)),false,2)
-	g.draw_rect(Rect2(Vector2(bounds.position.x+5,bounds.end.y-51),Vector2(bounds.size.x-10,19)),Color("101619"))
-	g.label_at(Vector2(bounds.position.x+8,bounds.end.y-37),DATA[edition][0],maxi(8,mini(13,int(bounds.size.x*0.063))),color)
 	for i in 9:
 		var x: float = bounds.position.x+8+fposmod(i*31.0,bounds.size.x-16)
 		var y: float = bounds.position.y+48+fposmod(time*25+i*37,bounds.size.y-70)
@@ -56,12 +54,18 @@ static func draw(g, bounds: Rect2, edition: int, time: float) -> void:
 				var angle: float = time*0.6+i*TAU/9
 				var p := bounds.get_center()+Vector2(cos(angle)*bounds.size.x*0.43,sin(angle)*bounds.size.y*0.43)
 				g.draw_circle(p,2,Color(color,0.8))
+	preload("res://scripts/card_print.gd").text(g,Vector2(bounds.position.x+8,bounds.end.y-37),DATA[edition][0],maxi(8,mini(13,int(bounds.size.x*0.063))),preload("res://scripts/card_print.gd").tint(color,background))
 
 # Translucent treatments sit behind portraits and labels for legibility.
 static func surface(g, bounds: Rect2, edition: int, time: float) -> void:
 	if edition<=0 or edition>=DATA.size(): return
 	var area := bounds.grow(-7)
 	var tint := Color(DATA[edition][2])
+	if edition==6: g.card_finish.effect(g,area,5,0.9)
+	if edition==8: g.card_finish.effect(g,area,8,0.65)
+	if edition in [2,3,4,8]:
+		var finish_kind: int={2:0,3:0,4:1,8:3}[edition]
+		g.card_finish.surface(g,area,finish_kind,0.72,Color("ffe4a0") if edition==2 else Color.WHITE)
 	if edition in [2,3,4,7]:
 		for band in 12:
 			var y := area.position.y+area.size.y*float(band)/12

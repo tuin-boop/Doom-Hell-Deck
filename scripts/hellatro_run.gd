@@ -2,7 +2,7 @@ extends RefCounted
 # Explicit Variant-only snapshots; no scenes, resources or executable objects in saves.
 const MELD_KEYS := ["cpu_stock","cpu_name","cpu_portrait","overcharge_cards","overcharge_used","overcharge_ready","reload_used","last_play","last_draw_used","discard_uses","boss_progress","boss_losses","boss_settled","seen_reminders","intro_cards","break_used","cpu_card_back","boss","previous_boss","round_award_owner","round_history","round_start_scores","match_powers","upgrades","family_plays","passive_joker","enhancements","power_panel","extension_chain","mutation_last","modifier","relic","relic_used","drew_this_round","hands","stock","melds","scores","rounds","turns","round_number","side","discarded","discovered","round_over","result_winner","finished","message","round_message","round_scores","round_intro","round_intro_age"]
 const SUPPORT_KEYS := ["slots","stats","drained","pending","offers","chosen","swap_slot","edition_levels","editions","offer_editions","last_table_family"]
-const SHOP_KEYS := ["enabled","active","credits","funded_round","offers","rerolls","packs_bought","pack_kind","pack_choices","pack_swap","pack_tier","apply_edition","upgrade_target","message","recorded","earned_backs","new_record","recap"]
+const SHOP_KEYS := ["combo_chips","enabled","active","credits","funded_round","offers","rerolls","packs_bought","pack_kind","pack_choices","pack_swap","pack_tier","apply_edition","upgrade_target","message","recorded","earned_backs","new_record","recap"]
 var path := "user://hellatro_run.cfg"
 var enabled := false
 var stage := 1

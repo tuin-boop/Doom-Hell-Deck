@@ -50,7 +50,7 @@ func run() -> void:
 	click(g,m,Vector2(950,750))
 	assert(m.support.edition_of(0,22)==5 and m.progression.pack_kind==-1)
 	assert(m.support.stats[0].barrel==2,"Replacing must preserve charge")
-	assert(m.progression.credits[0]==17,"No extra cost to apply")
+	assert(m.progression.credits[0]==20-m.progression.pack_cost(1,0),"No extra cost to apply")
 	await shot("joker-upgrade-complete")
 	m.run.enabled = false
 	for path in [m.run.path,m.run.path+".tmp",m.profile.path]:

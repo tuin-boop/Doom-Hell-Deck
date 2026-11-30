@@ -7,6 +7,9 @@ static func draw(g,id: int,r: Rect2,time: float) -> void:
  var a:=r.grow(-5)
  var c:=a.get_center()
  background(g,k,a,time)
+ if k==0: g.card_finish.effect(g,a,5,0.85)
+ if k in [1,2,7,27,29]:
+  g.card_finish.surface(g,a,{1:0,2:1,7:2,27:0,29:3}[k],0.6)
  # Each effect has a distinct moving motif, rendered below the monster and text.
  match k:
   0: # Rising embers.

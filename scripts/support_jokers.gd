@@ -351,17 +351,28 @@ const THEMES := [
 	["16333c","79e5ec","grid"]
 ]
 
-func draw_card_background(g, m, id: int, bounds: Rect2, active: bool) -> void:
+func card_theme(id: int) -> Array:
 	var theme: Array = ["173b32","ddedaa","grid"] if base_id(id) in [56,57,260,265,270,275,280,285] else THEMES[base_id(id)]
 	if base_id(id)==275: theme = ["3b3520","e9c776","chevrons"]
 	if base_id(id)==270: theme = ["23351d","b5e879","rings"]
+	return theme
+
+func print_background(id: int,edition: int) -> Color:
+	if edition==8: return Color("080514")
+	var theme: Array=card_theme(id)
+	var background:=Color(theme[0])
+	if edition>0: background=background.lerp(Color(Editions.DATA[edition][2]),0.12)
+	return background
+
+func draw_card_background(g, m, id: int, bounds: Rect2, active: bool) -> void:
+	var theme: Array=card_theme(id)
 	var accent := Color(theme[1])
 	var style: StyleBoxFlat = m.card_style(active)
 	style.bg_color = Color(theme[0]).lightened(0.08 if active else 0.0)
 	if not active: style.border_color = accent.darkened(0.2)
 	g.draw_style_box(style,bounds)
 	# Keep every motif inside the frame and away from the title/footer.
-	var area := Rect2(bounds.position+Vector2(20,49),bounds.size-Vector2(40,80))
+	var area := bounds.grow(-7)
 	var ink := Color(accent,0.14)
 	for row in 7:
 		for col in 5:
@@ -764,10 +775,18 @@ func card(g, m, id: int, rect: Rect2, owner := -1, interactive := true, edition_
 	var mouse: Vector2 = g.get_global_mouse_position()
 	var local: Vector2 = (mouse-rect.get_center())/rect.size
 	var hover := interactive and rect.has_point(mouse)
+	if hover and g.card_finish.hover_card(g,m,id,rect,true,owner,edition,level_override):
+		g.ui_help.offer_sections(rect,DATA[id][1],tooltip_sections(id,owner,edition))
+		if "named team" in DATA[id][2].to_lower():
+			var status: String=progress(owner,id) if owner>=0 else ""
+			if status in ["PASSIVE","COMMON"]: status=""
+			var footer_height: float=(82.0 if rect.size.y>=230 else 58.0) if edition>0 else (48.0 if status!="" else 30.0)
+			guide_links.append(Rect2(rect.position+Vector2(7,rect.size.y-footer_height-24),Vector2(rect.size.x-14,24)))
+		return
 	var pulse := 0.0
 	if owner>=0: pulse = maxf(0,1-(m.age-float(pulses[owner].get(id,-99)))/0.8)
 	var center := rect.get_center()+Vector2(local.x*7 if hover else 0,0)
-	# Signed side lean reverses across the centre; no mouse-height tilt.
+	# A light cursor skew is the first-frame fallback before the full face is ready.
 	var card_transform := preload("res://scripts/card_tilt.gd").pose(center,local.x,hover,0.0,g.clock,id+rect.position.x*0.01,local.y)
 	g.draw_set_transform_matrix(card_transform)
 	var bounds := Rect2(-rect.size/2,rect.size)
@@ -788,20 +807,18 @@ func card(g, m, id: int, rect: Rect2, owner := -1, interactive := true, edition_
 		else: line = candidate
 	lines.append(line)
 	var header_height := padding+lines.size()*(font_size+4)
-	g.draw_rect(Rect2(bounds.position+Vector2(6,6),Vector2(rect.size.x-12,header_height)),Color("111b1d"))
-	for row in lines.size():
-		g.label_at(bounds.position+Vector2(padding,8+font_size+row*(font_size+4)),lines[row],font_size,g.INK)
-	var has_guide_link: bool = interactive and "named team" in DATA[id][2].to_lower()
+	var print_bg:=print_background(id,edition)
+	var print_ink:=preload("res://scripts/card_print.gd").ink(print_bg)
+	preload("res://scripts/card_print.gd").shade(g,Rect2(bounds.position+Vector2(5,5),Vector2(rect.size.x-10,header_height+15)),print_bg)
+	var has_guide_link: bool = (interactive or g.has_method("is_card_face_proxy")) and "named team" in DATA[id][2].to_lower()
 	var link_height := 24.0 if has_guide_link else 0.0
 	var footer_size: int = g.readable_size(13) if rect.size.x>=180 else maxi(9,roundi(rect.size.x*0.07))
 	var status_text := progress(owner,id) if owner>=0 else ""
 	if status_text in ["PASSIVE","COMMON"]: status_text = ""
 	var footer_height := (82.0 if rect.size.y>=230 else 58.0) if edition>0 else (48.0 if status_text!="" else 30.0)
-	g.draw_rect(Rect2(Vector2(bounds.position.x+6,bounds.end.y-footer_height),Vector2(rect.size.x-12,footer_height-6)),Color("111b1d"))
+	preload("res://scripts/card_print.gd").shade(g,Rect2(Vector2(bounds.position.x+5,bounds.end.y-footer_height-10),Vector2(rect.size.x-10,footer_height+5)),print_bg,false)
 	var rarity_text := rarity(id)+(" VARIANT" if VARIANT_BASE.has(id) else "")
 	var rarity_y := bounds.end.y-(64 if edition>0 else 34 if status_text!="" else 15)
-	if edition==0 or rect.size.y>=230:
-		g.label_at(Vector2(bounds.position.x+12,rarity_y),rarity_text,footer_size,rarity_color(id))
 	# Reserve a real portrait area between the measured title and footer.
 	var portrait_top := bounds.position.y+6+header_height+12
 	var portrait_bottom := bounds.end.y-footer_height-link_height-12
@@ -832,6 +849,10 @@ func card(g, m, id: int, rect: Rect2, owner := -1, interactive := true, edition_
 	if not art.has(id): art[id] = load(path) if ResourceLoader.exists(path) else null
 	if art[id]!=null:
 		var tex: Texture2D = art[id]
+		tex=g.card_finish.outline(tex)
+		if edition==8: tex=g.card_finish.portrait(tex)
+		var spent: bool=owner>=0 and ((effect_id(id)==20 and stats[owner].get("coffee_used",false)) or (effect_id(id)==24 and stats[owner].get("glitch_used",false)))
+		if spent: tex=g.card_finish.portrait(tex,true)
 		var size := tex.get_size()
 		size *= minf(portrait_area.size.x/size.x,portrait_area.size.y/size.y)*0.85
 		var dance := Transform2D(sin(time*7)*0.07,Vector2(sin(time*5)*3,-absf(sin(time*7))*7)) if hover else Transform2D.IDENTITY
@@ -842,6 +863,9 @@ func card(g, m, id: int, rect: Rect2, owner := -1, interactive := true, edition_
 		g.draw_circle(Vector2.ZERO,rect.size.x*0.22,Color.from_hsv(id/20.0,0.5,0.45))
 		g.label_at(Vector2(-16,8),"%02d" % (id+1),20,g.INK)
 		g.label_at(Vector2(-rect.size.x/2+7,27),"ART PENDING",9,g.MUTED)
+	if edition in [2,3,4]:
+		g.card_finish.surface(g,portrait_area,1 if edition==4 else 0,0.22)
+	if edition==8: g.card_finish.effect(g,portrait_area,8,0.25)
 	if id==4:
 		# Coins flip about their vertical axes as they orbit the portrait.
 		for coin in 5:
@@ -870,12 +894,11 @@ func card(g, m, id: int, rect: Rect2, owner := -1, interactive := true, edition_
 			var x: float = sin(phase*3.0)*rect.size.x*0.22
 			g.draw_rect(Rect2(Vector2(x,y),Vector2(15,2)),Color(0.2,1.0,1.0,0.55))
 			g.draw_rect(Rect2(Vector2(x+8,y+3),Vector2(10,2)),Color(1.0,0.1,0.7,0.45))
-	if status_text!="": g.label_at(Vector2(bounds.position.x+12,bounds.end.y-13),status_text,footer_size,g.ORANGE)
 	var side_font := maxi(6,roundi(rect.size.x*0.055))
 	for opposite in 2:
 		g.draw_set_transform_matrix(card_transform*Transform2D(PI if opposite==1 else 0.0,Vector2.ZERO))
 		for letter in 5:
-			g.label_at(Vector2(-rect.size.x/2+7,-rect.size.y/2+header_height+20+letter*(side_font+1)),"JOKER"[letter],side_font,Color("e49d61"))
+			preload("res://scripts/card_print.gd").text(g,Vector2(-rect.size.x/2+7,-rect.size.y/2+header_height+20+letter*(side_font+1)),"JOKER"[letter],side_font,preload("res://scripts/card_print.gd").tint(Color("e49d61"),print_bg))
 	g.draw_set_transform_matrix(card_transform)
 	# A brief, staggered border shimmer every 18-28 seconds per card.
 	var cycle: float = fposmod(time+id*4.73,18.0+id%11)
@@ -889,16 +912,18 @@ func card(g, m, id: int, rect: Rect2, owner := -1, interactive := true, edition_
 		var sheen_x := local.x*rect.size.x*0.7
 		g.draw_rect(Rect2(sheen_x-rect.size.x*0.07,-rect.size.y/2+23,rect.size.x*0.14,rect.size.y-46),Color(1,1,1,0.06))
 		g.draw_line(bounds.position+Vector2(5,3),bounds.position+Vector2(rect.size.x-5,3),Color(1,1,1,0.8),3)
-	Editions.draw(g,bounds,edition,time)
+	Editions.draw(g,bounds,edition,time,print_bg)
+	for row in lines.size(): preload("res://scripts/card_print.gd").text(g,bounds.position+Vector2(padding,8+font_size+row*(font_size+4)),lines[row],font_size,print_ink)
+	if edition==0 or rect.size.y>=230: preload("res://scripts/card_print.gd").text(g,Vector2(bounds.position.x+12,rarity_y),rarity_text,footer_size,preload("res://scripts/card_print.gd").tint(rarity_color(id),print_bg))
+	if status_text!="": preload("res://scripts/card_print.gd").text(g,Vector2(bounds.position.x+12,bounds.end.y-13),status_text,footer_size,preload("res://scripts/card_print.gd").tint(g.ORANGE,print_bg))
 	var shown_level: int=level_override if level_override>=0 else edition_level(owner,id) if owner>=0 else 1
 	if shown_level>1:
-		g.label_at(Vector2(bounds.end.x-34,bounds.end.y-18),"L%d" % shown_level,12,Color("ffe7a2"))
+		preload("res://scripts/card_print.gd").text(g,Vector2(bounds.end.x-34,bounds.end.y-18),"L%d" % shown_level,12,preload("res://scripts/card_print.gd").tint(Color("ffe7a2"),print_bg))
 	if has_guide_link:
 		var link := Rect2(Vector2(bounds.position.x+7,bounds.end.y-footer_height-link_height),Vector2(rect.size.x-14,22))
-		g.draw_rect(link,Color("13272c"))
-		g.label_at(link.position+Vector2(4,15),"NAMED TEAMS >",mini(10,footer_size),Color("ffd482"))
+		preload("res://scripts/card_print.gd").text(g,link.position+Vector2(4,15),"NAMED TEAMS >",mini(10,footer_size),preload("res://scripts/card_print.gd").tint(Color("ffd482"),print_bg))
 		g.draw_line(link.position+Vector2(4,18),link.position+Vector2(link.size.x-4,18),Color("dca850"),1)
-		guide_links.append(card_transform*link)
+		if not g.has_method("is_card_face_proxy"): guide_links.append(card_transform*link)
 	g.draw_set_transform(Vector2.ZERO)
 	if interactive: g.ui_help.offer_sections(rect,DATA[id][1],tooltip_sections(id,owner,edition))
 

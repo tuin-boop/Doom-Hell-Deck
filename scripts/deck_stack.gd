@@ -8,8 +8,8 @@ static func draw(g,m,owner := 0) -> void:
 	var hovered: bool=owner==0 and Rect2(center-Vector2(55,80),Vector2(115,170)).has_point(g.get_global_mouse_position())
 	var depth: float=clampf(m.draw_pile(owner).size()*0.27,1.5,18)*scale
 	var layers: int=maxi(2,ceili(depth))
-	var sway: float=sin(g.clock*0.8)*0.006
-	var pose:=Transform2D(-0.025+sway,center+Vector2(0,-3 if hovered else 0))
+	var local: Vector2=(g.get_global_mouse_position()-center)/size
+	var pose:=preload("res://scripts/card_tilt.gd").pose(center+Vector2(0,-3 if hovered else 0),local.x,hovered,-0.025,g.clock,0,local.y)
 	pose=pose*Transform2D(Vector2(0.99,-0.018),Vector2(0.035,0.985),Vector2.ZERO)
 	# Soft contact shadow, offset in the same direction as the paper depth.
 	for ring in range(7,0,-1):

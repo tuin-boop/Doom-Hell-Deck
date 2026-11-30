@@ -18,6 +18,7 @@ static func inspect(m) -> Dictionary:
 		if combo.get("special_bonus",0)!=0: detail+=" / special cards %+d" % combo.special_bonus
 		if not combo.get("special_notes",[]).is_empty(): text+=". "+"; ".join(combo.special_notes)
 		if combo.card_bonus>0: detail+=" + %d card effects" % combo.card_bonus
+		if combo.get("chips",0)>0: detail+=" / +%d SHOP CHIPS" % combo.chips
 		if combo.curse_loss>0: detail+=" - %d curse" % combo.curse_loss
 		if combo.get("opponent_gain",0)>0: detail+=". Opponent also earns +%d from card effects." % combo.opponent_gain
 		text+=". Boss objectives need a new combo." if extension and m.boss>=0 else ""

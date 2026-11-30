@@ -14,7 +14,8 @@ static func power(g,m) -> void:
 	UI.text(g,rect.position+Vector2(49,32),"HAMMER",23,tint)
 	var size: Vector2 = TEXTURE.get_size()
 	size *= minf(34.0/size.x,42.0/size.y)
-	g.draw_texture_rect(TEXTURE,Rect2(rect.position+Vector2(26,29)-size/2,size),false,Color.WHITE if ready else Color(0.5,0.5,0.5,0.7))
+	var icon: Texture2D=g.card_finish.portrait(TEXTURE,true) if m.break_used[0] else TEXTURE
+	g.draw_texture_rect(icon,Rect2(rect.position+Vector2(26,29)-size/2,size),false,Color.WHITE if ready or m.break_used[0] else Color(0.5,0.5,0.5,0.7))
 	var fee: int = mini(10,maxi(0,m.round_scores[0]))
 	UI.text(g,rect.position+Vector2(12,59),"USED THIS ROUND" if m.break_used[0] else ("0 POINTS" if fee==0 else "-%d POINTS" % fee),17,tint)
 	UI.text(g,rect.position+Vector2(12,79),"CLEAR THE TABLE",17,tint)
