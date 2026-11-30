@@ -1,5 +1,16 @@
 extends RefCounted
 
+const HELLATRO_LOGO = preload("res://assets/presentation/hellatro-logo.png")
+const BETA_CHEAT := "johnromerobeta"
+const HOME_PLAY := Rect2(370,660,470,60)
+const HOME_TUTORIAL := Rect2(860,660,210,60)
+const HOME_NEW := Rect2(370,790,335,50)
+const HOME_SCORES := Rect2(725,790,345,50)
+const HOME_OPTIONS := Rect2(370,860,335,45)
+const HOME_QUIT := Rect2(725,860,345,45)
+var hell_deck_visible := false
+var beta_buffer := ""
+var beta_changed_at := -99.0
 var scores_open := false
 var restart_confirm := false
 var leaderboard = preload("res://scripts/high_scores.gd").new()
@@ -47,6 +58,15 @@ func start(g) -> void:
 		g.new_battle()
 
 func handle(g,event: InputEvent) -> bool:
+	if g.modal=="home" and not scores_open and not restart_confirm and not g.hell_meld.profile.open and event is InputEventKey and event.pressed and not event.echo and event.unicode>=32:
+		beta_buffer=(beta_buffer+String.chr(event.unicode).to_lower()).right(BETA_CHEAT.length())
+		if beta_buffer==BETA_CHEAT:
+			beta_buffer=""
+			hell_deck_visible=not hell_deck_visible
+			beta_changed_at=g.clock
+			g.ui_help.reset()
+			g.audio.play("DSGETPOW" if hell_deck_visible else "BL_cancel",-16)
+			return true
 	if scores_open:
 		leaderboard.handle(g,event)
 		return true
@@ -96,9 +116,12 @@ func draw(g) -> void:
 		return
 	if g.modal in ["options","leave_match"]: g.draw_menu_backdrop()
 	g.draw_rect(Rect2(0,0,1440,940),Color(0.01,0.005,0.008,0.62))
-	g.label_at(Vector2(130,180),"DOOM",92,g.ORANGE)
-	g.label_at(Vector2(138,233),"HELL DECK",42,g.INK)
-	g.label_at(Vector2(140,272),"PICK YOUR CREW. CLAIM THE TABLE.",20,g.MUTED)
+	if g.modal!="home":
+		if hell_deck_visible or g.modal=="new_match" or (g.modal=="mode_tutorial" and tutorial_mode==0):
+			g.label_at(Vector2(130,180),"DOOM",92,g.ORANGE)
+			g.label_at(Vector2(138,233),"HELL DECK",42,g.INK)
+			g.label_at(Vector2(140,272),"PICK YOUR CREW. CLAIM THE TABLE.",20,g.MUTED)
+		else: draw_logo(g,Rect2(140,65,560,190))
 	if g.modal=="mode_tutorial":
 		draw_tutorial(g)
 		return
@@ -141,6 +164,10 @@ func draw(g) -> void:
 		g.button(Rect2(140,745,505,45),"CHOOSE HERO")
 		g.button(Rect2(140,805,505,45),"BACK TO MAIN MENU")
 	else:
+		if not hell_deck_visible:
+			draw_hellatro_home(g)
+			return
+		draw_logo(g,Rect2(360,30,720,242))
 		g.label_at(Vector2(140,330),"CHOOSE YOUR GAME",25,g.INK)
 		for side in 2:
 			var x: float = 140+side*610
@@ -178,7 +205,31 @@ func draw(g) -> void:
 		g.label_at(Vector2(870,675),g.Commanders.entry(g.chosen_commander).name,26,g.INK)
 		g.label_at(Vector2(870,725),"BUILT DECK",18,g.ORANGE)
 		g.label_at(Vector2(870,760),str(g.deck_book.entries[g.deck_book.active].name).left(24) if g.deck_book.active>=0 else "UAC Starter",24,g.INK)
-	if g.modal!="options": g.label_at(Vector2(140,875),"TACTICAL BATTLES OR AN ENDLESS DESCENT. CLAIM THE TABLE.",18,g.MUTED)
+	if g.modal!="options": g.label_at(Vector2(140,875),"TACTICAL BATTLES OR AN ENDLESS DESCENT. CLAIM THE TABLE." if hell_deck_visible else "HELLATRO / BUILD YOUR HAND. CLAIM THE TABLE.",18,g.MUTED)
+
+func draw_logo(g,bounds: Rect2) -> void:
+	var size: Vector2=HELLATRO_LOGO.get_size()
+	size*=minf(bounds.size.x/size.x,bounds.size.y/size.y)
+	g.draw_texture_rect(HELLATRO_LOGO,Rect2(bounds.get_center()-size/2,size),false)
+func draw_hellatro_home(g) -> void:
+	draw_logo(g,Rect2(280,25,880,295))
+	g.menu_frame(Rect2(340,345,760,430))
+	g.draw_rect(Rect2(348,353,744,225),Color(0.16,0.17,0.19,0.35))
+	var accent:=Color("ad89e8")
+	g.draw_line(Vector2(355,585),Vector2(1085,585),accent,4)
+	for i in 3:
+		g.hell_meld.support.card(g,g.hell_meld,[43,41,44][i],Rect2(515+i*140,370+abs(i-1)*15,130,185),-1,false)
+	g.label_at(Vector2(370,615),"HELLATRO / BETA",28,Color("f5f2e9"))
+	g.label_at(Vector2(370,643),"Win best-of-five stages. Keep going until defeated.",19,Color("f5f2e9"))
+	g.button(HOME_PLAY,"RESUME HELLATRO" if g.hell_meld.run.available() else "PLAY HELLATRO")
+	g.button(HOME_TUTORIAL,"HOW TO PLAY")
+	g.hell_meld.profile.ensure_loaded()
+	g.label_at(Vector2(370,755),"BEST RUN %d / FURTHEST STAGE %d" % [g.hell_meld.profile.best_run,g.hell_meld.profile.highest_stage],17,Color("d3e3d6"))
+	g.button(HOME_NEW,"NEW RUN")
+	g.button(HOME_SCORES,"HIGH SCORES")
+	g.button(HOME_OPTIONS,"OPTIONS")
+	g.button(HOME_QUIT,"QUIT")
+	if g.clock-beta_changed_at<2.2: g.label_at(Vector2(535,336),"HELL DECK ALPHA HIDDEN",18,Color("e8d4a6"))
 
 func click(g,pos: Vector2) -> void:
 	if restart_confirm:
@@ -237,6 +288,18 @@ func click(g,pos: Vector2) -> void:
 			g.deck_message = ""
 		elif Rect2(140,745,505,45).has_point(pos): g.open_commanders()
 		elif Rect2(140,805,505,45).has_point(pos): g.modal = "home"
+		return
+	if not hell_deck_visible:
+		if HOME_PLAY.has_point(pos): select_mode(g,1)
+		elif HOME_TUTORIAL.has_point(pos): open_tutorial(g,1,false)
+		elif HOME_NEW.has_point(pos):
+			if g.hell_meld.run.available(): restart_confirm=true
+			else: g.hell_meld.start(g)
+		elif HOME_SCORES.has_point(pos): show_scores(g)
+		elif HOME_OPTIONS.has_point(pos): g.modal="options"
+		elif HOME_QUIT.has_point(pos):
+			g.hell_meld.run.save_run(g.hell_meld)
+			g.get_tree().quit()
 		return
 	if Rect2(775,795,235,55).has_point(pos):
 		if g.hell_meld.run.available(): restart_confirm = true

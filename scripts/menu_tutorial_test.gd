@@ -41,6 +41,26 @@ func run() -> void:
  g.guided_tutorial.finish(g)
  assert(g.modal=="home")
  g.mode_tutorials=original
+ assert(not g.frontend.hell_deck_visible)
+ g.frontend.click(g,Vector2(200,700))
+ assert(g.modal=="home","Hidden Hell Deck button must not respond")
+ for character in "johnromerobeta":
+  var key:=InputEventKey.new()
+  key.pressed=true
+  key.unicode=character.unicode_at(0)
+  g.frontend.handle(g,key)
+ assert(g.frontend.hell_deck_visible)
+ g.mode_tutorials=false
+ g.frontend.click(g,Vector2(200,700))
+ assert(g.modal=="new_match")
+ g.modal="home"
+ for character in "johnromerobeta":
+  var key:=InputEventKey.new()
+  key.pressed=true
+  key.unicode=character.unicode_at(0)
+  g.frontend.handle(g,key)
+ assert(not g.frontend.hell_deck_visible)
+ g.mode_tutorials=original
  DirAccess.remove_absolute(ProjectSettings.globalize_path(g.guided_tutorial.progress_path))
  print("PASS: Play Hellatro bypasses automatic training; explicit How to Play, chapter navigation, training launch, manual replay and Hell Deck opt-out routes")
  quit()

@@ -498,3 +498,7 @@ Hellatro extensions keep every card already on the table. Added cards may change
 JOHNROMEROGOD ranks legal plays using net points, both boss penalties, missing objectives, turns remaining and a bounded search of combos kept in your hand. Rainbow marks the best current legal play; highest immediate points are labelled separately. It can recommend Break the Table before a fresh combo, including the point cost, without treating that combo as a legal extension. Advice uses public state and your hand, never CPU cards or deck order. Chance uses expected values; future draws and opponent moves are unknown.
 
 Music now plays automatically: five Balatro tracks during gameplay, and Wrinkly's Save Cave on the main menu. Soundtrack volume remains in Options. The radio screen and F8 shortcut have been removed. Round introductions and new-stage reminders wait for a click on Next; the bonus/relic page waits for Start Round.
+# Engine acknowledgment
+
+Made with Godot Engine, available under the MIT license. See the [Godot Engine license and third-party notices](https://godotengine.org/license/). This acknowledgment is also included in the game package as `assets/GODOT-LICENSE.txt`.
+

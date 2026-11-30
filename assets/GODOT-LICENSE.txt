@@ -1,0 +1,2 @@
+Hellatro is made with Godot Engine, available under the MIT license.
+Godot Engine license and third-party notices: https://godotengine.org/license/
