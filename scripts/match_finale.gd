@@ -1,7 +1,7 @@
 extends RefCounted
-const WIN_PICTURES := ["player-win-1", "player-win-2", "player-win-imp", "player-win-imp-red", "player-win-soldier", "player-win-baron"]
-const OUTLINED_PICTURES := ["player-win-1", "player-win-2", "cpu-win-1", "cpu-win-2"]
-const LOSS_PICTURES := ["cpu-win-1", "cpu-win-2"]
+const WIN_PICTURES := ["player-win-1", "player-win-2", "player-win-3", "player-win-4", "player-win-imp", "player-win-imp-red", "player-win-soldier", "player-win-baron"]
+const OUTLINED_PICTURES := ["player-win-1", "player-win-2", "player-win-3", "player-win-4", "cpu-win-1", "cpu-win-2", "cpu-win-3", "cpu-win-4"]
+const LOSS_PICTURES := ["cpu-win-1", "cpu-win-2", "cpu-win-3", "cpu-win-4"]
 var picture := ""
 var picture_cache := {}
 var visual_rng := RandomNumberGenerator.new()
@@ -71,6 +71,8 @@ func draw(g,m) -> void:
 		for owner in 2:
 			var loss: int = row.get("boss_losses",[0,0])[owner]
 			var boss_note := " / BOSS -%d" % loss if loss>0 else ""
+			var haunted: int=row.get("haunted_losses",[0,0])[owner]
+			if haunted>0: boss_note+=" / HAUNTED -%d" % haunted
 			m.centered_at(g,"+%d%s%s" % [row.points[owner],"  WIN" if row.winner==owner else "",boss_note],Vector2(760+owner*410,y),17,Color("ffdb79") if row.winner==owner else g.INK)
 		if g.gibs_enabled and t<1.7:
 			for piece in 30:
@@ -91,7 +93,8 @@ func draw(g,m) -> void:
 		m.centered_at(g,"ROUNDS WON  %d : %d" % m.rounds,Vector2(925,770),21,g.INK)
 		if m.run.enabled: g.label_at(Vector2(505,735),"RUN %d / BEST %d" % [m.run.score(m),m.profile.best_run],18,g.ORANGE)
 		g.button(Rect2(1040,705,280,48),"RUN RECAP")
-		g.button(Rect2(550,800,340,55),("CONTINUE RUN" if m.result_winner==0 else ("REPLAY STAGE" if m.result_winner<0 else "NEW RUN")) if m.run.enabled else "PLAY AGAIN")
+		g.button(Rect2(550,800,340,55),("STAGE CARD SHOP" if m.result_winner==0 else ("REPLAY STAGE" if m.result_winner<0 else "NEW RUN")) if m.run.enabled else "PLAY AGAIN")
+		if m.run.enabled and m.result_winner==0: g.ui_help.offer(Rect2(550,800,340,55),"BUILD YOUR DECK","Visit the stage card shop before continuing: six shared offers, 12 Supply each, up to two cards for your personal deck.")
 		g.button(Rect2(960,800,340,55),"MAIN MENU")
 	else:
 		m.centered_at(g,"ROUND POINTS INCLUDE THE +30 WIN BONUS",Vector2(925,770),14,g.MUTED)

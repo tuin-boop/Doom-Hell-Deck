@@ -542,6 +542,7 @@ func apply_contract(m) -> void:
 	for owner in 2:
 		if has(owner,23) and not stats[owner].get("contract_paid",false):
 			m.round_scores[owner] -= 20
+			m.scores[owner] -= 20
 			stats[owner].contract_paid = true
 
 func enhancement(m, owner: int, id: int) -> String:
@@ -944,11 +945,11 @@ func draw(g,m) -> void:
 			var panel := drawer_rect(owner)
 			var tab := drawer_tab(owner)
 			if drawer[owner]>0.01: g.draw_style_box(m.card_style(false),panel)
-			var title := "YOUR" if owner==0 else "CPU"
+			var title: String = "YOUR" if owner==0 else m.cpu_mugshot.display_name(m)
 			if owner==1:
 				g.draw_style_box(m.card_style(drawer[owner]>0.1),tab)
-				g.label_at(tab.position+Vector2(12,25),title+" JOKERS / "+str(slots[owner].size()),17,g.ORANGE)
-				g.ui_help.offer(tab,"CPU JOKERS","Hover to inspect CPU Jokers.")
+				g.label_at(tab.position+Vector2(12,25),m.cpu_mugshot.display_name(m)+" / JOKERS "+str(slots[owner].size()),17,g.ORANGE)
+				g.ui_help.offer(tab,title+" / JOKERS","Hover to inspect your opponent's Jokers.")
 			if drawer[owner]>0.01:
 				g.label_at(panel.position+Vector2(12,25),title+" / JOKERS",13,g.ORANGE)
 				for i in slots[owner].size(): card(g,m,slots[owner][i],slot_rect(owner,i),owner)
@@ -1063,7 +1064,7 @@ func drawer_rect(owner: int) -> Rect2:
 	return Rect2(310,153+20*(1-drawer[1]),820,255)
 
 func drawer_tab(owner: int) -> Rect2:
-	return Rect2(670,825,330,38) if owner==0 else Rect2(910,80,220,38)
+	return Rect2(670,825,330,38) if owner==0 else Rect2(875,201,250,38)
 
 func slot_rect(owner: int, slot: int) -> Rect2:
 	var panel := drawer_rect(owner)

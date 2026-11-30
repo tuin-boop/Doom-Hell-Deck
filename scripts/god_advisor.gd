@@ -3,9 +3,13 @@ extends RefCounted
 static func settled(score: int,percent: int) -> int:
 	return score-floori(maxi(0,score)*percent/100.0)
 static func assess(m,option: Dictionary,fee := 0) -> void:
-	var goal: bool = not option.extension and m.Challenge.needed(m,0,option.kind)
+	var goals: Array=[]
+	if not option.extension:
+		for family in option.get("boss_families",[option.kind]):
+			if m.Challenge.needed(m,0,family): goals.append(family)
+	var goal: bool = not goals.is_empty()
 	var before: int = m.Challenge.penalty_percent(m,0)
-	var protected := int(30/m.Rules.BOSSES[m.boss].goals.size()) if goal else 0
+	var protected := int(30/m.Rules.BOSSES[m.boss].goals.size())*goals.size() if goal else 0
 	var after: int = before-protected
 	var rival_risk: int = m.Challenge.penalty_percent(m,1)
 	var own_score: int = m.round_scores[0]-fee+option.gain
@@ -13,13 +17,18 @@ static func assess(m,option: Dictionary,fee := 0) -> void:
 	var net: float = settled(own_score,after)-settled(m.round_scores[0],before)
 	net -= settled(rival_score,rival_risk)-settled(m.round_scores[1],rival_risk)
 	var notes: Array[String] = []
+	for note in option.get("special_notes",[]): notes.append(note)
+	net+=float(option.get("utility_value",0.0))
 	if option.get("overcharge_bonus",0)>0:
 		notes.append("OVERCHARGE: +%d from %d originally charged cards; new draws get no boost" % [option.overcharge_bonus,option.get("charged_count",0)])
 	elif m.overcharge_ready[0] and option.extension: notes.append("OVERCHARGE: extensions get no boost; remaining original cards keep their charge")
 	option.boss_goal = goal
+	option.boss_goals = goals
 	option.protected_percent = protected
 	if goal:
-		notes.append("BOSS GOAL: "+m.Rules.GOAL_NAMES[option.kind]+" / removes %d%% penalty" % protected)
+		var names: Array[String]=[]
+		for family in goals: names.append(m.Rules.GOAL_NAMES[family])
+		notes.append("BOSS GOAL: "+", ".join(names)+" / removes %d%% penalty" % protected)
 		var average := clampf(float(m.round_scores[0])/maxi(1,m.turns[0]),10,35)
 		net += maxi(0,9-m.turns[0])*average*protected/100.0
 	elif m.boss>=0 and option.extension: notes.append("EXTENSION: does not complete boss goals")
@@ -48,6 +57,7 @@ static func explore(m,hand: Array,chosen: Array,first: int,result: Dictionary) -
 		if not combo.is_empty():
 			result.points = maxi(result.points,combo.points)
 			result.families[combo.kind] = true
+			for family in m.Challenge.matching(m,0,chosen,combo): result.families[family]=true
 	if chosen.size()>=6: return
 	var seen := {}
 	for i in range(first,hand.size()):
@@ -72,7 +82,7 @@ static func rank(m,options: Array) -> void:
 			if future.points>0: option.reason += "\nHAND SETUP: leaves a %d-base combo for a fresh table" % future.points
 			if m.boss>=0:
 				for family in m.Rules.BOSSES[m.boss].goals:
-					if family==option.kind and option.boss_goal: continue
+					if family in option.get("boss_goals",[]): continue
 					if m.Challenge.needed(m,0,family) and future.families.has(family):
 						option.value += 5
 						option.reason += "\nKEEPS CARDS FOR BOSS: "+m.Rules.GOAL_NAMES[family]+" (needs a fresh table)"

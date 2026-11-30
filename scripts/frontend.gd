@@ -253,6 +253,9 @@ func click(g,pos: Vector2) -> void:
 
 func select_mode(g, mode: int) -> void:
 	if mode==1 and g.hell_meld.run.available() and g.hell_meld.run.resume(g,g.hell_meld): return
+	if mode==1:
+		g.hell_meld.start(g)
+		return
 	if g.mode_tutorials: open_tutorial(g,mode,true)
 	elif mode==0: choose_match(g)
 	else: g.hell_meld.start(g)

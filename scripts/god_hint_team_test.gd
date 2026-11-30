@@ -28,6 +28,16 @@ func run() -> void:
 		event.unicode=letter.unicode_at(0)
 		m.handle(g,event)
 	assert(m.cheat_hints)
+	m.run.stage=2
+	m.hands[0]=[7,7,7,6,19,8,17]
+	m.hint_signature=""
+	m.tick(g,0.016)
+	assert(m.hint_cards==m.best_move(0).indices,"Only the exact recommended selection should wiggle")
+	assert(not m.hint_all.any(func(option): return option.text.begins_with("TRIPLE CROSSFIRE")))
+	for index in m.hint_combos:
+		for option in m.hint_combos[index]: assert(option.indices.has(index),"Hover hints must not silently include an unused identical card")
+	m.hands[0]=[15,3,15,0,8]
+	m.hint_signature=""
 	m.tick(g,0.016)
 	for index in [0,1,2]: assert(m.hint_cards.has(index),"All three squad cards must wiggle")
 	assert(m.hint_all.any(func(option): return option.text.begins_with("SUPPRESSION SQUAD /")))

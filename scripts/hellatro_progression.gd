@@ -13,7 +13,7 @@ var preview_pack := -1
 var preview_tier := 0
 var pack_tier := 0
 const TIER_NAMES := ["STANDARD","RARE","LEGENDARY"]
-const TIER_COLORS := [Color("ea9655"),Color("bd85ff"),Color("ffdc65")]
+const TIER_COLORS := [Color("45a66f"),Color("438ece"),Color("dfae38")]
 const PACK_ART := [
 	[preload("res://assets/packs/joker-standard.png"),preload("res://assets/packs/joker-rare.png"),preload("res://assets/packs/joker-legendary.png")],
 	[preload("res://assets/packs/upgrade-standard.png"),preload("res://assets/packs/upgrade-rare.png"),preload("res://assets/packs/upgrade-legendary.png")],
@@ -303,10 +303,10 @@ func draw_pack_preview(g,m) -> void:
 	var kind := preview_pack
 	var cost := pack_cost(kind,preview_tier)
 	var title: String = ["JOKER PACK","JOKER UPGRADE PACK","COMBO UPGRADE PACK"][kind]
-	g.label_at(Vector2(250,190),title+" / "+TIER_NAMES[preview_tier],28,g.ORANGE)
+	g.label_at(Vector2(250,190),title+" / "+TIER_NAMES[preview_tier],28,TIER_COLORS[preview_tier])
 	var lines: Array = [
-		["Pay %d credits to reveal 3 random Jokers." % cost,"Choose ONE to keep for this match.",["Any rarity; common Jokers are more likely.","All offers are Uncommon or Rare.","Rare Jokers; occasional Legendary variants."][preview_tier],"You need a free Joker slot.","Sell an owned Joker first if your slots are full."],
-		["Pay %d credits to reveal %d Joker upgrades." % [cost,[3,5,8][preview_tier]],"Choose a bonus, pick your Joker, preview and confirm.","That Joker keeps its normal ability.","Edition bonuses require this Joker to activate.","Replaces the old edition. Editions never stack."],
+		["Pay %d credits to reveal 3 random Jokers." % cost,"Choose ONE to keep for this match.",["Any rarity; common Jokers are more likely.","All offers are Uncommon or Rare.","Rare Jokers; occasional Legendary variants."][preview_tier],"Full slots? Trade an owned Joker for your pick.","Trading loses the old Joker's edition and progress."],
+		["Pay %d credits to reveal %d Joker upgrades." % [cost,[3,5,8][preview_tier]],"Choose a bonus, pick your Joker, preview and confirm.","That Joker keeps its normal ability.","Edition bonuses require this Joker to activate.","Repeat an edition to strengthen it, up to level 4."],
 		["Pay %d credits to reveal 3 combo families." % cost,"Choose ONE family to upgrade.","Each play or extension of that family gains +%d." % (5*(preview_tier+1)),"Lasts for this match and stacks with upgrades.","Example: a 40-point March becomes %d points." % (40+5*(preview_tier+1))]
 	][kind]
 	for i in lines.size(): g.label_at(Vector2(250,290+i*35),lines[i],24,g.INK)
@@ -314,7 +314,7 @@ func draw_pack_preview(g,m) -> void:
 	g.label_at(Vector2(250,535),"Skipping after opening loses the pack and its credits.",22,g.MUTED)
 	draw_pack_art(g,Rect2(945,270,230,345),kind,preview_tier)
 	for tier in 3:
-		g.button(Rect2(250+tier*210,210,195,45),TIER_NAMES[tier]+(" *" if tier==preview_tier else ""))
+		preload("res://scripts/hellatro_ui.gd").action_button(g,Rect2(250+tier*210,210,195,45),TIER_NAMES[tier],TIER_COLORS[tier],tier==preview_tier)
 		g.ui_help.offer(Rect2(250+tier*210,210,195,45),TIER_NAMES[tier]+" PACK","Preview this tier without spending credits. Price: %d credits. " % pack_cost(kind,tier)+pack_reason(m,kind,tier))
 	var reason := pack_reason(m,kind,preview_tier)
 	g.label_at(Vector2(250,635),reason if reason!="" else "Ready to open. You choose your reward after the reveal.",17,g.ORANGE)
@@ -566,7 +566,8 @@ func draw_spacious_shop(g,m) -> void:
 		g.draw_line(Vector2(x,y-2),Vector2(x,y+2),Color(1,0.9,0.45,alpha),1)
 	ui.text(g,Vector2(115,299),"CPU: %d CR" % credits[1],21,Color("c6b991"))
 	ui.action_button(g,Rect2(105,335,195,60),"JOKERS",Color("9857c4") if shop_tab==0 else Color("604572"),shop_tab==0)
-	ui.action_button(g,Rect2(105,410,195,60),"PACKS",Color("269ab7") if shop_tab==1 else Color("315d72"),shop_tab==1)
+	ui.action_button(g,Rect2(105,410,195,60),"UPGRADE PACKS",Color("269ab7") if shop_tab==1 else Color("315d72"),shop_tab==1)
+	g.ui_help.offer(Rect2(105,410,195,60),"UPGRADE PACKS","Find a new Joker, upgrade an owned Joker, or upgrade a combo family. Choose a pack, then select its tier before buying.")
 	ui.action_button(g,Rect2(105,510,195,65),"REROLL / %d CR" % (2+rerolls),Color("b78b2d"),false,shop_tab==0 and credits[0]>=2+rerolls)
 	g.ui_help.offer(Rect2(105,510,195,65),"REROLL JOKERS","Replace the three shop Jokers for %d credits. Packs and your owned Jokers stay." % (2+rerolls))
 	ui.action_button(g,Rect2(105,680,195,75),"ENTER ROUND",Color("d74f43"),false,true,true)
@@ -594,7 +595,8 @@ func draw_spacious_shop(g,m) -> void:
 			var bought: bool = kind in packs_bought
 			g.draw_style_box(m.card_style(false),box)
 			draw_pack_art(g,Rect2(box.position+Vector2(24,8),Vector2(207,285)),kind,0)
-			g.button(stock_action(kind),"PURCHASED" if bought else "INSPECT / %d CR" % pack_cost(kind,0),not bought)
+			g.button(stock_action(kind),"PURCHASED" if bought else ["NEW JOKER","UPGRADE YOUR JOKER","UPGRADE A COMBO"][kind],not bought)
+			g.ui_help.offer(stock_action(kind),["NEW JOKER","UPGRADE YOUR JOKER","UPGRADE A COMBO"][kind],"Choose Standard, Rare or Legendary on the next screen. No credits are spent until you click Buy & Open." if not bought else "Already purchased this pack type. Available again in the next round's shop.")
 			g.label_at(Vector2(box.position.x,887),["New Joker","Upgrade your Joker","Upgrade a combo"][kind],23,g.INK)
 			g.ui_help.offer(box,["JOKER PACK","JOKER UPGRADE","COMBO UPGRADE"][kind],pack_description(kind)+" Choose Standard, Rare or Legendary before buying.")
 func handle_spacious_shop(g,m,p: Vector2) -> void:
@@ -619,7 +621,11 @@ func handle_spacious_shop(g,m,p: Vector2) -> void:
 		if stock_box(i).has_point(p) or stock_action(i).has_point(p):
 			if shop_tab==0:
 				if buy(m,i): g.audio.play("BL_coin1",-22)
-			elif not i in packs_bought: preview_pack=i; preview_tier=0
+			elif not i in packs_bought:
+				preview_pack=i
+				preview_tier=0
+				var head=g.get_node_or_null("TipHead")
+				if head!=null: head.remind_packs()
 			return
 
 func trade_pack_joker(m, owner: int, item: Dictionary, slot: int) -> bool:

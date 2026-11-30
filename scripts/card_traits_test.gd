@@ -70,15 +70,16 @@ func _initialize() -> void:
 		deck.run.stage = stage
 		for sample in 200:
 			deck.next_round()
-			var cards: Array = deck.stock+deck.hands[0]+deck.hands[1]
-			var marked: Array = cards.filter(func(id): return Traits.kind(id)>=0)
-			assert(cards.size()==69 and cards.count(-1)==1)
-			assert(marked.size()==0 if stage==1 else marked.size() in [3,4])
-			assert(deck.enhancements.is_empty(),"Run traits must not enhance an entire species")
-			for id in deck.POOL: assert(Traits.bases(cards).count(id)==4)
-			for id in marked:
-				assert(marked.count(id)==1)
-				tally[Traits.kind(id)] += 1
+			for owner in 2:
+				var cards: Array = deck.draw_pile(owner)+deck.hands[owner]
+				var marked: Array = cards.filter(func(id): return Traits.kind(id)>=0)
+				assert(cards.size()==69 and cards.count(-1)==1)
+				assert(marked.size()==0 if stage==1 else marked.size() in [3,4])
+				assert(deck.enhancements.is_empty(),"Run traits must not enhance an entire species")
+				for id in deck.POOL: assert(Traits.bases(cards).count(id)==4)
+				for id in marked:
+					assert(marked.count(id)==1)
+					tally[Traits.kind(id)] += 1
 	assert(tally[0]+tally[1]+tally[2]>tally[3]+tally[4])
 	assert(tally.all(func(n): return n>0))
 	# Existing Variant saves preserve full tokens in hand, stock, table and discard.

@@ -5,6 +5,13 @@ static func complete(m, owner: int) -> bool:
 	return m.boss<0 or Rules.BOSSES[m.boss].goals.all(func(family): return m.boss_progress[owner].get(family,false))
 static func needed(m, owner: int, family: String) -> bool:
 	return m.boss>=0 and family in Rules.BOSSES[m.boss].goals and not m.boss_progress[owner].get(family,false)
+static func matching(m,owner: int,ids: Array,combo: Dictionary) -> Array:
+	var result: Array=[]
+	if m.boss<0: return result
+	for family in Rules.BOSSES[m.boss].goals:
+		# Keep the actual played Romero identity; don't reinterpret a wild separately per goal.
+		if not m.card_pattern(owner,ids,family,combo.get("resolved_ids",m.base_ids(ids))).is_empty(): result.append(family)
+	return result
 static func record(m, owner: int, family: String, extension := false) -> void:
 	if extension or not needed(m,owner,family): return
 	m.boss_progress[owner][family] = true

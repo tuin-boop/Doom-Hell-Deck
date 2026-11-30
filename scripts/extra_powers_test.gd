@@ -52,11 +52,12 @@ func run() -> void:
 		setup(m,owner)
 		m.hands[owner]=[0]
 		m.stock=[1,2,3]
+		m.cpu_stock=[1,2,3]
 		m.melds=[{"ids":[0,0],"kind":"set","name":"IMP DUO","points":10}]
 		var table: Array=m.melds.duplicate(true)
 		turns=m.turns.duplicate()
 		assert(Powers.activate(m,owner,1))
-		assert(m.hands[owner]==[0,3,2] and m.stock==[1])
+		assert(m.hands[owner]==[0,3,2] and m.draw_pile(owner)==[1])
 		assert(m.melds==table and m.side==owner and m.turns==turns)
 		assert(m.draw_flights.size()==2 and m.reload_used[owner])
 		m.draw_flights.clear()
@@ -65,6 +66,7 @@ func run() -> void:
 		setup(m,owner)
 		m.hands[owner]=[0,0]
 		m.stock=[0,0,0,0,0,0]
+		m.cpu_stock=[0,0,0,0,0,0]
 		assert(Powers.activate(m,owner,0))
 		m.power_fx_age=99
 		assert(Powers.activate(m,owner,1))

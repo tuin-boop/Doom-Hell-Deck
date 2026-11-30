@@ -46,6 +46,10 @@ func _initialize() -> void:
 	m.hands[0]=[8,8,8,8]
 	m.stock.reverse()
 	assert(is_equal_approx(first,Build.value(m,1)),"Build values must not inspect the rival's hand or future draw order")
+	m.support.slots[1]=[23]
+	var contract_value: float=Build.value(m,1)
+	m.support.slots[1]=[0]
+	assert(Build.value(m,1)>contract_value,"Contract's recurring 20-point cost must be included in shop decisions")
 	m.support.slots[1]=[0]
 	m.family_plays[1]={"team":100}
 	m.upgrades[1]={"team":9}

@@ -14,7 +14,7 @@ static func rect(m, which: int) -> Rect2:
 	var anchor: Rect2 = preload("res://scripts/table_hammer.gd").power_rect(m)
 	return Rect2(anchor.position+Vector2((which-2)*217,0),anchor.size)
 static func ready(m,owner: int,which: int) -> bool:
-	return m.side==owner and not m.round_over and not m.round_intro and not m.progression.active and not m.support.pending and m.draw_flights.is_empty() and m.banner_age>=m.reveal_duration() and m.break_age>=2.4 and m.power_fx_age>=1.4 and m.round_scores[owner]>=8 and not (m.overcharge_used[owner] if which==0 else m.reload_used[owner]) and (which==0 or m.stock.size()>=2)
+	return m.side==owner and not m.round_over and not m.round_intro and not m.specials.active() and not m.progression.active and not m.support.pending and m.draw_flights.is_empty() and m.banner_age>=m.reveal_duration() and m.break_age>=2.4 and m.power_fx_age>=1.4 and m.round_scores[owner]>=8 and not (m.overcharge_used[owner] if which==0 else m.reload_used[owner]) and (which==0 or m.draw_pile(owner).size()>=2)
 static func activate(m,owner: int,which: int) -> bool:
 	if not ready(m,owner,which): return false
 	m.round_scores[owner]-=8
@@ -29,7 +29,8 @@ static func activate(m,owner: int,which: int) -> bool:
 		m.reload_used[owner]=true
 		sync(m,owner)
 		for i in 2:
-			m.hands[owner].append(m.stock.pop_back())
+			m.hands[owner].append(m.draw_pile(owner).pop_back())
+			m.specials.dealt(m,owner,m.hands[owner][-1])
 			m.overcharge_cards[owner].append(false)
 			m.draw_flights.append({"owner":owner,"slot":m.hands[owner].size()-1,"id":m.hands[owner][-1],"age":-i*0.15})
 			m.cue("BL_card1" if i==0 else "BL_card3",0.70+i*0.15,1.0)

@@ -26,11 +26,15 @@ func run() -> void:
    press(g,m,pos)
    assert(shop.preview_pack==kind)
    assert(g.modal=="hell_meld")
+   var head=g.get_node("TipHead")
+   assert(head.showing and head.pack_visit and head.allowed())
+   assert("Standard, Rare or Legendary" in head.tip)
  shop.preview_pack=-1
  # The area outside Inspect must also have no hidden Menu action in the shop.
  press(g,m,Vector2(1300,850))
  assert(g.modal=="hell_meld")
  assert(shop.preview_pack==-1)
+ assert(not g.get_node("TipHead").allowed(),"Pack guide hides when the tier screen closes")
  # Real visible sidebar Menu and reward-screen Menu still work.
  press(g,m,Vector2(180,800))
  assert(g.modal=="leave_match")

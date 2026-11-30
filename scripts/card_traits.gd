@@ -17,21 +17,23 @@ static func make_card(monster: int, mark: int, serial: int) -> int:
 	return OFFSET+(serial*8+mark)*32+monster
 
 static func base(id: int) -> int:
-	return (id-OFFSET)%32 if id>=OFFSET else id
+	return (id-16777216)%32 if id>=16777216 else ((id-OFFSET)%32 if id>=OFFSET else id)
 
 static func kind(id: int) -> int:
-	return int((id-OFFSET)/32)%8 if id>=OFFSET else -1
+	return int((id-OFFSET)/32)%8 if id>=OFFSET and id<16777216 else -1
 
 static func is_negative(id: int) -> bool:
-	return kind(id) in [3,4]
+	return kind(id) in [3,4] or (id>=16777216 and int((id-16777216)/32)%32==29)
 
 static func bases(ids: Array) -> Array:
 	return ids.map(func(id): return base(id))
 
 static func seed_deck(deck: Array, rng: RandomNumberGenerator) -> void:
 	# Three or four of 69 cards, never stage-scaled into a deck full of traits.
-	var positions: Array = range(deck.size()-1) # Romero is appended last.
-	for serial in rng.randi_range(3,4):
+	var positions: Array = []
+	for i in deck.size():
+		if deck[i]>=0 and deck[i]<OFFSET: positions.append(i)
+	for serial in mini(positions.size(),rng.randi_range(3,4)):
 		var slot: int = positions.pop_at(rng.randi_range(0,positions.size()-1))
 		var roll := rng.randi_range(0,99)
 		var mark := 0 if roll<30 else (1 if roll<60 else (2 if roll<85 else (3 if roll<93 else 4)))

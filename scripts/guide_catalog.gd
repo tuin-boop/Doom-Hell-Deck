@@ -6,10 +6,10 @@ const DESCRIPTIONS := ["Turns, drawing, discards and extensions.","Monster sets,
 static func stage_pages() -> Array:
 	var pages := []
 	var rewards := [
-		[2,"STRONGER CROSSFIRE","Balanced Crossfire rises from 40 to 45 base points: four different monsters, two of each of two damage types.","RARE FINDS","Rare packs unlock. Rare Joker variants can appear. Each round's shared deck now has just 3 or 4 special card copies."],
+		[2,"STRONGER CROSSFIRE","Balanced Crossfire rises from 40 to 45 base points: four different monsters, two of each of two damage types.","RARE FINDS","Rare packs unlock. Rare Joker variants can appear. Each personal deck gets 3 or 4 temporary traits. Bought special cards are added separately."],
 		[3,"TWIN TRINITY","Three copies of one monster + three of another now earn 90 base points, instead of Twin Legions' 65.","EPIC JOKER VARIANTS","Epic variants can now appear. Rare packs and special card copies remain available."],
 		[4,"CHAOS MARCH","Four or more different ranks with exactly one missing rank: 55 base points, then +20 per extra card. Example: 1 > 2 > 4 > 5.","LEGENDARY FINDS","Legendary packs unlock. Legendary Joker variants can now appear alongside earlier rarities."],
-		[5,"BUILD ON WHAT YOU HAVE","No new combo or pack tier unlocks at stage 5. All earlier stage rewards stay available; keep improving your build.","SAVE FOR YOUR NEXT UPGRADE","Your Jokers, credits and combo upgrades carry over. Special cards remain rare: only 3 or 4 copies per round deck."],
+		[5,"BUILD ON WHAT YOU HAVE","No new combo or pack tier unlocks at stage 5. All earlier stage rewards stay available; keep improving your build.","SAVE FOR YOUR NEXT UPGRADE","Your Jokers, credits and combo upgrades carry over. Each deck still gets only 3 or 4 temporary traits per round, plus any permanent special-card purchases."],
 		[6,"MYTHIC JOKER VARIANTS","Mythic variants can now appear. They are rare finds, not a guaranteed reward for reaching this stage.","STAGE 6 AND BEYOND","All earlier combos and pack tiers stay available. There are no further stage-gated combo unlocks at present."]
 	]
 	for reward in rewards:
@@ -31,11 +31,12 @@ static func stage_example(stage: int) -> Dictionary:
 		5: return {"name":"EARLIER COMBOS STILL WORK / FULL HOUSE","ids":[0,0,0,2,2],"recipe":"No new combo or pack tier at stage 5. Earlier example: 3 Imps + 2 Pinkies = Full House, 45 base."}
 	return {"name":"MYTHIC JOKERS / EXAMPLE FINDS","ids":[],"jokers":true,"recipe":"Examples of Mythic variants you might find. Choose a Joker to suit your build; these three are not a combo."}
 static func category(page: Dictionary) -> int:
+	if page.title.begins_with("SPECIAL CARD /") or page.title=="PERSONAL DECKS & STAGE CARD SHOP": return 3
 	if page.title.begins_with("STAGE "): return 5
 	if page.get("family","")=="team" or page.title=="NAMED TEAMS": return 2
 	if page.has("family") or page.title=="TRIPLE THREAT / DOUBLE MARCH": return 1
 	if page.title in ["DEMON SHOP & PACKS","JOKER EDITIONS","NAMED JOKER VARIANTS","RULE-BREAKING JOKERS","JOHN ROMERO / THE JOKER"]: return 3
-	if page.title in ["BOSS ROUNDS","ROUND MODIFIERS","ROUND BONUSES","TEMPORARY DOOM RELICS"]: return 4
+	if page.title in ["BOSS ROUNDS","OVERLAPPING BOSS OBJECTIVES","ROUND MODIFIERS","ROUND BONUSES","TEMPORARY DOOM RELICS"]: return 4
 	return 0
 static func entries(pages: Array, chapter: int) -> Array:
 	var result := []

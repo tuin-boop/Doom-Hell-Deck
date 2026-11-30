@@ -6,7 +6,12 @@ var profile = preload("res://scripts/hellatro_profile.gd").new()
 const Traits = preload("res://scripts/card_traits.gd")
 const Challenge = preload("res://scripts/boss_challenge.gd")
 var play_warning := {}
+var cpu_name := "BARON"
+var cpu_portrait := "baron"
+var cpu_mugshot = preload("res://scripts/cpu_mugshot.gd").new()
 var selection_check := {}
+var deck_art := ""
+var deck_art_age := 0.0
 var play_warning_age := 99.0
 var boss_fx: Array = []
 var boss_outro_age := 99.0
@@ -110,6 +115,9 @@ var audio_random := RandomNumberGenerator.new()
 var random := RandomNumberGenerator.new()
 var hands := [[],[]]
 var stock: Array = []
+var cpu_stock: Array = []
+var specials = preload("res://scripts/special_cards.gd").new()
+var autoplay = preload("res://scripts/ai_autoplay.gd").new()
 var melds: Array = []
 var scores := [0,0]
 var rounds := [0,0]
@@ -157,7 +165,8 @@ const JOKER_BEAT := 1.4
 func reveal_duration() -> float:
 	return maxf(REVEAL_TIME,1.7+announcement.get("support_events",[]).size()*JOKER_BEAT+0.65)
 
-const DRAW_PILE := Vector2(1350,420)
+const DRAW_PILE := Vector2(154,480)
+const CPU_DRAW_PILE := Vector2(590,70)
 var draw_flights: Array = []
 var sound_cues: Array = []
 var round_over := false
@@ -200,6 +209,8 @@ func choose_cpu_back() -> void:
 		if entry.id!=profile.selected: choices.append(entry.id)
 	cpu_card_back = choices.pick_random() if not choices.is_empty() else "hellatro"
 func start(g) -> void:
+	autoplay.reset()
+	cpu_mugshot.new_identity(self)
 	tools_pinned = false
 	tools_hover = 0.0
 	tools_reveal = 0.0
@@ -208,6 +219,7 @@ func start(g) -> void:
 	progression.reset()
 	progression.enabled = not "--balance-test" in OS.get_cmdline_user_args()
 	run.begin(progression.enabled)
+	specials.reset(self)
 	previous_boss = -1
 	seen_reminders.clear()
 	round_history.clear()
@@ -245,7 +257,9 @@ func start(g) -> void:
 	support.offer(self)
 
 func next_round() -> void:
+	cpu_mugshot.reset_motion()
 	selection_check.clear()
+	deck_art = ""
 	play_warning.clear()
 	play_warning_age = 99.0
 	sort_age = 1.0
@@ -289,20 +303,13 @@ func next_round() -> void:
 	drew_this_round = [false,false]
 	draw_flights.clear()
 	sound_cues.clear()
-	stock.clear()
-	for id in POOL:
-		for copy in 4: stock.append(id)
-	stock.append(JOKER)
-	if run.enabled and run.stage>=2: Traits.seed_deck(stock,random)
-	for i in range(stock.size()-1,0,-1):
-		var j := random.randi_range(0,i)
-		var temp = stock[i]
-		stock[i] = stock[j]
-		stock[j] = temp
+	turns=[0,0]
+	specials.prepare(self)
 	hands = [[],[]]
 	for i in 5:
 		for owner in 2:
-			hands[owner].append(stock.pop_back())
+			hands[owner].append(draw_pile(owner).pop_back())
+			specials.dealt(self,owner,hands[owner][-1])
 			draw_flights.append({"owner":owner,"slot":i,"id":hands[owner][-1],"age":-(i*2+owner)*0.11})
 	cue("DSSGCOCK",0,-22)
 	cue("DSITEMUP",1.6,-20)
@@ -334,10 +341,18 @@ func next_round() -> void:
 static func base_ids(ids: Array) -> Array:
 	return Traits.bases(ids)
 
+func draw_pile(owner: int) -> Array:
+	return cpu_stock if owner==1 and specials.personal else stock
+
 static func card_data(id: int) -> Dictionary:
+	var raw: int=id
 	id = Traits.base(id)
 	if id==JOKER: return {"name":"JOHN ROMERO", "art":"ROMERO", "cost":0,"type":"WILD"}
-	return Cards.DATA[id]
+	var data: Dictionary=Cards.DATA[id]
+	if preload("res://scripts/special_cards.gd").kind(raw)==27:
+		data=data.duplicate()
+		data.cost+=1
+	return data
 
 static func pattern(ids: Array, required_kind := "") -> Dictionary:
 	ids = base_ids(ids)
@@ -355,17 +370,19 @@ static func pattern(ids: Array, required_kind := "") -> Dictionary:
 			best.resolved_ids = resolved
 	return best
 
-static func plain_pattern(ids: Array, required_kind := "") -> Dictionary:
+static func plain_pattern(ids: Array, required_kind := "", card_overrides: Array=[]) -> Dictionary:
 	ids = base_ids(ids)
 	if ids.size()<2: return {}
 	var candidates: Array = []
 	var counts := {}
 	var types := {}
 	var costs: Array = []
-	for id in ids:
+	for i in ids.size():
+		var id: int=ids[i]
+		var data: Dictionary=Cards.DATA[id] if card_overrides.is_empty() else card_overrides[i]
 		counts[id] = counts.get(id,0)+1
-		types[Cards.DATA[id].type] = types.get(Cards.DATA[id].type,0)+1
-		costs.append(Cards.DATA[id].cost)
+		types[data.type] = types.get(data.type,0)+1
+		costs.append(data.cost)
 	if ids.size()==2 and counts.has(19) and counts.has(21):
 		candidates.append({"kind":"team","name":"SPIDER NEST","points":16})
 	if ids.size()==2 and types.has("BULLET") and types.has("MELEE"):
@@ -399,7 +416,9 @@ static func plain_pattern(ids: Array, required_kind := "") -> Dictionary:
 		var sets := ids.size()/5
 		candidates.append({"kind":"rainbow","name":"APOCALYPSE" if sets==1 else ("DOUBLE APOCALYPSE" if sets==2 else "APOCALYPSE x%d" % sets),"points":65+85*(sets-1)})
 	if counts.size()>=3 and counts.values().all(func(n): return n>=2):
-		candidates.append({"kind":"pairs","name":"TRIPLE THREAT" if counts.size()==3 else "LEGION COUNCIL","points":25+20*(ids.size()-4)})
+		var title: String="TRIPLE THREAT" if counts.size()==3 else "LEGION COUNCIL"
+		if ids.size()>counts.size()*2: title+=" REINFORCED"
+		candidates.append({"kind":"pairs","name":title,"points":25+20*(ids.size()-4)})
 	if ids.size()==4 and counts.size()==4 and types.size()==2 and types.values().all(func(n): return n==2):
 		candidates.append({"kind":"type","name":"BALANCED CROSSFIRE","points":40})
 	if ids.size()==6 and counts.size()==6 and types.size()==3 and types.values().all(func(n): return n==2):
@@ -444,18 +463,23 @@ func card_pattern(owner: int, raw: Array, required_kind: String, resolved: Array
 			var candidate := card_pattern(owner,raw,required_kind,trial,locked_type)
 			if candidate.get("points",-1)>best.get("points",-1): best = candidate
 		return best
-	var result := Rules.special_pattern(self,owner,ids,required_kind)
+	var card_overrides: Array=[]
+	for i in ids.size(): card_overrides.append(card_data(raw[i]) if ids[i]==Traits.base(raw[i]) else card_data(ids[i]))
+	var result := Rules.special_pattern(self,owner,ids,required_kind,card_overrides)
 	if not locked_type.is_empty() and "FLUSH" in result.get("name","") and card_data(ids[0]).type!=locked_type: result = {}
-	if raw.any(func(id): return Traits.kind(id)==2) and ids.size()>=3 and required_kind in ["","type"]:
-		var ordinary_types := {}
-		for i in raw.size():
-			if Traits.kind(raw[i])!=2: ordinary_types[card_data(ids[i]).type] = true
-		if ordinary_types.size()<=1:
-			var damage: String = ordinary_types.keys()[0] if not ordinary_types.is_empty() else (locked_type if not locked_type.is_empty() else card_data(ids[0]).type)
-			if locked_type.is_empty() or locked_type==damage:
-				var points := 20+20*(ids.size()-3)
-				if points>=result.get("points",-1):
-					result = {"kind":"type","name":"PRISMATIC "+damage+(" SMALL FLUSH" if ids.size()==3 else (" FLUSH" if ids.size()==4 else " FULL FLUSH")),"points":points,"prism_type":damage}
+	if raw.any(func(id): return Traits.kind(id)==2 or specials.kind(id) in [6,7]) and ids.size()>=3 and required_kind in ["","type"]:
+		for damage in ["FIRE","ENERGY","ROCKET","BULLET","MELEE"]:
+			if not locked_type.is_empty() and locked_type!=damage: continue
+			var fits:=true
+			for i in raw.size():
+				var printed: String=card_data(ids[i]).type
+				var cycle: Array=["FIRE","ENERGY","ROCKET","BULLET","MELEE"]
+				var flexible: bool=Traits.kind(raw[i])==2 or specials.kind(raw[i])==7
+				if specials.kind(raw[i])==6: flexible=damage==cycle[(cycle.find(printed)+1)%5]
+				if damage!=printed and not flexible: fits=false; break
+			if fits:
+				var points:=20+20*(ids.size()-3)
+				if points>=result.get("points",-1): result={"kind":"type","name":"PRISMATIC "+damage+(" SMALL FLUSH" if ids.size()==3 else " FLUSH" if ids.size()==4 else " FULL FLUSH"),"points":points,"prism_type":damage}
 	if not result.is_empty(): result.resolved_ids = ids
 	return result
 
@@ -476,6 +500,7 @@ func evaluate(owner: int, indices: Array, destination := -1) -> Dictionary:
 	var result := card_pattern(owner,ids,"")
 	if not result.is_empty(): result["gain"] = result.points
 	if not result.is_empty():
+		result.boss_families=Challenge.matching(self,owner,ids,result)
 		result.overcharged_slots=[]
 		for index in indices: result.overcharged_slots.append(ExtraPowers.charged(self,owner,index))
 	return score_play(owner,ids,result,false) if not result.is_empty() else {}
@@ -499,8 +524,11 @@ func search(owner: int, indices: Array, first: int, best: Dictionary, order: Arr
 			option.kind = combo.kind
 			option.extension = destination>=0
 			option.opponent_gain = int(combo.get("opponent_gain",0))
+			option.boss_families = combo.get("boss_families",[]).duplicate()
 			option.overcharge_bonus = int(combo.get("overcharge_bonus",0))
 			option.charged_count = combo.get("overcharged_slots",[]).count(true)
+			option.utility_value=combo.get("utility_value",0.0)
+			option.special_notes=combo.get("special_notes",[])
 			option.action = "play"
 			if combo.get("opponent_gain",0)>0: option.text += " / OPPONENT +%d" % combo.opponent_gain
 			if cheat_hints and owner==0:
@@ -509,23 +537,23 @@ func search(owner: int, indices: Array, first: int, best: Dictionary, order: Arr
 					var label: String = card_data(hands[owner][member]).name
 					var mark := Traits.kind(hands[owner][member])
 					if mark>=0: label += " ["+Traits.NAMES[mark]+"]"
+					if specials.is_card(hands[owner][member]): label+=" ["+specials.label(hands[owner][member])+"]"
 					if hands[owner][member]==JOKER and combo.has("resolved_ids"):
 						var resolved_index: int = combo.resolved_ids.size()-indices.size()+indices.find(member)
 						label += " AS "+card_data(combo.resolved_ids[resolved_index]).name
 					card_names.append(label)
 				option.names = ", ".join(card_names)
 				best.all.append(option)
-			var selected_ids: Array=[]
-			for index in indices: selected_ids.append(hands[owner][index])
-			for index in hands[owner].size():
-				if not hands[owner][index] in selected_ids: continue
+			for index in indices:
 				if not best.legal.has(index): best.legal.append(index)
 				if cheat_hints and owner==0:
 					if not best.hints.has(index): best.hints[index] = []
 					best.hints[index].append(option)
 			# Score comes first; preserve cards when two plays earn the same points.
-			var value: float = (combo.gain-combo.get("opponent_gain",0))*100-indices.size()
-			if owner==1 and destination<0 and Challenge.needed(self,owner,combo.kind): value += 12000
+			var value: float = (combo.gain-combo.get("opponent_gain",0)+combo.get("utility_value",0.0))*100-indices.size()
+			if owner==1 and destination<0:
+				for family in combo.get("boss_families",[combo.kind]):
+					if Challenge.needed(self,owner,family): value += 12000
 			if value>best.value:
 				best.indices = indices.duplicate()
 				best.target = destination
@@ -546,7 +574,7 @@ func reject_play(g, indices: Array) -> void:
 	g.audio.play("BL_cancel",-16)
 
 func play(owner: int, indices: Array, destination: int) -> bool:
-	if progression.active or support.pending or round_over or owner!=side: return false
+	if specials.active() or progression.active or support.pending or round_over or owner!=side: return false
 	destination = -1 if melds.is_empty() else 0
 	var combo := evaluate(owner,indices,destination)
 	if combo.is_empty(): return false
@@ -559,6 +587,9 @@ func play(owner: int, indices: Array, destination: int) -> bool:
 	var landing_count := previous_count+indices.size()
 	var played_ids: Array = []
 	for index in indices: played_ids.append(hands[owner][index])
+	var rolled_special: Dictionary=specials.score(self,owner,played_ids,combo,previous_count>0,true)
+	combo.gain+=rolled_special.bonus-int(combo.get("special_bonus",0))
+	combo.special_bonus=rolled_special.bonus
 	combo.gain -= combo.get("support_bonus",0)
 	var support_result: Dictionary = support.score(self,owner,played_ids,combo,previous_count>0,true)
 	combo.gain = support_result.gain
@@ -584,7 +615,7 @@ func play(owner: int, indices: Array, destination: int) -> bool:
 	else:
 		combo.ids = melds[destination].ids+ids
 		melds[destination] = combo
-	Challenge.record(self,owner,combo.kind,previous_count>0)
+	for family in combo.get("boss_families",[combo.kind]): Challenge.record(self,owner,family,previous_count>0)
 	progression.record_play(owner,combo,previous_count>0)
 	extension_chain = extension_chain+1 if previous_count>0 else 0
 	mutation_last[owner] = combo.kind
@@ -599,6 +630,7 @@ func play(owner: int, indices: Array, destination: int) -> bool:
 	banner = combo.name
 	announcement = {"kind":combo.kind,"joker":ids.has(JOKER),"ids":combo.ids.duplicate(),"owner":owner,"gain":combo.gain,"upgrade":previous_count>0,"before":previous_name,"old_points":previous_points,"points":combo.points,"new":not discovered.has(combo.name),"base":combo.base_gain,"round_bonus":combo.round_bonus,"relic_bonus":combo.relic_bonus,"power_bonus":combo.power_bonus}
 	announcement.card_bonus = combo.get("card_bonus",0)
+	announcement.special_bonus=combo.get("special_bonus",0)
 	announcement.overcharge_bonus = combo.get("overcharge_bonus",0)
 	announcement.curse_loss = combo.get("curse_loss",0)
 	announcement.opponent_gain = combo.get("opponent_gain",0)
@@ -624,7 +656,8 @@ func play(owner: int, indices: Array, destination: int) -> bool:
 	cue("DSBAREXP" if previous_count>0 or combo.gain>=65 else "DSPUNCH",0.72,-20 if combo.gain>=65 else -26)
 	cue("DSGETPOW" if previous_count>0 else "DSITEMUP",1.45,-17)
 	message = ("YOU" if owner==0 else "CPU")+" played "+combo.name+"."
-	if combo.get("opponent_gain",0)>0: message += " Leech-marked: opponent +%d." % combo.opponent_gain
+	if combo.get("opponent_gain",0)>0: message += " Card effects: opponent +%d." % combo.opponent_gain
+	specials.commit(self,owner,ids)
 	selected.clear()
 	target = -1
 	end_action(owner)
@@ -634,7 +667,7 @@ func discard_selected(owner: int, indices: Array) -> bool:
 	return HandDiscard.perform(self,owner,indices)
 
 func draw_one(owner: int) -> bool:
-	if progression.active or support.pending or round_over or side!=owner: return false
+	if specials.active() or progression.active or support.pending or round_over or side!=owner: return false
 	var final_draw: bool = turns[owner]==9
 	if final_draw and last_draw_used[owner]:
 		if not draw_flights.is_empty(): return false
@@ -645,15 +678,16 @@ func draw_one(owner: int) -> bool:
 	play_warning.clear()
 	extension_chain = 0
 	progression.recap.draws[owner] += 1
-	var joker_draw: int = support.on_draw(owner,stock.size())
+	var joker_draw: int = support.on_draw(owner,draw_pile(owner).size())
 	var refill: int=maxi(1,3-hands[owner].size())
-	var draw_count: int=mini(stock.size(),refill+joker_draw-1)
+	var draw_count: int=mini(draw_pile(owner).size(),refill+joker_draw-1)
 	# The utility edition only activates if its extra card really existed.
 	if joker_draw==2: support.stats[owner].edition_draw_ready=draw_count>refill
 	drew_this_round[owner] = true
 	ExtraPowers.sync(self,owner)
 	for i in draw_count:
-		hands[owner].append(stock.pop_back())
+		hands[owner].append(draw_pile(owner).pop_back())
+		specials.dealt(self,owner,hands[owner][-1])
 		overcharge_cards[owner].append(false)
 		draw_flights.append({"owner":owner,"slot":hands[owner].size()-1,"id":hands[owner][-1],"age":-i*0.12})
 		cue("BL_card1" if audio_random.randi_range(0,1)==0 else "BL_card3",0.70+i*0.12,1.0)
@@ -679,6 +713,7 @@ func draw_one(owner: int) -> bool:
 func end_action(owner: int) -> void:
 	turns[owner] += 1
 	if turns[0]>=10 and turns[1]>=10:
+		specials.settle(self)
 		Challenge.settle(self)
 		var winner := -1
 		if round_scores[0]!=round_scores[1]: winner = 0 if round_scores[0]>round_scores[1] else 1
@@ -695,10 +730,11 @@ func match_winner() -> int:
 
 func finish_round(winner: int, reason: String) -> void:
 	if round_over: return
+	specials.settle(self)
 	Challenge.settle(self)
-	if boss>=0:
+	if boss>=0 or hands.any(func(hand): return hand.any(func(id): return specials.kind(id)==24)):
 		winner = -1 if round_scores[0]==round_scores[1] else (0 if round_scores[0]>round_scores[1] else 1)
-		reason = "won the boss round (%d : %d)" % [round_scores[0],round_scores[1]]
+		reason = ("won the boss round (%d : %d)" if boss>=0 else "won on round points (%d : %d)") % [round_scores[0],round_scores[1]]
 	round_over = true
 	boss_outro_age = 0.0 if boss>=0 else 99.0
 	round_award_owner = winner
@@ -710,7 +746,7 @@ func finish_round(winner: int, reason: String) -> void:
 		scores[winner] += 30
 		round_message = ("YOU" if winner==0 else "CPU")+" "+reason+". +30 round-win points!"
 	else: round_message = "Tied round. No round bonus."
-	round_history.append({"points":[scores[0]-round_start_scores[0],scores[1]-round_start_scores[1]],"winner":winner,"boss_losses":boss_losses.duplicate()})
+	round_history.append({"points":[scores[0]-round_start_scores[0],scores[1]-round_start_scores[1]],"winner":winner,"boss_losses":boss_losses.duplicate(),"haunted_losses":specials.runtime.get("haunted_losses",[0,0]).duplicate()})
 	finale_sound_step = -1
 	finished = (rounds[0]>=3 or rounds[1]>=3 or round_number>=5) if run.enabled else round_number==5
 	if finished:
@@ -731,19 +767,19 @@ var advice_age := 99.0
 var advice_sound_cooldown := 0.0
 var break_age := 99.0
 var hammer_owner := 0
-const BREAK_BUTTON := Rect2(1140,290,230,45)
-const TOOLS_TAB := Rect2(1140,30,230,45)
-const TOOLS_AREA := Rect2(1128,25,254,322)
+
+const TOOLS_TAB := Rect2(34,335,240,45)
+const TOOLS_AREA := Rect2(274,325,300,240)
 var tools_pinned := false
 var tools_hover := 0.0
 var tools_reveal := 0.0
 func tools_item(index: int) -> Rect2:
-	var boxes := [Rect2(1140,85,230,45),Rect2(1140,140,230,40),Rect2(1140,190,230,40),Rect2(1140,240,230,40),BREAK_BUTTON]
+	var boxes := [Rect2(310,340,240,45),Rect2(310,395,240,40),Rect2(310,445,240,40),Rect2(310,495,240,40)]
 	var rect: Rect2 = boxes[index]
 	var enter := clampf((tools_reveal-index*0.08)/0.68,0,1)
 	rect.position.x += 30*pow(1-enter,3)
 	return rect
-func tools_item_shown(index: int) -> bool: return tools_reveal>index*0.08+0.05
+func tools_item_shown(index: int) -> bool: return index>=0 and index<4 and tools_reveal>index*0.08+0.05
 func tools_visible() -> bool: return tools_pinned or tools_hover>0
 func boss_advice() -> Array:
 	if boss<0: return []
@@ -755,32 +791,20 @@ func draw_boss_advice(g) -> void:
 	Challenge.hud(g,self)
 func draw_tools(g) -> void:
 	draw_boss_advice(g)
-	g.button(TOOLS_TAB,"TOOLS / PINNED" if tools_pinned else "TOOLS / HOVER")
-	g.ui_help.offer(TOOLS_TAB,"TABLE TOOLS","Hover to see all controls. Click to pin open; click again to unpin.")
+	var slide: float=smoothstep(0,1,support.drawer[0])
+	if slide>=1.0: return
+	var tab:=Rect2(TOOLS_TAB.position+Vector2(-320*slide,-12*sin(slide*PI)),TOOLS_TAB.size)
+	g.button(tab,"TOOLS / PINNED" if tools_pinned else "TOOLS / HOVER",slide<0.01)
+	if slide>0.01: return
+	g.ui_help.offer(tab,"TABLE TOOLS","Hover to see all controls. Click to pin open; click again to unpin.")
 	if tools_reveal<=0.01: return
-	var height := 269*(1-pow(1-tools_reveal,3))
-	g.draw_rect(Rect2(1128,78,254,height),Color("091619"))
-	g.draw_rect(Rect2(1128,78,254,height),Color("b78038"),false,2)
-	g.draw_line(Vector2(1128,78+height),Vector2(1382,78+height),Color("ffc66a"),3)
-	var labels := ["MAIN MENU","COMBINATIONS","MATCH POWERS","JOKER COLLECTION","BREAK USED" if break_used[0] else "BREAK THE TABLE"]
-	for i in 5:
-		if not tools_item_shown(i): continue
-		var rect := tools_item(i)
-		var ready := can_break(0)
-		if i==4 and ready:
-			var pulse := 0.5+0.5*sin(g.clock*4.5)
-			for ring in range(4,0,-1):
-				g.draw_rect(rect.grow(ring*2),Color(1,0.25,0.035,(0.035+0.025*pulse)),false,3)
-		if i==4: preload("res://scripts/table_hammer.gd").button(g,self,rect)
-		else: g.button(rect,labels[i],true)
-		if i==4 and ready:
-			g.draw_rect(rect.grow(-2),Color(1,0.48,0.12,0.65+0.25*sin(g.clock*4.5)),false,2)
-			for spark in 9:
-				var phase := fposmod(g.clock*0.7+spark*0.137,1.0)
-				var x := rect.position.x+8+fposmod(spark*37.0,rect.size.x-16)
-				g.draw_rect(Rect2(x+sin(phase*8+spark)*3,rect.position.y-phase*18,2,3),Color(1,0.45+phase*0.3,0.1,1-phase))
-		if i==4: g.ui_help.offer(rect,"BREAK THE TABLE","Once per round for each player. Clear the table for up to 10 round points. Keep your turn and start a fresh combo. CPU can use it too.")
-
+	var height := 212*(1-pow(1-tools_reveal,3))
+	g.draw_rect(Rect2(298,330,264,height),Color("091619"))
+	g.draw_rect(Rect2(298,330,264,height),Color("b78038"),false,2)
+	g.draw_line(Vector2(298,330+height),Vector2(562,330+height),Color("ffc66a"),3)
+	var labels := ["MAIN MENU","COMBINATIONS","MATCH POWERS","JOKER COLLECTION"]
+	for i in labels.size():
+		if tools_item_shown(i): g.button(tools_item(i),labels[i],true)
 func can_break(owner: int) -> bool:
 	return side==owner and not round_over and not melds.is_empty() and not break_used[owner] and draw_flights.is_empty() and banner_age>=reveal_duration() and break_age>=HammerTiming.DURATION
 func break_table(owner: int) -> bool:
@@ -806,7 +830,16 @@ func break_table(owner: int) -> bool:
 	cpu_wait = HammerTiming.DURATION
 	return true
 func tick(g, delta: float) -> void:
+	autoplay.manage(g,self,delta)
+	if specials.active():
+		if is_instance_valid(result_sprite): result_sprite.visible=false
+		specials.shop_age+=delta
+		return
+	if deck_art!="":
+		deck_art_age += delta
+		return
 	if not selection_check.is_empty(): return
+	cpu_mugshot.tick(self,delta)
 	power_fx_age += delta
 	sort_age = minf(1.0,sort_age+delta)
 	sort_notice_age+=delta
@@ -858,7 +891,7 @@ func tick(g, delta: float) -> void:
 			if advice_sound_cooldown<=0:
 				g.audio.play("BL_highlight2",-20)
 				advice_sound_cooldown=3.0
-	var signature := str([overcharge_cards,overcharge_ready,overcharge_used,reload_used,hands[0],melds,side,round_over,cheat_hints,support.slots,support.stats,support.editions,support.edition_levels,support.drained,upgrades,modifier,relic,relic_used,drew_this_round,enhancements,mutation_last,round_scores,run.stage,boss,boss_progress,turns,break_used,last_draw_used,discard_uses,stock.size(),can_break(0)])
+	var signature := str([overcharge_cards,overcharge_ready,overcharge_used,reload_used,hands[0],melds,side,round_over,cheat_hints,support.slots,support.stats,support.editions,support.edition_levels,support.drained,upgrades,modifier,relic,relic_used,drew_this_round,enhancements,mutation_last,round_scores,run.stage,boss,boss_progress,turns,break_used,last_draw_used,discard_uses,stock.size(),cpu_stock.size(),specials.growth,specials.runtime,can_break(0)])
 	if signature!=hint_signature:
 		hint_signature = signature
 		hint_cards = []
@@ -869,7 +902,7 @@ func tick(g, delta: float) -> void:
 		hint_plan = {}
 		if cheat_hints and side==0 and not round_over:
 			var moves := best_move(0)
-			hint_cards = moves.legal
+			hint_cards = moves.indices.duplicate()
 			hint_combos = moves.hints
 			hint_all = moves.all
 			hint_plan = moves.get("plan",{})
@@ -905,38 +938,15 @@ func tick(g, delta: float) -> void:
 		final_turn_owner = side
 		final_turn_age = 0.0
 		g.audio.play("DSGETPOW",-16)
-		if side==1: cpu_wait = maxf(cpu_wait,2.5)
+		if side==1 or autoplay.enabled: cpu_wait = maxf(cpu_wait,2.5)
 	for flight in flights: flight.age += delta
 	flights = flights.filter(func(f): return f.age<PLACE_TRAVEL+PLACE_SETTLE)
-	if side==1 and not round_over and not guide and banner_age>=reveal_duration() and draw_flights.is_empty():
+	if (side==1 or autoplay.enabled) and not round_over and not guide and banner_age>=reveal_duration() and draw_flights.is_empty():
 		cpu_wait -= delta
 		if cpu_wait<=0:
-			var move := best_move(1)
-			if move.indices.is_empty() and ExtraPowers.activate(self,1,1): return
-			if not move.indices.is_empty() and melds.is_empty() and not overcharge_ready[1]:
-				var candidate := evaluate(1,move.indices,-1)
-				if candidate.get("points",0)>=20 and ExtraPowers.activate(self,1,0): return
-			if move.indices.is_empty():
-				if turns[1]==9 and not last_draw_used[1]:
-					draw_one(1)
-					return
-				if turns[1]==9 and last_draw_used[1] and FinalPlay.has_play(self,1):
-					play(1,FinalPlay.first_move(self,1),-1)
-					return
-				var pitch: Array = HandDiscard.cpu_choice(self)
-				if not pitch.is_empty() and discard_selected(1,pitch):
-					cpu_wait = 1.1
-					return
-				if can_break(1):
-					var old_table := melds
-					melds = []
-					var fresh := best_move(1)
-					melds = old_table
-					if not fresh.indices.is_empty():
-						break_table(1)
-						return
-				draw_one(1)
-			else: play(1,move.indices,move.target)
+			var owner: int=side
+			autoplay.actions[owner]+=1
+			preload("res://scripts/ai_autoplay.gd").act(self,owner)
 	if finished: g.ended = true
 
 func hand_center(index: int, count: int) -> Vector2:
@@ -1037,10 +1047,12 @@ func draw_card(g, id: int, center: Vector2, size: Vector2, tilt := 0.0, chosen :
 	var rect := Rect2(-size/2,size)
 	g.draw_style_box(card_style(chosen),rect)
 	Traits.draw(g,id,rect,age)
+	preload("res://scripts/special_card_fx.gd").draw(g,id,rect,g.clock)
 	var d: Dictionary = card_data(id)
 	var explanation: String = "Rank %d, %s damage type. Combine matching monsters, damage types or consecutive ranks; see the field guide for teams." % [d.cost,d.type]
 	if id==JOKER: explanation = "Romero is a WILD monster card: replaces one missing monster, then keeps that identity while on the table. Support Jokers occupy separate slots."
 	var mark := Traits.kind(id)
+	if specials.is_card(id): explanation += " "+specials.label(id)+": "+specials.description(self,id)
 	if mark>=0: explanation += " "+Traits.NAMES[mark]+": "+Traits.HELP[mark]+" Only this copy is affected."
 	if enhancements.has(id): explanation += " "+enhancements[id]+(": +4 points when played." if enhancements[id]=="GILDED" else ": +8 points when extending the combo on the table.")
 	if support.drained[0].has(id): explanation += " Your copies are drained this round: their enhancement is inactive. CPU copies are unaffected."
@@ -1049,7 +1061,7 @@ func draw_card(g, id: int, center: Vector2, size: Vector2, tilt := 0.0, chosen :
 	if not frames.is_empty():
 		var tex: Texture2D = frames[int(age*2)%frames.size()]
 		var dimensions: Vector2 = tex.get_size()
-		dimensions *= minf(size.x*0.8/dimensions.x,size.y*0.63/dimensions.y)
+		dimensions *= minf(size.x*0.8/dimensions.x,size.y*(0.52 if specials.is_card(id) else 0.63)/dimensions.y)
 		var sprite_rect := Rect2(Vector2(-dimensions.x/2,-size.y*0.25),dimensions)
 		if id!=JOKER and Cards.base_id(Traits.base(id))==14:
 			# Spectre uses Pinky's silhouette, with a spectral shimmer instead of solid flesh.
@@ -1061,6 +1073,9 @@ func draw_card(g, id: int, center: Vector2, size: Vector2, tilt := 0.0, chosen :
 				var source := Rect2(0,row/dimensions.y*tex.get_height(),tex.get_width(),stripe.size.y/dimensions.y*tex.get_height())
 				g.draw_texture_rect_region(tex,stripe,source,Color(0.2,0.9,1,0.25))
 		else:
+			if specials.is_card(id):
+				for offset in [Vector2(-2,0),Vector2(2,0),Vector2(0,2)]:
+					g.draw_texture_rect(tex,Rect2(sprite_rect.position+offset,dimensions),false,Color(0,0,0,0.32))
 			g.draw_texture_rect(tex,sprite_rect,false)
 	if enhancements.has(id):
 		var enhanced_color := Color("ffd679") if enhancements[id]=="GILDED" else Color("6adfff")
@@ -1080,6 +1095,10 @@ func draw_card(g, id: int, center: Vector2, size: Vector2, tilt := 0.0, chosen :
 			g.draw_rect(Rect2(point-size/2-Vector2(2,2),Vector2(4,4)),color)
 	if mark>=0:
 		g.label_at(Vector2(-size.x/2+8,size.y/2-35),Traits.NAMES[mark],12 if size.x>120 else 8,Traits.COLORS[mark])
+	if specials.is_card(id):
+		g.draw_rect(Rect2(rect.position+Vector2(4,4),Vector2(size.x-8,25 if size.x>120 else 20)),Color(0.035,0.065,0.075,0.82))
+		g.draw_rect(Rect2(Vector2(rect.position.x+4,rect.end.y-49),Vector2(size.x-8,45)),Color(0.035,0.065,0.075,0.86))
+		g.label_at(Vector2(-size.x/2+8,size.y/2-35),specials.label(id),12 if size.x>120 else 8,specials.tint(id).lightened(0.2))
 	var font_size: int = g.readable_size(17) if size.x>120 else 12
 	while font_size>8 and g.font.get_string_size(d.name,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>size.x-16: font_size -= 1
 	g.label_at(rect.position+Vector2(8,23),d.name,font_size,g.INK)
@@ -1101,6 +1120,10 @@ func card_style(chosen: bool) -> StyleBoxFlat:
 	return style
 
 func draw(g) -> void:
+	if specials.active():
+		if is_instance_valid(result_sprite): result_sprite.visible=false
+		preload("res://scripts/stage_card_shop.gd").draw(g,self)
+		return
 	if profile.open:
 		profile.draw(g)
 		return
@@ -1118,8 +1141,6 @@ func draw(g) -> void:
 		draw_round_intro(g)
 		return
 	g.draw_rect(Rect2(0,0,1440,940),Color(0.015,0.07,0.055,0.10))
-	preload("res://scripts/hellatro_ui.gd").text(g,Vector2(340,60),"THE TABLE",32,g.INK)
-	if run.enabled: g.label_at(Vector2(340,96),"CPU PRESSURE +%d / PLAY" % run.pressure(),20,Color("ffda68"))
 	if boss>=0:
 		var tint := Color.from_hsv(fmod(g.clock*0.12,1.0),0.5,1.0)
 		g.label_at(Vector2(340,143),"BOSS / "+Rules.BOSSES[boss].name,24,tint)
@@ -1127,18 +1148,7 @@ func draw(g) -> void:
 	for i in hands[1].size():
 		if draw_flights.any(func(c): return c.owner==1 and c.slot==i): continue
 		draw_back(g,cpu_card(i),Vector2(56,82),0.0,cpu_card_back,ExtraPowers.charged(self,1,i))
-	for i in 4 if not stock.is_empty() else 0:
-		draw_back(g,DRAW_PILE+Vector2(i*3,-i*4),Vector2(100,144))
-	g.label_at(Vector2(1310,518),"%d LEFT" % stock.size(),16,g.INK)
-	g.label_at(Vector2(1303,543),FinalPlay.label(self,0),12,g.ORANGE)
-	g.label_at(Vector2(660,140),"CPU: %d CARDS / TURN %d OF 10" % [hands[1].size(),mini(10,turns[1]+1)],16,g.MUTED)
-	if modifier>=0:
-		g.draw_rect(Rect2(330,172,770,28),Color(1.0,0.48,0.16,0.05+sin(age*2)*0.02))
-		g.draw_line(Vector2(330,203),Vector2(1100,203),Color(1.0,0.48,0.16,0.25+sin(age*2)*0.1),1)
-		g.label_at(Vector2(340,197),"ROUND: "+MODIFIERS[modifier].name+" / "+MODIFIERS[modifier].rule,21,g.ORANGE)
-	if relic>=0:
-		g.label_at(Vector2(340,230),RELICS[relic].name+" / "+RELICS[relic].rule,20,g.INK)
-		for owner in 2: draw_relic_status(g,owner,Rect2(650+owner*155,151,145,19))
+	preload("res://scripts/deck_stack.gd").draw(g,self,1)
 	preload("res://scripts/hellatro_ui.gd").panel(g,CENTER,Color(0.04,0.12,0.12,0.23),Color("a8b69c") if dragging else Color(0.5,0.7,0.65,0.22))
 	if melds.is_empty():
 		if break_age>=HammerTiming.DURATION:
@@ -1154,21 +1164,14 @@ func draw(g) -> void:
 			var pose := celebration_pose(i,meld.ids.size())
 			var charges: Array = meld.get("overcharged_slots",[])
 			draw_card(g,meld.ids[i],pose.center+shake,Vector2(145,205)*pose.scale*(1+sin(impact*PI)*0.12),pose.tilt,false,i<charges.size() and charges[i])
+	cpu_mugshot.draw(g,self)
 	if not melds.is_empty() and melds[0].ids.has(JOKER):
 		var slot: int = melds[0].ids.find(JOKER)
 		var identity: int = melds[0].get("resolved_ids",melds[0].ids)[slot]
 		g.label_at(Vector2(340,575),"ROMERO PLAYS AS: "+card_data(identity).name,14,Color("ffe594"))
-	g.label_at(Vector2(1130,580),"DISCARDED: "+str(discarded.size()),14,g.MUTED)
-	if not last_play.is_empty():
-		preload("res://scripts/last_combo.gd").draw(g,self)
-	elif sort_notice_age<2.2:
+	if sort_notice_age<2.2:
 		var fade: float=clampf((2.2-sort_notice_age)/0.4,0,1)
-		var rise: float=4*(1-clampf(sort_notice_age/0.18,0,1))
-		g.label_at(Vector2(340,605+rise),"SORTED BY VALUE / LOW TO HIGH" if sort_mode=="value" else "SORTED BY DAMAGE TYPE / MATCHING TYPES TOGETHER",22,Color(Color("dab8ff") if sort_mode=="value" else Color("8ce9ce"),fade))
-	else:
-		g.label_at(Vector2(340,605),message.left(98),18,g.INK)
-	g.label_at(Vector2(340,641),("FINAL PLAY / %d CARDS" % hands[0].size() if turns[0]==9 else "YOUR TURN %d / 10 / %d CARDS" % [mini(10,turns[0]+1),hands[0].size()]) if side==0 else "CPU IS THINKING...",24,g.ORANGE)
-	g.label_at(Vector2(340,667),message.left(98) if not last_play.is_empty() else "Drag selected cards to play. Hover cards for details.",18,g.INK)
+		g.label_at(Vector2(340,605),"SORTED BY VALUE / LOW TO HIGH" if sort_mode=="value" else "SORTED BY DAMAGE TYPE / MATCHING TYPES TOGETHER",22,Color(Color("dab8ff") if sort_mode=="value" else Color("8ce9ce"),fade))
 	for i in hands[0].size():
 		if dragging and drag_cards.has(i): continue
 		if draw_flights.any(func(c): return c.owner==0 and c.slot==i): continue
@@ -1191,7 +1194,7 @@ func draw(g) -> void:
 	g.button(DRAW_BUTTON,FinalPlay.label(self,0),side==0 and not round_over and draw_flights.is_empty() and banner_age>=reveal_duration() and FinalPlay.can_press(self,0))
 	g.ui_help.offer(DRAW_BUTTON,"FINAL PLAY" if turns[0]==9 else "DRAW / PASS",FinalPlay.help(self,0))
 	var discard_reason := HandDiscard.issue(self,0,selected)
-	g.button(DISCARD_BUTTON,"DISCARD LOCKED" if discard_reason.begins_with("Cursed and Leech-marked") else "DISCARD / %d" % (HandDiscard.LIMIT-discard_uses[0]),discard_reason.is_empty())
+	g.button(DISCARD_BUTTON,"DISCARD LOCKED" if discard_reason.begins_with("Negative cards") else "DISCARD / %d" % (HandDiscard.LIMIT-discard_uses[0]),discard_reason.is_empty())
 	g.ui_help.offer(DISCARD_BUTTON,"REPLACE SELECTED CARDS","Discard selected cards and draw exactly the same number. Two uses per round. Keeps your turn and the current table. "+discard_reason)
 	g.button(SORT_BUTTON,"SORT",sort_age>=0.75 and not dragging and draw_flights.is_empty())
 	g.ui_help.offer(SORT_BUTTON,"SORT HAND","Click to alternate between value and damage type. Next: "+("DAMAGE TYPE" if sort_mode=="value" else "VALUE")+". Selected cards stay selected.")
@@ -1200,7 +1203,6 @@ func draw(g) -> void:
 	if cheat_hints:
 		g.label_at(Vector2(1135,610),"GOD HINTS / HOVER",14,Color("ffe594"))
 		offer_combo_hints(g,Rect2(1125,585,250,35),hint_all)
-	g.label_at(Vector2(1280,878),"STOCK: "+str(stock.size()),16,g.MUTED)
 	for flight in flights:
 		if flight.age<0 or flight.age>=PLACE_TRAVEL+PLACE_SETTLE: continue
 		var t := 1-pow(1-clampf(flight.age/PLACE_TRAVEL,0,1),3)
@@ -1219,8 +1221,9 @@ func draw(g) -> void:
 		if card.age<0: continue
 		var progress := smoothstep(0,1,clampf(card.age/0.85,0,1))
 		var destination := hand_center(card.slot,hands[0].size()) if card.owner==0 else cpu_card(card.slot)
-		var center: Vector2 = DRAW_PILE.lerp(destination,progress)+Vector2(0,-sin(progress*PI)*110)
-		var size := Vector2(100,144).lerp(Vector2(155,210) if card.owner==0 else Vector2(56,82),progress)
+		var origin: Vector2 = DRAW_PILE if card.owner==0 else CPU_DRAW_PILE
+		var center: Vector2 = origin.lerp(destination,progress)+Vector2(0,-sin(progress*PI)*(110 if card.owner==0 else 30))
+		var size := (Vector2(100,144) if card.owner==0 else Vector2(64,92)).lerp(Vector2(155,210) if card.owner==0 else Vector2(56,82),progress)
 		if card.owner==0 and progress>0.55:
 			size.x *= maxf(0.08,(progress-0.55)/0.45)
 			draw_card(g,card.id,center,size,-sin(progress*PI)*0.18,true,ExtraPowers.charged(self,0,card.slot))
@@ -1231,7 +1234,6 @@ func draw(g) -> void:
 	if banner_age<reveal_duration():
 		draw_combo_projectiles(g)
 		draw_announcement(g)
-	if not guide and not power_panel and not round_over: draw_final_turn(g)
 	if guide: draw_guide(g)
 	if boss_outro_active():
 		preload("res://scripts/boss_presentation.gd").outro(g,self)
@@ -1247,7 +1249,10 @@ func draw(g) -> void:
 		g.label_at(Vector2(585,370),"MATCH COMPLETE" if finished else "ROUND COMPLETE",32,g.ORANGE)
 		g.label_at(Vector2(585,420),round_message,16,g.INK)
 		effects.draw_tally(g,self)
-		if boss>=0: g.label_at(Vector2(585,473),"BOSS CHECK / YOU -%d / CPU -%d (missing objectives)" % boss_losses,15,Color("ffc5ba"))
+		var losses: Array=specials.runtime.get("haunted_losses",[0,0])
+		var note: String="BOSS / YOU -%d / CPU -%d" % boss_losses if boss>=0 else ""
+		if losses[0]+losses[1]>0: note+="  HAUNTED / YOU -%d / CPU -%d" % losses
+		if note!="": g.label_at(Vector2(585,473),note,15,Color("ffc5ba"))
 		g.button(Rect2(590,480,350,60),"PLAY AGAIN" if finished else "NEXT ROUND")
 		g.button(Rect2(980,480,350,60),"MAIN MENU")
 
@@ -1258,11 +1263,31 @@ func draw(g) -> void:
 	preload("res://scripts/selection_check.gd").draw(g,self)
 	if not power_panel and not guide and not support.pending and not support.library and not round_intro and not round_over: draw_tools(g)
 	if round_intro and not support.pending and not guide: draw_round_intro(g)
+	if not guide and not power_panel and not round_over and not support.player_drawer_open and deck_art=="": draw_final_turn(g)
+	preload("res://scripts/deck_art_preview.gd").draw(g,self)
 
 func draw_final_turn(g) -> void:
-	if final_turn_owner<0 or final_turn_owner!=side or turns[side]!=9: return
+	if final_turn_owner<0 or final_turn_owner!=side or turns[side]!=9 or final_turn_age>=2.7: return
+	var enter: float=1.0-pow(1.0-clampf(final_turn_age/0.3,0,1),3)
+	var alpha: float=enter*(1.0-smoothstep(2.1,2.7,final_turn_age))
 	var accent := Color("ffd16c") if side==0 else Color("ff8957")
-	g.draw_rect(Rect2(39,681,230,32),Color(accent,0.45+0.25*sin(final_turn_age*5)),false,2)
+	var center:=Vector2(720,410+(1.0-enter)*45)
+	var box:=Rect2(center-Vector2(340,85),Vector2(680,170))
+	for ring in range(4,0,-1):
+		g.draw_rect(box.grow(ring*5),Color(accent,alpha*0.035*(5-ring)),false,2)
+	var style:=StyleBoxFlat.new()
+	style.bg_color=Color(0.035,0.065,0.08,alpha*0.96)
+	style.border_color=Color(accent,alpha)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(16)
+	g.draw_style_box(style,box)
+	for direction in [-1,1]:
+		var start:=center+Vector2(direction*300,-57)
+		g.draw_line(start,start+Vector2(-direction*125*enter,0),Color(accent,alpha),4)
+		g.draw_line(start+Vector2(0,114),start+Vector2(-direction*125*enter,114),Color(accent,alpha),4)
+	var title_size: int=roundi(54+8*sin(enter*PI))
+	centered_at(g,"FINAL PLAY",center+Vector2(0,6),title_size,Color(accent,alpha))
+	centered_at(g,"YOUR LAST TURN" if side==0 else cpu_mugshot.display_name(self)+" / LAST TURN",center+Vector2(0,45),23,Color(1,0.96,0.85,alpha))
 
 func draw_result_frame(g, rect: Rect2) -> void:
 	var trim := Color("e9a344")
@@ -1343,6 +1368,11 @@ func draw_outlined_result(g, texture: Texture2D, pos: Vector2, art_scale: float)
 	result_sprite.visible = true
 
 func handle(g, event: InputEvent) -> void:
+	if autoplay.feed(g,self,event): return
+	if autoplay.enabled and event is InputEventMouseButton and event.pressed: autoplay.timer=0
+	if specials.active():
+		preload("res://scripts/stage_card_shop.gd").handle(g,self,event)
+		return
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and not event.pressed and pressed_card>=0:
 		finish_drag(g,event.position)
 		return
@@ -1361,6 +1391,11 @@ func handle(g, event: InputEvent) -> void:
 	if progression.active:
 		progression.handle(g,self,event)
 		return
+	if deck_art!="":
+		if (event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE) or (event is InputEventMouseButton and event.pressed):
+			deck_art=""
+			g.audio.play("BL_cardSlide2",-18)
+		return
 	if event is InputEventKey and event.keycode==KEY_SPACE and not event.pressed:
 		support.set_player_drawer(g,false)
 		return
@@ -1378,12 +1413,21 @@ func handle(g, event: InputEvent) -> void:
 	if round_intro and not support.pending and not guide:
 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and Rect2(1120,810,180,45).has_point(event.position): advance_round_intro()
 		return
+	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_RIGHT and not round_over and not power_panel and not support.pending and not support.library and support.drawer[0]<0.01:
+		if Rect2(DRAW_PILE-Vector2(55,80),Vector2(115,170)).has_point(event.position) and not stock.is_empty():
+			cancel_drag()
+			profile.ensure_loaded()
+			deck_art=profile.selected
+			deck_art_age=0.0
+			g.ui_help.reset()
+			g.audio.play("BL_card1",-16)
+			return
 	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_RIGHT and side==0 and not round_over and not power_panel and not support.pending and not support.library and not support.player_drawer_open and draw_flights.is_empty() and banner_age>=reveal_duration():
 		cancel_drag()
 		selection_check=preload("res://scripts/selection_check.gd").inspect(self)
 		g.audio.play("BL_button",-20)
 		return
-	if not power_panel and not guide and not round_over and not support.pending and not support.library and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and preload("res://scripts/last_combo.gd").RECT.has_point(event.position):
+	if not power_panel and not guide and not round_over and not support.pending and not support.library and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and preload("res://scripts/hellatro_ui.gd").sidebar_details_visible(self) and preload("res://scripts/last_combo.gd").RECT.has_point(event.position):
 		if preload("res://scripts/last_combo.gd").open(g,self): return
 	if support.player_drawer_open and support.drawer[0]>0.1 and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		for which in 2:
@@ -1421,8 +1465,8 @@ func handle(g, event: InputEvent) -> void:
 	if not event.pressed:
 		return
 	if power_panel:
-		if Rect2(35,738,238,63).has_point(pos): progression.recap_open = true; return
-		if Rect2(35,822,238,63).has_point(pos):
+		if preload("res://scripts/hellatro_ui.gd").sidebar_details_visible(self) and Rect2(35,802,238,42).has_point(pos): progression.recap_open = true; return
+		if preload("res://scripts/hellatro_ui.gd").sidebar_details_visible(self) and Rect2(35,860,238,42).has_point(pos):
 			g.frontend.open(g)
 			g.modal = "options"
 			return
@@ -1453,18 +1497,17 @@ func handle(g, event: InputEvent) -> void:
 			else: continue_round()
 		elif Rect2(980,480,350,60).has_point(pos): g.frontend.open(g)
 		return
-	if Rect2(35,738,238,63).has_point(pos): progression.recap_open = true; return
-	if Rect2(35,822,238,63).has_point(pos):
+	if preload("res://scripts/hellatro_ui.gd").sidebar_details_visible(self) and Rect2(35,802,238,42).has_point(pos): progression.recap_open = true; return
+	if preload("res://scripts/hellatro_ui.gd").sidebar_details_visible(self) and Rect2(35,860,238,42).has_point(pos):
 		g.frontend.open(g)
 		g.modal = "options"
 		return
-	if TOOLS_TAB.has_point(pos):
+	if support.drawer[0]<0.01 and TOOLS_TAB.has_point(pos):
 		tools_pinned = not tools_pinned
 		tools_hover = 0.25
 		return
-	if tools_visible() and TOOLS_AREA.has_point(pos):
-		if tools_item_shown(4) and tools_item(4).has_point(pos): break_table(0)
-		elif tools_item_shown(0) and tools_item(0).has_point(pos):
+	if support.drawer[0]<0.01 and tools_visible() and TOOLS_AREA.has_point(pos):
+		if tools_item_shown(0) and tools_item(0).has_point(pos):
 			cancel_drag()
 			g.frontend.open(g)
 		elif tools_item_shown(1) and tools_item(1).has_point(pos): open_guide_contents()
@@ -1553,10 +1596,11 @@ func draw_announcement(g) -> void:
 	if announcement.get("round_bonus",0)>0 or announcement.get("relic_bonus",0)>0 or announcement.get("power_bonus",0)>0:
 		detail = ("%d HALF BASE + %d ROUND + %d RELIC + %d POWERS" if upgraded else "%d BASE + %d ROUND + %d RELIC + %d POWERS") % [announcement.base,announcement.round_bonus,announcement.relic_bonus,announcement.get("power_bonus",0)]
 	elif announcement.new: detail += " / FIRST SIGHTING"
+	if announcement.get("special_bonus",0)!=0: detail+=" / SPECIAL %+d" % announcement.special_bonus
 	if announcement.get("card_bonus",0)>0: detail += " + %d CARDS" % announcement.card_bonus
 	if announcement.get("overcharge_bonus",0)>0: detail += " + %d OVERCHARGE" % announcement.overcharge_bonus
 	if announcement.get("curse_loss",0)>0: detail += " - %d CURSE" % announcement.curse_loss
-	if announcement.get("opponent_gain",0)>0: detail += " / RIVAL +%d LEECH" % announcement.opponent_gain
+	if announcement.get("opponent_gain",0)>0: detail += " / RIVAL +%d CARDS" % announcement.opponent_gain
 	if announcement.get("support_bonus",0)>0: detail += " + %d JOKERS" % announcement.support_bonus
 	if announcement.get("run_bonus",0)>0: detail += " / RUN +%d" % announcement.run_bonus
 	if announcement.get("boss_penalty",0)>0: detail += " / BOSS -%d" % announcement.boss_penalty
@@ -1610,7 +1654,9 @@ func guide_pages() -> Array:
 	pages.append({"title":"ROUND MODIFIERS","ids":[0,7,18],"rule":"One random rule per round, shared by BOTH players.","path":"FIRESTORM: +5 per new Fire card / ESCALATION: +8 per extension", "tip":"WAR BANDS: +10 per named-team play. Bonuses do not inflate table combo value."})
 	pages.append({"title":"TEMPORARY DOOM RELICS","ids":[],"rule":"Both sides receive the same relic, with ONE use each per round.","path":"BERSERK: first extension +15 / SOUL SPHERE: first 3+ card play +12", "tip":"LUCKY SHELL: draw, then play for +10. Automatic trigger; resets next round."})
 	pages.append({"title":"DOUBLE APOCALYPSE","ids":[1,8,14,16,7],"rule":"Add a SECOND complete set: one card of EACH damage type.","path":"APOCALYPSE 65 > DOUBLE APOCALYPSE 150 > x3 235", "tip":"Play all five together. Each complete added set scores +85 base points."})
-	pages.append({"title":"TRIPLE THREAT / DOUBLE MARCH","ids":[0,0,2,2,5,5],"rule":"Three pairs: TRIPLE THREAT 65. More pairs: LEGION COUNCIL.","path":"DOUBLE MARCH: two of each consecutive rank, at least three ranks = 70", "tip":"You can double an existing run by adding its missing ranks together."})
+	pages.append({"title":"TRIPLE THREAT","family":"pairs","ids":[7,7,6,6,8,8],"rule":"Two copies of each of THREE MONSTERS: 65 base points. Here: 2 Arch-Viles + 2 Barons + 2 Cyberdemons. Damage types don't matter.","path":"ARMY / THREE MATCHING MONSTER PAIRS","tip":"Triple CROSSFIRE is different: six different monsters, with 2 cards of each of 3 damage types. More monster pairs form Legion Council."})
+	pages.append({"title":"TRIPLE THREAT REINFORCED","family":"pairs","ids":[7,7,7,6,6,8,8],"rule":"Three matching monster pairs, plus extra copies of those same monsters. Here: 3 Arch-Viles + 2 Barons + 2 Cyberdemons.","path":"65 BASE + 20 PER EXTRA CARD / THIS EXAMPLE: 85 BASE","tip":"This is an Army, not Triple Crossfire. On an existing table, you earn half the base increase; bonuses are added normally."})
+	pages.append({"title":"DOUBLE MARCH","family":"run","ids":[0,0,2,2,5,5],"rule":"Two cards of each consecutive rank, with at least THREE ranks. Example: 1, 1, 2, 2, 3, 3.","path":"70 BASE / +30 PER EXTRA PAIRED RANK","tip":"You can double an existing March by adding its missing ranks together. Duplicate monsters can form the paired ranks."})
 	pages.append({"title":"JOHN ROMERO / THE JOKER","ids":[0,JOKER],"rule":"One Romero in the 69-card deck. Wild: fills ONE missing monster.","path":"The highest-scoring legal identity is chosen automatically when played.","tip":"His identity then locks for this pile. Wild cards earn no Firestorm bonus."})
 	pages.append({"title":"ROUND BONUSES","ids":[],"rule":"Each round has an automatic bonus and a one-use relic. The same rules apply to both players.","path":"HOT STREAK rewards a change of combo family. ARMS RACE rewards extensions: +4, +8, +12, up to +20.","tip":"No between-round upgrade choices. Buy a Combo Upgrade pack in the shop if you want a permanent family bonus."})
 	pages.append({"title":"DEMON SHOP & PACKS","ids":[],"rule":"Both players get 8 credits per round. Credits and builds carry between stages; scores never buy items.","path":"Standard / Rare / Legendary packs. Rare unlocks at stage 2; Legendary at stage 4. Preview every pack before buying.","tip":"Joker: 4/7/10 CR, higher rarities. Edition: 3/5/7 CR, choose from 3/5/8. Upgrade: 3/5/8 CR, +5/+10/+15."})
@@ -1647,6 +1693,7 @@ func guide_pages() -> Array:
 	pages.append({"title":"OVERCHARGE","ids":[0,0,0,0],"rule":"Hold Space and click the lightning bolt. It charges ONLY the cards in your hand right now. Cards drawn or replaced afterwards stay ordinary, even if they're the same monster.","path":"Next NEW combo only. Each charged card adds 50% of its equal share of the base score. All 4 charged in a 60-base combo: +30. Only 2 charged: +15. Round down once; no cap.","tip":"Costs 8 round points, once per round for each player. Extensions get no boost and keep the remaining charge. Your next new combo ends the charge. Other bonuses aren't multiplied."})
 	pages.append({"title":"RELOAD","ids":[],"rule":"Need more options? Hold Space and click Reload to draw two cards. You keep your turn, and the current combo stays on the table.","path":"Costs 8 round points. Once per round for you and once for the CPU. Needs at least two cards left in the stock.","tip":"Reload isn't Draw / Pass: it doesn't clear the table or activate draw-triggered bonuses. You can still play or take another action afterwards."})
 	pages.append({"title":"CHECK YOUR SELECTED CARDS","ids":[0,0,0],"rule":"Click the cards you want to play, then RIGHT-CLICK to check them. You'll see their combo, group and expected points, or why they don't fit the table.","path":"This checks only the cards you selected. Nothing is played, spent or revealed. The game waits while you read; click or press Esc to close.","tip":"With cards already on the table, the check tests an extension. Chance Jokers use averages. Overcharge, card effects and current bonuses are included; end-of-round boss penalties settle later."})
+	pages.append({"title":"OVERLAPPING BOSS OBJECTIVES","ids":[19,19,19],"rule":"Three Arachnotrons are a Monster Set AND an Energy Flush. A new play counts toward both matching boss objectives, even though the higher-scoring Set supplies its name and base points.","path":"Points are awarded once. Boss credit checks the actual played cards, including Romero's chosen identity. The same rule applies to you and the CPU.","tip":"Only a new combo on an empty table completes objectives. Extensions never count. Right-click your selected cards to see which boss goals they satisfy."})
 	pages.append({"title":"BUNNY HOP / MARINE DAISY","ids":[],"rule":"With Marine Daisy: 3+ monsters whose values jump by TWO each step.","path":"1 / 3 / 5 or 2 / 4 / 6 / 20 points, then +20 per extra card", "tip":"Uses March upgrades. Extend at either end by two. Only the player holding Daisy can use this rule."})
 	pages.append({"title":"RARE CARD COPIES / STAGE 2+","ids":[],"rule":"Just 3 or 4 cards in each 69-card round deck have a special effect. Most cards stay ordinary.","path":"Golden: +4 played / Amethyst: +8 on a NEW combo / Prismatic: wild damage type for Flushes", "tip":"One effect per copy. The shared deck gives both players the same odds. Hover a marked card before playing."})
 	pages.append({"title":"CURSES & LEECH MARKS","ids":[],"rule":"Cursed: lose half that card's equal share of this play's base gain, rounded up. Your Joker bonuses are safe.","path":"Leech-marked: your opponent gains 4 points when you play the card. Same rule for CPU.", "tip":"Only newly played cards trigger. No repeated curse or leech charge for cards already on the table. Bad effects are 15% of specials."})
@@ -1669,7 +1716,11 @@ func guide_pages() -> Array:
 				example.name = "STAGE %d / " % stage+example.name
 				page.examples.append(example)
 		if categories.has(page.title): page.family = categories[page.title]
-		if page.title=="TRIPLE THREAT / DOUBLE MARCH": page.family_label = "ARMY / MARCH"
+	pages.append({"title":"SPECTATE / JOHNROMEROAI","ids":[],"rule":"Type JOHNROMEROAI during Hellatro to let the AI play your side against the opponent. Type it again to take control.","path":"Both sides use the CPU play policy. The player AI chooses drafts, buys upgrades, uses powers and discards, and advances rounds and stage-card shops.","tip":"Guide and inspection screens pause it. Animations keep playing normally. Automation stops when your run loses; it never starts a replacement run or enters a high-score name."})
+	pages.append({"title":"PERSONAL DECKS & STAGE CARD SHOP","ids":[],"rule":"You and your opponent start with identical 69-card decks. Each draws from their own deck. Purchases are added to their buyer's deck for every future round.","path":"After clearing a stage: six shared offers, 12 Supply each, up to two purchases each. Prices are identical, copies are separate, and unused Supply expires. Standard costs 4, Rare 6, Legendary 8.","tip":"29 effect types combine with 17 monsters and three strengths: 1,479 possible offers. Thief is excluded. Pickpocket only swaps ordinary cards temporarily; purchases are never stolen. Both players still receive ten turns."})
+	for effect in specials.NAMES.size():
+		var example: int=specials.token(0,effect,0,effect+1)
+		pages.append({"title":"SPECIAL CARD / "+specials.NAMES[effect],"ids":[example,0],"rule":specials.description(self,example),"path":"Keep the monster's normal identity. Unless this effect says otherwise, its rank and damage type stay unchanged. Bonus effects apply only to the newly played cards, including extensions.","tip":"Special effects belong to individual copies. Hover a card for its exact strength. Right-click a selection for its expected points. God hints and CPU choices include special-card effects; chance effects use averages until played."})
 	pages.append_array(preload("res://scripts/guide_catalog.gd").stage_pages())
 	if not last_play.is_empty(): pages.append(preload("res://scripts/last_combo.gd").page(self))
 	return pages
@@ -1742,11 +1793,16 @@ func score_play(owner: int, ids: Array, combo: Dictionary, extension: bool) -> D
 	combo.relic_bonus = relic_bonus
 	var run_bonus := run.combo_bonus(ids,extension)+(run.pressure() if owner==1 else 0)
 	combo.run_bonus = run_bonus
+	var special_score: Dictionary=specials.score(self,owner,ids,combo,extension)
 	var trait_score := Traits.score(ids,combo.base_gain,extension)
+	if special_score.cleanse: trait_score.loss=0; trait_score.rival=0
+	combo.special_bonus=special_score.bonus
+	combo.utility_value=special_score.utility
+	combo.special_notes=special_score.notes
 	combo.card_bonus = trait_score.bonus
 	combo.curse_loss = trait_score.loss
-	combo.opponent_gain = trait_score.rival
-	combo.gain += bonus+relic_bonus+power_bonus+run_bonus+trait_score.bonus-trait_score.loss+combo.overcharge_bonus
+	combo.opponent_gain = trait_score.rival+special_score.rival
+	combo.gain += bonus+relic_bonus+power_bonus+run_bonus+trait_score.bonus-trait_score.loss+combo.overcharge_bonus+special_score.bonus
 	combo.boss_penalty = Rules.boss_loss(boss,combo.gain,ids.size(),extension,mutation_last[owner]==combo.kind)
 	combo.gain -= combo.boss_penalty
 	var result: Dictionary = support.score(self,owner,ids,combo,extension)
@@ -1913,7 +1969,7 @@ func draw_powers(g) -> void:
 
 func draw_trait_legend(g) -> void:
 	g.label_at(Vector2(180,342),"RARE CARD COPIES",22,Color("ffd979"))
-	g.label_at(Vector2(180,374),"3-4 of 69 cards / shared deck / stage 2+",17,g.INK)
+	g.label_at(Vector2(180,374),"3-4 temporary traits per personal deck / stage 2+",17,g.INK)
 	var descriptions := ["+4 points when played","+8 when starting a new combo","Matches a Flush damage type","Half this card's base share is lost","Opponent gains 4 when played"]
 	for mark in Traits.NAMES.size():
 		var y := 417+mark*53
@@ -1970,7 +2026,7 @@ func draw_round_intro(g) -> void:
 		centered_at(g,"You will only see this reminder when the bonus is new.",Vector2(720,610),22,g.MUTED)
 	else:
 		centered_at(g,"NEW IN STAGE 2 / RARE CARD COPIES",Vector2(720,155),32,g.ORANGE)
-		centered_at(g,"Only 3 or 4 cards in each 69-card deck are special. Most cards stay ordinary.",Vector2(720,220),23,g.INK)
+		centered_at(g,"Each personal deck gets 3 or 4 temporary traits. Stage-shop purchases stay in your deck.",Vector2(720,220),23,g.INK)
 		for mark in 5:
 			draw_card(g,Traits.make_card([0,5,19,2,15][mark],mark,mark),Vector2(320+mark*200,430),Vector2(158,215))
 		centered_at(g,"Golden +4 / Amethyst +8 on a new combo / Prismatic helps a Flush",Vector2(720,610),23,g.INK)
@@ -2001,7 +2057,7 @@ func draw_round_power_reveal(g) -> void:
 func offer_combo_hints(g, rect: Rect2, options: Array) -> void:
 	var ordered := options.duplicate()
 	ordered.sort_custom(preload("res://scripts/god_advisor.gd").better)
-	var content: Array = [{"text":"Rainbow = recommended legal play, considering boss penalties, net points and hand setup. Chance uses averages; future draws are unknown.","color":Color("a9b8bd")}]
+	var content: Array = [{"text":"Wiggling cards mark ONE recommended legal play. Other combinations are listed separately. Boss penalties, net points and hand setup count; chance uses averages and future draws are unknown.","color":Color("a9b8bd")}]
 	if not hint_plan.is_empty():
 		var plan_label: String = "BREAK THE TABLE, THEN " if hint_plan.action=="break" else "RECOMMENDED: "
 		if hint_plan.action=="overcharge": plan_label="OVERCHARGE FIRST, THEN "

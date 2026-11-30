@@ -19,6 +19,8 @@ func run() -> void:
  assert(g.modal=="home")
  g.mode_tutorials=true
  g.frontend.select_mode(g,1)
+ assert(g.modal=="hell_meld","Play Hellatro starts a real run even when automatic tutorials are enabled")
+ g.frontend.open_tutorial(g,1,true)
  assert(g.modal=="guided_tutorial" and g.guided_tutorial.launch_after)
  g.guided_tutorial.jump(0)
  var event:=InputEventMouseButton.new()
@@ -40,5 +42,5 @@ func run() -> void:
  assert(g.modal=="home")
  g.mode_tutorials=original
  DirAccess.remove_absolute(ProjectSettings.globalize_path(g.guided_tutorial.progress_path))
- print("PASS: Hell Deck quick start, automatic Hellatro training, chapter navigation, real-run launch, manual replay and opt-out route")
+ print("PASS: Play Hellatro bypasses automatic training; explicit How to Play, chapter navigation, training launch, manual replay and Hell Deck opt-out routes")
  quit()

@@ -70,5 +70,23 @@
     "accent": "9dcc61",
     "unlock": "default",
     "description": "Available from the start. John Carmack surrounded by code and wireframes."
+  },
+  {
+    "id": "frieren",
+    "name": "FRIEREN",
+    "texture": "res://assets/card_backs/frieren.png",
+    "tint": "ffffff",
+    "accent": "75d8ff",
+    "unlock": "default",
+    "description": "Available from the start."
+  },
+  {
+    "id": "carla",
+    "name": "CARLA",
+    "texture": "res://assets/card_backs/carla.png",
+    "tint": "ffffff",
+    "accent": "ed69dc",
+    "unlock": "default",
+    "description": "Available from the start."
   }
 ]

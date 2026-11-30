@@ -9,8 +9,8 @@ static func boss_loss(_boss: int, _gain: int, _count: int, _extension: bool, _re
 	# Bosses now settle once at round end, never on individual plays.
 	return 0
 
-static func special_pattern(m, owner: int, ids: Array, required_kind: String) -> Dictionary:
-	var best: Dictionary = m.pattern(ids,required_kind)
+static func special_pattern(m, owner: int, ids: Array, required_kind: String, card_overrides: Array=[]) -> Dictionary:
+	var best: Dictionary = m.pattern(ids,required_kind) if card_overrides.is_empty() else m.plain_pattern(ids,required_kind,card_overrides)
 	if not (m.support.has(owner,47) or m.support.has(owner,48) or m.support.has(owner,49) or m.support.has(owner,280) or (m.run.enabled and m.run.stage>=2)): return best
 	# Resolve Romero once and retain the choice, just like normal combinations.
 	if ids.has(-1):
@@ -30,7 +30,7 @@ static func special_pattern(m, owner: int, ids: Array, required_kind: String) ->
 	for id in ids:
 		copies[id] = int(copies.get(id,0))+1
 		counts[id] = true
-		var card: Dictionary = m.card_data(id)
+		var card: Dictionary = m.card_data(id) if card_overrides.is_empty() else card_overrides[ranks.size()]
 		types[card.type] = int(types.get(card.type,0))+1
 		ranks.append(card.cost)
 	var candidates: Array = []

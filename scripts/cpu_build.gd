@@ -32,6 +32,11 @@ static func value(m,owner: int) -> float:
 	var result: float=total/maxf(1,weights)
 	for id in m.support.slots[owner]:
 		match m.support.effect_id(id):
+			23:
+				var plays: float=m.progression.recap.plays[owner]
+				var draws: float=m.progression.recap.draws[owner]
+				var expected_plays: float=clampf(10*plays/maxf(1,plays+draws),2,8) if plays+draws>0 else 5.0
+				result-=20.0/expected_plays # Contract's +6 is not free: include its recurring round fee.
 			11: result+=2.0 # Fire growth has value before the first activation.
 			5: result+=1.5+minf(20,m.family_plays[owner].get("run",0))*0.1
 			18: result+=2.0 # An extra draw cannot be measured as an immediate scoring bonus.
@@ -173,22 +178,22 @@ static func joker_pack(m,owner: int) -> void:
 	else:
 		m.support.slots[owner].append(best.id)
 		m.support.editions[owner][best.id]=best.edition
-static func shop(m,owner: int) -> void:
+static func shop(m,owner: int,respect_player_purchases:=false) -> void:
 	var p=m.progression
-	var combo_bought := false
-	var edition_bought := false
+	var combo_bought: bool=respect_player_purchases and 2 in m.progression.packs_bought
+	var edition_bought: bool=respect_player_purchases and 1 in m.progression.packs_bought
 	if m.support.slots[owner].size()>=m.slot_limit():
 		var combo_tier := tier(m,2,p.credits[owner])
 		var edition_tier := tier(m,1,p.credits[owner])
-		var combo_rate: float=combo_potential(m,owner,combo_tier)/p.pack_cost(2,combo_tier) if combo_tier>=0 else 0.0
-		var edition_rate: float=edition_potential(m,owner)/p.pack_cost(1,edition_tier) if edition_tier>=0 else 0.0
-		if edition_rate>combo_rate: edition_bought=edition(m,owner)
-		else: combo_bought=combo(m,owner)
-	var offers: Array=p.make_offers(m,owner)
+		var combo_rate: float=combo_potential(m,owner,combo_tier)/p.pack_cost(2,combo_tier) if combo_tier>=0 and not combo_bought else 0.0
+		var edition_rate: float=edition_potential(m,owner)/p.pack_cost(1,edition_tier) if edition_tier>=0 and not edition_bought else 0.0
+		if edition_rate>combo_rate and not edition_bought: edition_bought=edition(m,owner)
+		elif not combo_bought: combo_bought=combo(m,owner)
+	var offers: Array=p.offers if respect_player_purchases else p.make_offers(m,owner)
 	var baseline := value(m,owner)
 	var best := {"value":baseline+0.3,"item":{},"slot":-1}
 	for item in offers:
-		if p.credits[owner]<item.price or m.support.owned_family(owner,item.id): continue
+		if item.get("sold",false) or p.credits[owner]<item.price or m.support.owned_family(owner,item.id): continue
 		var slots: Array=[-1] if m.support.slots[owner].size()<m.slot_limit() else range(m.slot_limit())
 		for slot in slots:
 			var score := candidate_value(m,owner,item.id,item.edition,slot)
@@ -198,7 +203,14 @@ static func shop(m,owner: int) -> void:
 		p.credits[owner]-=best.item.price
 		m.support.slots[owner].insert(best.slot if best.slot>=0 else m.support.slots[owner].size(),best.item.id)
 		m.support.editions[owner][best.item.id]=best.item.edition
-	if not combo_bought: combo(m,owner)
-	if not edition_bought: edition(m,owner)
-	joker_pack(m,owner)
+		if respect_player_purchases: best.item.sold=true
+	if not combo_bought: combo_bought=combo(m,owner)
+	if not edition_bought: edition_bought=edition(m,owner)
+	if not respect_player_purchases or not 0 in p.packs_bought:
+		var before_credit: int=p.credits[owner]
+		joker_pack(m,owner)
+		if respect_player_purchases and p.credits[owner]<before_credit: p.packs_bought.append(0)
+	if respect_player_purchases:
+		if combo_bought and not 2 in p.packs_bought: p.packs_bought.append(2)
+		if edition_bought and not 1 in p.packs_bought: p.packs_bought.append(1)
 	reorder(m,owner)

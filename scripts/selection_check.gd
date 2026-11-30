@@ -15,10 +15,16 @@ static func inspect(m) -> Dictionary:
 		for part in [[combo.round_bonus,"round"],[combo.relic_bonus,"relic"],[combo.power_bonus,"powers"],[combo.run_bonus,"run"],[combo.support_bonus,"Jokers"]]:
 			if part[0]>0: detail+=" + %d %s" % [part[0],part[1]]
 		if combo.get("overcharge_bonus",0)>0: detail+=" + %d Overcharge" % combo.overcharge_bonus
+		if combo.get("special_bonus",0)!=0: detail+=" / special cards %+d" % combo.special_bonus
+		if not combo.get("special_notes",[]).is_empty(): text+=". "+"; ".join(combo.special_notes)
 		if combo.card_bonus>0: detail+=" + %d card effects" % combo.card_bonus
 		if combo.curse_loss>0: detail+=" - %d curse" % combo.curse_loss
-		if combo.get("opponent_gain",0)>0: detail+=". Opponent also earns +%d from Leech." % combo.opponent_gain
+		if combo.get("opponent_gain",0)>0: detail+=". Opponent also earns +%d from card effects." % combo.opponent_gain
 		text+=". Boss objectives need a new combo." if extension and m.boss>=0 else ""
+		if not extension and not combo.get("boss_families",[]).is_empty():
+			var goals: Array[String]=[]
+			for family in combo.boss_families: goals.append(m.Rules.GOAL_NAMES[family])
+			text+=" / BOSS: "+", ".join(goals)
 		return {"title":combo.name,"body":text,"detail":detail,"gain":combo.gain,"valid":true}
 	var warning: Dictionary=preload("res://scripts/play_warning.gd").describe(m,0,indices)
 	var standalone: Dictionary=m.card_pattern(0,ids,"")

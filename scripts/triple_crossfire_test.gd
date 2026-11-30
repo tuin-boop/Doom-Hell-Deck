@@ -9,6 +9,10 @@ func _initialize() -> void:
 	for cards in [[18,18,6,16,8,17],[18,20,7,16,8,17],[18,20,6,16,8],[18,20,6,16,8,17,0]]:
 		assert(Meld.pattern(cards).get("name","")!="TRIPLE CROSSFIRE","Exactly six distinct monsters with a 2/2/2 split required")
 	assert(Meld.pattern([18,20,6,16,8,-1]).name=="TRIPLE CROSSFIRE")
+	var reinforced: Dictionary=Meld.pattern([7,7,7,6,6,8,8])
+	assert(reinforced.name=="TRIPLE THREAT REINFORCED" and reinforced.kind=="pairs" and reinforced.points==85)
+	assert(Meld.pattern([7,7,6,6,8,8]).name=="TRIPLE THREAT")
+	assert(Meld.pattern([7,7,7,6,19,8,17],"type").is_empty(),"3/2/2 types with duplicates cannot be Triple Crossfire")
 	for owner in 2:
 		var m = Meld.new()
 		m.next_round()

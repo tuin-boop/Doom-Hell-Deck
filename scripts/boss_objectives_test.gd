@@ -13,6 +13,29 @@ func fresh(boss: int):
 	m.enhancements.clear()
 	return m
 func _initialize() -> void:
+	for owner in 2:
+		var overlap=fresh(2)
+		overlap.hands[owner]=[19,19,19]
+		overlap.side=owner
+		overlap.melds.clear()
+		var combo: Dictionary=overlap.evaluate(owner,[0,1,2])
+		assert(combo.kind=="set" and combo.points==30 and combo.boss_families.has("set") and combo.boss_families.has("type"),"Three Arachnotrons score as a Set and satisfy both Set and Flush goals")
+		assert(overlap.boss_progress[owner].is_empty(),"Preview never completes goals")
+		var score_before: int=overlap.scores[owner]
+		assert(overlap.play(owner,[0,1,2],-1))
+		assert(overlap.boss_progress[owner].get("set",false) and overlap.boss_progress[owner].get("type",false))
+		assert(overlap.scores[owner]-score_before==combo.gain,"Award score once, never Set plus Flush base")
+		var gate=fresh(1)
+		gate.hands[owner]=[19,19,19]
+		gate.side=owner
+		gate.cheat_hints=owner==0
+		var move: Dictionary=gate.best_move(owner)
+		assert(move.indices.size()==3,"CPU and God find the triple that completes the Type objective")
+		if owner==0: assert(move.plan.boss_goal and "TYPE COMBO" in move.plan.reason)
+		var wild=fresh(0)
+		wild.hands[owner]=[0,2,-1]
+		var resolved: Dictionary=wild.evaluate(owner,[0,1,2])
+		assert(resolved.kind=="team" and not resolved.boss_families.has("run"),"Romero cannot change identity just to collect an extra objective")
 	var examples := {"set":[0,0],"run":[1,2,5],"type":[0,7,18],"team":[19,21],"pairs":[0,0,2,2]}
 	for boss in 3:
 		var m = fresh(boss)

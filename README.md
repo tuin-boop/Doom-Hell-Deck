@@ -8,6 +8,20 @@ Download the Windows ZIP from [Releases](https://github.com/tuin-boop/Doom-Hell-
 
 Place your own **DOOM2.WAD** beside the EXE for the original Doom monster sprites and sounds. The commercial IWAD is not included in the public download or repository. The game also checks the supported Steam installation path, and `DOOM_WAD` can specify another location.
 
+## v0.4.0 — Special Cards & AI Battles
+
+- Separate personal draw decks with the same 69-card starting composition. Stage-shop purchases stay in their buyer's deck across rounds and saves.
+- Six shared special-card offers after each cleared stage; 12 Supply each, up to two purchases. Standard / Rare / Legendary cost 4 / 6 / 8. Regular Joker shops still use credits.
+- 29 special effects across 17 monsters and three strengths: 1,479 possible offers. Thief is excluded. Pickpocket swaps only ordinary cards temporarily; Guardian blocks swaps and sabotage. Full patterned backgrounds and animated effects identify each style.
+- **JOHNROMEROAI** toggles spectator play: AI controls both sides, drafts, shops and round/stage progression. Type it again to take control. Guide and inspection views pause it; defeat stops it. It defaults off for a fresh or resumed run.
+- Updated God hints, CPU build choices and illustrated Field Guide entries for special cards and personal decks.
+- Compact always-visible scores; hold **Space** for run details, the last combo, Jokers and powers. Tools, the deck and round effects are grouped on the left.
+- Right-click the deck stack to enlarge its card-back artwork with a card sound; click or Escape to close.
+- Baron, Tuin and Imp opponents have equal selection chances. Baron has varied short names; portraits glance around while anchored to the table rim.
+- Frieren and Carla card backs, additional result pictures, redesigned high scores, clearer combo explanations and overlapping boss-objective recognition.
+
+Validation includes 500 simulated stage matches (1,936 rounds), 547,374 runtime checks, 1,264 independent boss-deduction checks, focused special-card/save tests, and AI spectator tests. This validates tested rules and finds balance signals; it does not establish that every individual card is equally strong. Late-stage CPU pressure remains intentionally difficult.
+
 ## v0.3.0 — Hellatro beta
 
 - Saved endless runs, high scores, a guided tutorial and a tabbed Field Guide with illustrated combos and stage unlocks.

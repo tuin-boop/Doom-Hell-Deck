@@ -56,6 +56,8 @@ func run() -> void:
 	var kept: Array = m.support.slots[0].duplicate()
 	var cash: int = m.progression.credits[0]
 	m.run.continue_stage(g,m)
+	assert(m.specials.active() and m.run.stage==1,"Stage shop opens before dealing the next stage")
+	m.specials.finish_shop(g,m)
 	assert(m.run.stage==2 and m.run.banked==110 and m.rounds==[0,0])
 	assert(m.support.slots[0]==kept and m.slot_limit()==5)
 	# When five slots are full, the shop still opens each round.

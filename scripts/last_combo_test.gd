@@ -50,6 +50,12 @@ func run() -> void:
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = true
 		event.position = Last.RECT.get_center()
+		m.support.player_drawer_open=false
+		m.support.drawer[0]=0
+		m.handle(g,event)
+		assert(not m.guide,"Hidden last-combo control cannot open the guide")
+		m.support.player_drawer_open=true
+		m.support.drawer[0]=1
 		m.handle(g,event)
 		assert(m.guide and not m.guide_index)
 		var page: Dictionary = m.guide_pages()[m.guide_page]

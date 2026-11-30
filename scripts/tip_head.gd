@@ -10,6 +10,7 @@ var tip_index := 0
 var tip := ""
 var flyby := false
 var selection_visit := false
+var pack_visit := false
 var cosmetic_rng := RandomNumberGenerator.new()
 var tip_order: Array = []
 var coach_age := 0.0
@@ -53,6 +54,8 @@ func allowed() -> bool:
 	if game.modal=="home": return true
 	if game.modal!="hell_meld": return false
 	var m=game.hell_meld
+	if m.progression.active:
+		return pack_visit and m.progression.preview_pack>=0 and m.progression.pack_kind<0 and not m.guide
 	return not (m.progression.active or m.round_intro or m.round_over or m.power_panel or m.guide or not m.selection_check.is_empty() or m.support.pending or m.support.library or m.dragging or m.tools_visible())
 
 func remind_selection() -> bool:
@@ -62,12 +65,27 @@ func remind_selection() -> bool:
 	age=0
 	flyby=false
 	selection_visit=true
+	pack_visit=false
 	tip="Right-click to check your selected cards and see their points."
 	view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 	queue_redraw()
 	return true
 
+func remind_packs() -> void:
+	showing=true
+	age=0
+	flyby=false
+	selection_visit=false
+	pack_visit=true
+	tip="Pick a tier above: Standard, Rare or Legendary. Then Buy & Open."
+	view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	queue_redraw()
+
 func _process(delta: float) -> void:
+	if pack_visit and (game.modal!="hell_meld" or not game.hell_meld.progression.active or game.hell_meld.progression.preview_pack<0):
+		pack_visit=false
+		showing=false
+		wait_time=14.0
 	if game.modal=="guided_tutorial":
 		coach_age+=delta
 		coach_nod_age+=delta
@@ -90,6 +108,7 @@ func _process(delta: float) -> void:
 		if wait_time<=0:
 			showing=true
 			selection_visit=false
+			pack_visit=false
 			age=0
 			flyby=cosmetic_rng.randf()<0.35
 			if not flyby:
@@ -126,7 +145,7 @@ func _draw() -> void:
 		draw_texture_rect(view.get_texture(),Rect2(center-Vector2(56,56)*scale,Vector2(112,112)*scale),false)
 		return
 	var fade: float=minf(clampf(age/0.6,0,1),clampf((8-age)/0.6,0,1))
-	var center:=Vector2(1340,615) if not home else Vector2(1200,210)
+	var center:=Vector2(1335,465) if pack_visit and not home else Vector2(1340,615) if not home else Vector2(1200,210)
 	center+=Vector2(sin(age*1.2)*14,cos(age*1.6)*17)
 	if selection_visit and not home:
 		var progress: float=clampf(age/0.85,0,1)

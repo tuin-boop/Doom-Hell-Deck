@@ -434,6 +434,7 @@ func _draw() -> void:
 		return
 	if modal=="hell_meld":
 		hell_meld.draw(self)
+		hell_meld.autoplay.draw(self,hell_meld)
 		return
 	if frontend.at_home or modal in ["home","options","new_match","leave_match","mode_tutorial"]:
 		frontend.draw(self)

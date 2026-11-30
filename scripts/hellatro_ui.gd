@@ -23,22 +23,33 @@ static func text(g, pos: Vector2, value: String, size: int, color: Color) -> voi
    g.draw_string_outline(g.font,origin,letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size,3,Color("0a171a"))
   g.draw_string(g.font,origin,letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size,tint)
   x+=g.font.get_string_size(letter,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+static func sidebar_details_visible(m) -> bool:
+ return m.support.player_drawer_open and m.support.drawer[0]>=0.98
+static func sidebar_offset(m) -> float:
+ var progress: float=m.support.drawer[0]
+ # A short overshoot settles the panel against the left edge.
+ var t: float=progress-1.0
+ var eased: float=1.0+2.4*t*t*t+1.4*t*t
+ return -310.0*(1.0-eased)
 static func sidebar(g,m) -> void:
- panel(g,Rect2(18,25,272,890),Color("303237"),Color("62656b"))
- panel(g,Rect2(32,42,244,86),Color("42454b"),Color("85888e"))
- text(g,Vector2(50,79),"HELLATRO",36,Color("f6df9d"))
- text(g,Vector2(50,111),"BOSS ROUND" if m.boss>=0 else "MONSTER BATTLE",20,Color("e5ebdf"))
+ panel(g,Rect2(18,25,272,291),Color("222e34"),Color("627c85"))
+ text(g,Vector2(45,60),"ROUND SCORE",24,Color("edf1e9"))
  var values: Array=m.effects.round_values(m)
- text(g,Vector2(45,164),"ROUND SCORE",22,Color("b7ccca"))
  for owner in 2:
-  var y:=181+owner*104
+  var y:=78+owner*110
   var accent:=Color("55bed4") if owner==0 else Color("ef746b")
-  panel(g,Rect2(34,y,240,92),Color("204651") if owner==0 else Color("4a2b39"),accent.darkened(0.15))
-  text(g,Vector2(48,y+27),"YOU" if owner==0 else "CPU",21,accent)
-  text(g,Vector2(48,y+67),str(roundi(values[owner])),46,Color("f6f0d9"))
+  panel(g,Rect2(34,y,240,98),Color("204651") if owner==0 else Color("4a2b39"),accent.darkened(0.15))
+  text(g,Vector2(48,y+27),("YOUR AI" if m.autoplay.enabled else "YOU") if owner==0 else m.cpu_mugshot.display_name(m),21,accent)
+  text(g,Vector2(48,y+71),str(roundi(values[owner])),50,Color("fff8e8"))
   var share: float=m.effects.bar_share(values,owner)
-  g.draw_rect(Rect2(43,y+78,222,6),Color("24363b"))
-  g.draw_rect(Rect2(43,y+78,222*share,6),accent)
+  g.draw_rect(Rect2(43,y+84,222,6),Color("24363b"))
+  g.draw_rect(Rect2(43,y+84,222*share,6),accent)
+ utility(g,m)
+ if m.support.drawer[0]<0.01: return
+ var offset:=Vector2(sidebar_offset(m),0)
+ g.draw_set_transform(offset)
+ panel(g,Rect2(18,355,272,560),Color("2b303b"),Color("9d84e2"))
+ text(g,Vector2(43,387),"RUN DETAILS",24,Color("e3d8ff"))
  panel(g,Rect2(34,403,240,92),Color("3c3059"),Color("ac82cf"))
  text(g,Vector2(48,434),"ROUNDS WON",20,Color("b7ccca"))
  text(g,Vector2(48,478),"%d : %d" % m.rounds,38,Color("ffcf72"))
@@ -50,9 +61,32 @@ static func sidebar(g,m) -> void:
  panel(g,Rect2(34,615,240,106),Color("2d353e"),Color("687e94"))
  text(g,Vector2(44,637),"RUN  %d" % m.run.score(m),23,Color("ffcf72"))
  text(g,Vector2(44,670),"BEST  %d" % maxi(m.profile.best_run,m.run.score(m)),22,Color("a9c8bc"))
- text(g,Vector2(48,704),("FINAL PLAY / YOU" if m.side==0 else "FINAL PLAY / CPU") if m.turns[m.side]==9 else "TURN  %d / 10" % mini(10,m.turns[m.side]+1),22,Color("ffd16c") if m.turns[m.side]==9 else Color("f0ede0"))
- action_button(g,Rect2(35,738,238,63),"RUN INFO",Color("d7524c"))
- action_button(g,Rect2(35,822,238,63),"OPTIONS",Color("d58c25"))
+ text(g,Vector2(46,704),("FINAL PLAY" if m.turns[m.side]==9 else "TURN %d / 10" % mini(10,m.turns[m.side]+1))+" / %d CARDS" % m.hands[m.side].size(),19,Color("ffd16c") if m.turns[m.side]==9 else Color("f0ede0"))
+ g.draw_set_transform(Vector2.ZERO)
+ load("res://scripts/last_combo.gd").draw(g,m,offset)
+ if sidebar_details_visible(m):
+  action_button(g,Rect2(35,802,238,42),"RUN INFO",Color("d7524c"))
+  action_button(g,Rect2(35,860,238,42),"OPTIONS",Color("d58c25"))
+ else:
+  # Buttons travel with the panel; they become interactive once settled.
+  for i in 2:
+   var rect:=Rect2(Vector2(35,802+i*58)+offset,Vector2(238,42))
+   panel(g,rect,Color("d7524c") if i==0 else Color("d58c25"),Color("dcae85"))
+   text(g,rect.position+Vector2(50,29),"RUN INFO" if i==0 else "OPTIONS",24,Color("fff6df"))
+static func utility(g,m) -> void:
+ preload("res://scripts/deck_stack.gd").draw(g,m)
+ for i in 2:
+  var index: int=m.modifier if i==0 else m.relic
+  if index<0: continue
+  var data: Dictionary=m.MODIFIERS[index] if i==0 else m.RELICS[index]
+  var box:=Rect2(34,590+i*145,240,131)
+  var tint:=Color("f6b765") if i==0 else Color("73d9df")
+  panel(g,box,Color("343024") if i==0 else Color("203b41"),tint.darkened(0.3))
+  text(g,box.position+Vector2(12,24),"ROUND BONUS" if i==0 else "ROUND RELIC",16,tint)
+  wrap_text(g,data.name,box.position+Vector2(12,49),216,21,Color("fff3df"))
+  wrap_text(g,data.rule,box.position+Vector2(12,76),216,17,Color("e5eae3"))
+  g.ui_help.offer(box,data.name,data.rule)
+ text(g,Vector2(48,899),"HOLD SPACE / RUN DETAILS",16,Color("b5cbbb"))
 static func wrap_text(g, value: String, pos: Vector2, width: float, size: int, color: Color) -> void:
  var line := ""
  var row:=0
