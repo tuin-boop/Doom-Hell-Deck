@@ -25,7 +25,7 @@ func _initialize() -> void:
 		m.enhancements.clear()
 		m.run.enabled = true
 		m.run.stage = 2
-		m.melds = [{"ids":[18,20,6,16],"kind":"type","name":"BALANCED CROSSFIRE","points":45}]
+		m.melds = [{"ids":[18,20,6,16],"kind":"type","name":"DOUBLE CROSSFIRE","points":45}]
 		m.hands[owner] = [8,17]
 		var move: Dictionary = m.best_move(owner)
 		var combo: Dictionary = m.evaluate(owner,move.indices)

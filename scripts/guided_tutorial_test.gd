@@ -42,7 +42,7 @@ func run() -> void:
 					course.handle(g,motion)
 					mouse(course,g,course.TABLE.get_center(),false)
 				else: course.action(g)
-			"sort": course.action(g); course.tick(1); course.action(g)
+			"sort": course.action(g); course.tick(1); course.action(g); course.tick(1); course.action(g)
 			"edition": course.action(g); course.action(g)
 			"pack":
 				course.action(g)

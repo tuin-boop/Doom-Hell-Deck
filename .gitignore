@@ -15,3 +15,7 @@ reports/balance-*.json
 # Local review material and original artwork backups are not release sources.
 reports/
 art/
+
+# Generated Godot translations from the inspection catalogue.
+docs/*.translation
+docs/*.csv.import

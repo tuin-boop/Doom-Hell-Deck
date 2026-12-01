@@ -4,8 +4,9 @@ const HELLATRO_LOGO = preload("res://assets/presentation/hellatro-logo.png")
 const BETA_CHEAT := "johnromerobeta"
 const HOME_PLAY := Rect2(370,660,470,60)
 const HOME_TUTORIAL := Rect2(860,660,210,60)
-const HOME_NEW := Rect2(370,790,335,50)
-const HOME_SCORES := Rect2(725,790,345,50)
+const HOME_NEW := Rect2(370,790,220,50)
+const HOME_SCORES := Rect2(610,790,220,50)
+const HOME_SHOP := Rect2(850,790,220,50)
 const HOME_OPTIONS := Rect2(370,860,335,45)
 const HOME_QUIT := Rect2(725,860,345,45)
 var hell_deck_visible := false
@@ -227,6 +228,7 @@ func draw_hellatro_home(g) -> void:
 	g.label_at(Vector2(370,755),"BEST RUN %d / FURTHEST STAGE %d" % [g.hell_meld.profile.best_run,g.hell_meld.profile.highest_stage],17,Color("d3e3d6"))
 	g.button(HOME_NEW,"NEW RUN")
 	g.button(HOME_SCORES,"HIGH SCORES")
+	g.button(HOME_SHOP,"COIN SHOP")
 	g.button(HOME_OPTIONS,"OPTIONS")
 	g.button(HOME_QUIT,"QUIT")
 	if g.clock-beta_changed_at<2.2: g.label_at(Vector2(535,336),"HELL DECK ALPHA HIDDEN",18,Color("e8d4a6"))
@@ -291,11 +293,12 @@ func click(g,pos: Vector2) -> void:
 		return
 	if not hell_deck_visible:
 		if HOME_PLAY.has_point(pos): select_mode(g,1)
-		elif HOME_TUTORIAL.has_point(pos): open_tutorial(g,1,false)
+		elif HOME_TUTORIAL.has_point(pos): g.learning_menu.open(g)
 		elif HOME_NEW.has_point(pos):
 			if g.hell_meld.run.available(): restart_confirm=true
 			else: g.hell_meld.start(g)
 		elif HOME_SCORES.has_point(pos): show_scores(g)
+		elif HOME_SHOP.has_point(pos): g.unlock_shop.open(g)
 		elif HOME_OPTIONS.has_point(pos): g.modal="options"
 		elif HOME_QUIT.has_point(pos):
 			g.hell_meld.run.save_run(g.hell_meld)
@@ -308,7 +311,7 @@ func click(g,pos: Vector2) -> void:
 	elif Rect2(165,680,320,60).has_point(pos): select_mode(g,0)
 	elif Rect2(775,680,320,60).has_point(pos): select_mode(g,1)
 	elif Rect2(500,680,165,60).has_point(pos): open_tutorial(g,0,false)
-	elif Rect2(1110,680,165,60).has_point(pos): open_tutorial(g,1,false)
+	elif Rect2(1110,680,165,60).has_point(pos): g.learning_menu.open(g)
 	elif Rect2(140,800,260,55).has_point(pos): g.modal = "options"
 	elif Rect2(430,800,260,55).has_point(pos):
 		g.hell_meld.run.save_run(g.hell_meld)

@@ -8,6 +8,12 @@ var high_scores: Array = []
 var score_name := ""
 var pending_score: Dictionary = {}
 var best_run := 0
+var coins := 0
+var coin_points := 0
+var coin_runs := {}
+var purchased_jokers: Array = []
+var disabled_joker_skins: Array = []
+var purchased_skins: Array = []
 var highest_stage := 1
 var last_run_score := 0
 var last_run_stage := 0
@@ -37,6 +43,12 @@ func ensure_loaded() -> void:
 		score_name = str(cfg.get_value("profile","score_name",""))
 		pending_score = cfg.get_value("profile","pending_score",{})
 		best_run = int(cfg.get_value("profile","best_run",0))
+		coin_points = int(cfg.get_value("profile","coin_points",best_run))
+		coins = int(cfg.get_value("profile","coins",coin_points/1000))
+		coin_runs = cfg.get_value("profile","coin_runs",{})
+		purchased_jokers = cfg.get_value("profile","purchased_jokers",[])
+		disabled_joker_skins = cfg.get_value("profile","disabled_joker_skins",[])
+		purchased_skins = cfg.get_value("profile","purchased_skins",[])
 		highest_stage = int(cfg.get_value("profile","highest_stage",1))
 		last_run_score = int(cfg.get_value("profile","last_run_score",0))
 		last_run_stage = int(cfg.get_value("profile","last_run_stage",0))
@@ -52,12 +64,38 @@ func ensure_loaded() -> void:
 			if not aliases[old] in unlocked: unlocked.append(aliases[old])
 			unlocked.erase(old)
 	for entry in entries:
-		if entry.unlock=="default" and not entry.id in unlocked: unlocked.append(entry.id)
+		if entry.id=="hellatro" and not entry.id in unlocked: unlocked.append(entry.id)
 	if not selected in unlocked: selected = "hellatro"
 func save() -> void:
 	var cfg := ConfigFile.new()
-	for key in ["high_scores","score_name","pending_score","cursor_selected","best_run","highest_stage","last_run_score","last_run_stage","selected","unlocked","best_total","best_play","matches","wins","last_run"]: cfg.set_value("profile",key,get(key))
+	for key in ["purchased_skins","disabled_joker_skins","coins","coin_points","coin_runs","purchased_jokers","high_scores","score_name","pending_score","cursor_selected","best_run","highest_stage","last_run_score","last_run_stage","selected","unlocked","best_total","best_play","matches","wins","last_run"]: cfg.set_value("profile",key,get(key))
 	cfg.save(path)
+
+func credit_run(run_id: String,total: int,seed_only:=false) -> int:
+	ensure_loaded()
+	var before: int=int(coin_runs.get(run_id,0))
+	var peak:=maxi(before,maxi(0,total))
+	if peak==before: return 0
+	coin_runs[run_id]=peak
+	var earned:=0
+	if not seed_only:
+		earned=int((coin_points+peak-before)/1000)-int(coin_points/1000)
+		coin_points+=peak-before
+		coins+=earned
+	save()
+	return earned
+
+func skin_enabled(id: int)->bool:
+	ensure_loaded()
+	if id in [57,290] and not id in purchased_jokers: return false
+	if id==31 and not id in purchased_skins: return false
+	return not id in disabled_joker_skins
+
+func set_skin_enabled(id: int,enabled: bool)->void:
+	ensure_loaded()
+	if enabled: disabled_joker_skins.erase(id)
+	elif not id in disabled_joker_skins: disabled_joker_skins.append(id)
+	save()
 func entry_for(id: String) -> Dictionary:
 	ensure_loaded()
 	for entry in entries:
@@ -71,7 +109,7 @@ func finish(m, recap: Dictionary) -> Array:
 	best_total = maxi(best_total,m.scores[0])
 	best_play = maxi(best_play,int(recap.best[0].get("gain",0)))
 	for entry in entries:
-		var qualifies: bool = (entry.unlock=="stage2" and highest_stage>=2) or (entry.unlock=="stage4" and highest_stage>=4) or entry.unlock=="default" or (entry.unlock=="win" and m.result_winner==0) or (entry.unlock=="score" and m.scores[0]>=1000) or (entry.unlock=="families" and recap.families[0].size()>=5) or (entry.unlock=="rest" and recap.draws[0]>=5) or (entry.unlock=="extensions" and recap.extensions[0]>=10)
+		var qualifies: bool = (entry.unlock=="stage2" and highest_stage>=2) or (entry.unlock=="stage4" and highest_stage>=4) or entry.id=="hellatro" or (entry.unlock=="win" and m.result_winner==0) or (entry.unlock=="score" and m.scores[0]>=1000) or (entry.unlock=="families" and recap.families[0].size()>=5) or (entry.unlock=="rest" and recap.draws[0]>=5) or (entry.unlock=="extensions" and recap.extensions[0]>=10)
 		if qualifies and not entry.id in unlocked:
 			unlocked.append(entry.id)
 			earned.append(entry.name)
@@ -117,7 +155,7 @@ func draw(g) -> void:
 		if not available: g.draw_rect(rect,Color(0,0,0,0.65))
 		g.label_at(Vector2(rect.position.x,580),entry.name,17,g.INK if available else g.MUTED)
 		g.label_at(Vector2(rect.position.x,615),"SELECTED" if selected==entry.id else ("SELECT" if available else "LOCKED"),16,g.ORANGE)
-		g.ui_help.offer(rect,entry.name,entry.description)
+		g.ui_help.offer(rect,entry.name,entry.description if available or entry.unlock!="default" else "Buy this card back in the Coin Shop, then equip it here or in the shop.")
 	g.label_at(Vector2(125,690),"Wins: %d   /   Matches: %d   /   Best total: %d   /   Best play: %d" % [wins,matches,best_total,best_play],18,g.INK)
 	g.label_at(Vector2(125,730),"EQUIPPED: "+str(entry_for(selected).name)+"  /  Hover a back for its unlock condition.",16,g.ORANGE)
 	g.button(Rect2(570,785,300,50),"BACK")

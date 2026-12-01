@@ -3,7 +3,7 @@ const Meld = preload("res://scripts/hell_meld.gd")
 func _initialize() -> void:
 	assert(Meld.pattern([0,0,0,2,2]).name=="FULL HOUSE")
 	assert(Meld.pattern([0,0,2,2,5,5]).name=="DOUBLE MARCH")
-	assert(Meld.pattern([1,3,0,7]).name=="CROSSFIRE")
+	assert(Meld.pattern([1,3,0,7]).name=="DOUBLE CROSSFIRE")
 	assert(Meld.pattern([1,3,0,0]).is_empty())
 	assert(Meld.pattern([1,2,5,7]).name=="HELL'S LADDER")
 	assert(Meld.pattern([1,2,5,7]).points==55)

@@ -2,7 +2,7 @@ extends RefCounted
 # Explicit Variant-only snapshots; no scenes, resources or executable objects in saves.
 const MELD_KEYS := ["cpu_stock","cpu_name","cpu_portrait","overcharge_cards","overcharge_used","overcharge_ready","reload_used","last_play","last_draw_used","discard_uses","boss_progress","boss_losses","boss_settled","seen_reminders","intro_cards","break_used","cpu_card_back","boss","previous_boss","round_award_owner","round_history","round_start_scores","match_powers","upgrades","family_plays","passive_joker","enhancements","power_panel","extension_chain","mutation_last","modifier","relic","relic_used","drew_this_round","hands","stock","melds","scores","rounds","turns","round_number","side","discarded","discovered","round_over","result_winner","finished","message","round_message","round_scores","round_intro","round_intro_age"]
 const SUPPORT_KEYS := ["slots","stats","drained","pending","offers","chosen","swap_slot","edition_levels","editions","offer_editions","last_table_family"]
-const SHOP_KEYS := ["combo_chips","enabled","active","credits","funded_round","offers","rerolls","packs_bought","pack_kind","pack_choices","pack_swap","pack_tier","apply_edition","upgrade_target","message","recorded","earned_backs","new_record","recap"]
+const SHOP_KEYS := ["reservations","combo_chips","enabled","active","credits","funded_round","offers","rerolls","packs_bought","pack_kind","pack_choices","pack_swap","pack_tier","apply_edition","upgrade_target","message","recorded","earned_backs","new_record","recap"]
 var path := "user://hellatro_run.cfg"
 var enabled := false
 var stage := 1
@@ -10,12 +10,14 @@ var banked := 0
 var alive := true
 var timer := 0.0
 var last_hash := 0
+var coin_run_id := ""
 func begin(active: bool) -> void:
 	enabled = active
 	stage = 1
 	banked = 0
 	alive = true
 	last_hash = 0
+	coin_run_id=str(Time.get_unix_time_from_system())+"-"+str(Time.get_ticks_usec())
 func score(m) -> int: return banked+int(m.scores[0])
 func slot_limit(m) -> int: return mini(5,(stage-1)*5+m.round_number) if enabled else mini(5,m.round_number)
 func available() -> bool:
@@ -24,12 +26,28 @@ func snapshot(obj, keys: Array) -> Dictionary:
 	var data := {}
 	for key in keys: data[key] = obj.get(key)
 	return data.duplicate(true)
+func migrate_combo_names(value: Variant) -> Variant:
+	if value is String:
+		if value=="CROSSFIRE": return "FIRING LINE"
+		return value.replace("BALANCED CROSSFIRE","DOUBLE CROSSFIRE")
+	if value is Array:
+		var result: Array=[]
+		for entry in value: result.append(migrate_combo_names(entry))
+		return result
+	if value is Dictionary:
+		var result: Dictionary={}
+		for key in value: result[migrate_combo_names(key)]=migrate_combo_names(value[key])
+		return result
+	return value
+
 func restore(obj, data: Dictionary, keys: Array) -> void:
 	for key in keys:
-		if data.has(key): obj.set(key,data[key])
+		if data.has(key): obj.set(key,migrate_combo_names(data[key]))
 func save_run(m) -> void:
 	if not enabled or not alive: return
-	var data := {"version":1,"stage":stage,"banked":banked,"rng":m.random.state,"special_cards":m.specials.snapshot(),"meld":snapshot(m,MELD_KEYS),"support":snapshot(m.support,SUPPORT_KEYS),"shop":snapshot(m.progression,SHOP_KEYS)}
+	if coin_run_id=="": coin_run_id=str(Time.get_unix_time_from_system())+"-"+str(Time.get_ticks_usec())
+	m.profile.credit_run(coin_run_id,score(m))
+	var data := {"version":1,"coin_run_id":coin_run_id,"stage":stage,"banked":banked,"rng":m.random.state,"special_cards":m.specials.snapshot(),"meld":snapshot(m,MELD_KEYS),"support":snapshot(m.support,SUPPORT_KEYS),"shop":snapshot(m.progression,SHOP_KEYS)}
 	var signature := hash(data)
 	if signature==last_hash: return
 	var cfg := ConfigFile.new()
@@ -60,6 +78,8 @@ func resume(g,m) -> bool:
 	restore(m,data.meld,MELD_KEYS)
 	restore(m.support,data.support,SUPPORT_KEYS)
 	restore(m.progression,data.shop,SHOP_KEYS)
+	coin_run_id=str(data.get("coin_run_id",coin_run_id))
+	if not data.has("coin_run_id"): m.profile.credit_run(coin_run_id,score(m),true)
 	m.random.state = data.rng
 	if data.has("special_cards"): m.specials.restore(data.special_cards)
 	else: m.specials.personal=false # Finish the legacy shared-pool round; personal decks begin next round.
@@ -93,6 +113,7 @@ func resume(g,m) -> bool:
 	return true
 func stage_end(m) -> void:
 	if not enabled: return
+	m.profile.credit_run(coin_run_id,score(m))
 	m.profile.ensure_loaded()
 	m.profile.best_run = maxi(m.profile.best_run,score(m))
 	m.profile.last_run_score = score(m)

@@ -8,10 +8,10 @@ func gain_shown(m) -> float:
 	var value: float = (a.gain-a.get("support_bonus",0))*smoothstep(0,1,clampf((m.banner_age-0.97)/0.65,0,1))
 	var events: Array = a.get("support_events",[])
 	for i in events.size():
-		var time: float = m.banner_age-1.7-i*m.JOKER_BEAT
+		var time: float = m.banner_age-1.7-i*m.JOKER_BEAT-m.JOKER_HIT
 		if time<0: break
 		var before: float = a.gain-a.get("support_bonus",0) if i==0 else events[i-1].get("total",value)
-		value = lerpf(before,float(events[i].get("total",before)),smoothstep(0,1,clampf(time/0.65,0,1)))
+		value = lerpf(before,float(events[i].get("total",before)),smoothstep(0,1,clampf(time/0.38,0,1)))
 	return value
 func round_values(m) -> Array:
 	var values: Array = [float(m.round_scores[0]),float(m.round_scores[1])]
@@ -66,21 +66,6 @@ func draw(g,m) -> void:
 				var px: float = point[0]*cos(angle)-point[1]*sin(angle)
 				var py: float = point[2]+(point[0]*sin(angle)+point[1]*cos(angle))*0.35
 				g.draw_rect(Rect2(pos+Vector2(px,py)*2,Vector2(2.5,2.5)),Color(point[3]/255.0,point[4]/255.0,point[5]/255.0,clampf((1.9-t)/0.4,0,1)))
-	var events: Array = a.get("support_events",[])
-	var jt: float = m.banner_age-1.7
-	if jt>=0 and jt<events.size()*m.JOKER_BEAT:
-		var index := int(jt/m.JOKER_BEAT)
-		var phase: float = fmod(jt,m.JOKER_BEAT)/m.JOKER_BEAT
-		var start := Vector2(720,550)
-		var end := Vector2(67 if a.owner==0 else 1374,630)
-		var nodes := PackedVector2Array()
-		for i in 20:
-			var f := i/19.0
-			nodes.append(start.lerp(end,f)+Vector2(0,sin(f*PI)*-90+sin(f*30+g.clock*15)*4))
-		g.draw_polyline(nodes,Color(1,0.72,0.2,0.5),3)
-		var p: Vector2 = start.lerp(end,phase)+Vector2(0,-sin(phase*PI)*90)
-		g.draw_circle(p,7,Color("ffe594"))
-		m.centered_at(g,events[index].text,p+Vector2(0,-20),17,Color("ffe594"))
 func draw_tally(g,m) -> void:
 	if m.round_award_owner<0: return
 	var winner: int = m.round_award_owner
@@ -90,4 +75,5 @@ func draw_tally(g,m) -> void:
 	var added := roundi(30*smoothstep(0,1,clampf((t-0.65)/0.9,0,1)))
 	totals[winner] += added
 	m.centered_at(g,"ROUND POINTS   YOU %d  /  CPU %d" % m.round_scores,Vector2(975,450),18,g.INK)
-	if t<2.8: m.centered_at(g,("YOU" if winner==0 else "CPU")+" +%d ROUND WIN" % added,Vector2(975,295),26+int(12*maxf(0,1-absf(t-1.55)/0.25)),Color("ffdb79"))
+	g.game_feel.stamp(g,"ROUND WIN +30",Vector2(975,275),t-1.6,Color("ffdf7b"),300)
+	if t<1.6: m.centered_at(g,("YOU" if winner==0 else "CPU")+" +%d ROUND WIN" % added,Vector2(975,295),26+int(12*maxf(0,1-absf(t-1.55)/0.25)),Color("ffdb79"))

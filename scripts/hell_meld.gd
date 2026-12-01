@@ -6,6 +6,7 @@ var chip_stacks = preload("res://scripts/chip_stacks.gd").new()
 var profile = preload("res://scripts/hellatro_profile.gd").new()
 const Traits = preload("res://scripts/card_traits.gd")
 const Challenge = preload("res://scripts/boss_challenge.gd")
+var table_completion=preload("res://scripts/table_completion.gd").new()
 var play_warning := {}
 var cpu_name := "BARON"
 var cpu_portrait := "baron"
@@ -53,6 +54,7 @@ const TEAMS := [
 	{"name":"NOT ALONE","ids":[14,15,14],"rule":"One Chaingunner + two Spectres: 35 points. His invisible bodyguards were here all along."},
 	{"name":"MOTHER'S BROOD","ids":[19,21,19],"rule":"Two Arachnotrons + one Spider Mastermind: 35 points."},
 	{"name":"DEAD MAN'S ESCORT","ids":[4,1,4],"rule":"Two Lost Souls + one Zombieman: 35 points."},
+	{"name":"TRIPLE-DECKER PAIN","ids":[2,20,2,2],"rule":"Three Pinkies + one Pain Elemental: 50 base points. The extra-meaty Pain Sandwich."},
 	{"name":"PAIN SANDWICH","ids":[2,20,2],"rule":"Two Pinkies + one Pain Elemental: 35 points."},
 	{"name":"SPIDER DOMINION","ids":[21,19,21],"rule":"Two Spider Masterminds + one Arachnotron: 35 points."},
 	{"name":"BOSS ALLIANCE","ids":[8,21,6]},
@@ -83,9 +85,9 @@ const RELICS := [
 	{"name":"LUCKY SHELL","rule":"Draw, then your next play: +10"}
 ]
 const FAMILIES := ["set","pairs","type","run","rainbow","team"]
-const FAMILY_NAMES := {"set":"IDENTICAL MONSTERS","pairs":"PAIRS / ARMIES","type":"TYPE GATHERINGS","run":"MARCHES","rainbow":"APOCALYPSE","team":"NAMED TEAMS"}
+const FAMILY_NAMES := {"set":"MONSTER & RANK SETS","pairs":"PAIRS / ARMIES","type":"TYPE GATHERINGS","run":"MARCHES","rainbow":"APOCALYPSE","team":"NAMED TEAMS"}
 const FAMILY_HELP := {
-	"set":"2 or more copies of the same monster, such as two Imps.",
+	"set":"2+ copies of one monster, or Equal Footing: 4+ different monsters with the same rank.",
 	"pairs":"Two or more different monster pairs, including larger armies.",
 	"type":"Flush: 3 or more cards sharing a damage type. Duplicate monsters count. Scores 20 / 40 / 60 for 3 / 4 / 5 cards, then +20 per card.",
 	"run":"3 or more consecutive ranks, such as ranks 1, 2 and 3.",
@@ -162,6 +164,7 @@ var announcement := {}
 var last_play := {}
 const REVEAL_TIME := 3.2
 const JOKER_BEAT := 1.4
+const JOKER_HIT := 0.58
 const JOKER_COUNT_SPEED := 2.75
 
 func joker_counting() -> bool:
@@ -330,6 +333,7 @@ func next_round() -> void:
 			draw_flights.append({"owner":owner,"slot":i,"id":hands[owner][-1],"age":-(i*2+owner)*0.11})
 	cue("DSSGCOCK",0,-22)
 	cue("DSITEMUP",1.6,-20)
+	table_completion.reset()
 	melds.clear()
 	selected.clear()
 	flights.clear()
@@ -409,12 +413,12 @@ static func plain_pattern(ids: Array, required_kind := "", card_overrides: Array
 	if ids.size()==3 and costs.filter(func(n): return n>=6).size()==1 and costs.filter(func(n): return n<=2).size()==2:
 		candidates.append({"kind":"team","name":"HEAVY ESCORT","points":24})
 	if ids.size()==3 and types.get("BULLET",0)==2 and types.get("FIRE",0)==1:
-		candidates.append({"kind":"type","name":"CROSSFIRE","points":25})
+		candidates.append({"kind":"type","name":"FIRING LINE","points":25})
 	for team in TEAMS:
 		var required := {}
 		for id in team.ids: required[id]=int(required.get(id,0))+1
 		if counts.size()==required.size() and required.keys().all(func(id): return counts.get(id,0)>=required[id]):
-			candidates.append({"kind":"team","name":team.name+(" REINFORCED" if ids.size()>3 else ""),"points":35+15*(ids.size()-3)})
+			candidates.append({"kind":"team","name":team.name+(" REINFORCED" if ids.size()>team.ids.size() else ""),"points":35+15*(ids.size()-3)})
 	if counts.size()==1:
 		var n := ids.size()
 		var name: String = Cards.DATA[ids[0]].name+" "+("DUO" if n==2 else ("PACK" if n==3 else "HORDE"))
@@ -437,11 +441,13 @@ static func plain_pattern(ids: Array, required_kind := "", card_overrides: Array
 		if ids.size()>counts.size()*2: title+=" REINFORCED"
 		candidates.append({"kind":"pairs","name":title,"points":25+20*(ids.size()-4)})
 	if ids.size()==4 and counts.size()==4 and types.size()==2 and types.values().all(func(n): return n==2):
-		candidates.append({"kind":"type","name":"BALANCED CROSSFIRE","points":40})
+		candidates.append({"kind":"type","name":"DOUBLE CROSSFIRE","points":40})
 	if ids.size()==6 and counts.size()==6 and types.size()==3 and types.values().all(func(n): return n==2):
 		candidates.append({"kind":"type","name":"TRIPLE CROSSFIRE","points":75})
 	var ranks := {}
 	for cost in costs: ranks[cost] = ranks.get(cost,0)+1
+	if ids.size()>=4 and counts.size()==ids.size() and ranks.size()==1:
+		candidates.append({"kind":"set","name":"EQUAL FOOTING","points":30+15*(ids.size()-4)})
 	var ordered: Array = ranks.keys()
 	ordered.sort()
 	if ordered.size()>=3 and ranks.values().all(func(n): return n==2):
@@ -591,6 +597,7 @@ func reject_play(g, indices: Array) -> void:
 	g.audio.play("BL_cancel",-16)
 
 func play(owner: int, indices: Array, destination: int) -> bool:
+	if table_completion.active: return false
 	if specials.active() or progression.active or support.pending or round_over or owner!=side: return false
 	destination = -1 if melds.is_empty() else 0
 	var combo := evaluate(owner,indices,destination)
@@ -666,9 +673,11 @@ func play(owner: int, indices: Array, destination: int) -> bool:
 		cue("BL_card1" if audio_random.randi_range(0,1)==0 else "BL_card3",PLACE_TRAVEL+placed*PLACE_STAGGER,1.0)
 		cue("BL_multhit1" if audio_random.randi_range(0,1)==0 else "BL_multhit2",0.82+placed*0.10,-12)
 	for beat in combo.support_events.size():
-		cue("BL_coin"+str(1+mini(6,beat)),1.7+beat*JOKER_BEAT,-22)
+		cue("BL_whoosh1",1.7+beat*JOKER_BEAT+0.22,-24)
+		cue("BL_coin"+str(1+mini(6,beat)),1.7+beat*JOKER_BEAT+JOKER_HIT,-22)
+		cue("BL_multhit1" if beat%2==0 else "BL_multhit2",1.7+beat*JOKER_BEAT+JOKER_HIT,-20)
 		var entry: Dictionary = combo.support_events[beat]
-		if str(entry.get("text","")).begins_with("VARIANT"): cue("BL_polychrome1",1.7+beat*JOKER_BEAT,-27)
+		if str(entry.get("text","")).begins_with("VARIANT"): cue("BL_polychrome1",1.7+beat*JOKER_BEAT+JOKER_HIT,-27)
 	if combo.gain>=65: cue("BL_timpani",1.45,-23)
 	cue("DSSGCOCK",0.12,-28)
 	if combo.kind in ["rainbow","team","type"]: cue("DSPLASMA" if combo.kind=="rainbow" else "DSFIRSHT",1.05,-20)
@@ -686,6 +695,7 @@ func discard_selected(owner: int, indices: Array) -> bool:
 	return HandDiscard.perform(self,owner,indices)
 
 func draw_one(owner: int) -> bool:
+	if table_completion.active: return false
 	if specials.active() or progression.active or support.pending or round_over or side!=owner: return false
 	var final_draw: bool = turns[owner]==9
 	if final_draw and last_draw_used[owner]:
@@ -943,6 +953,8 @@ func tick(g, delta: float) -> void:
 	while lifts.size()<hands[0].size(): lifts.append(0.0)
 	for i in hands[0].size(): lifts[i] = lerpf(float(lifts[i]),32.0 if selected.has(i) else 0.0,1-exp(-delta*15))
 	banner_age += count_delta
+	if not guide and not power_panel and banner_age>=reveal_duration() and draw_flights.is_empty():
+		if table_completion.tick(g,self,delta): return
 	if round_over and banner_age>=reveal_duration():
 		if boss_outro_active():
 			if boss_outro_age==0: g.audio.play("BL_timpani" if Challenge.complete(self,0) else "DSBAREXP",-18)
@@ -975,6 +987,37 @@ func hand_center(index: int, count: int) -> Vector2:
 	var x: float = (index-(count-1)/2.0)*step
 	return Vector2(835+x,770+pow(absf(x)/600,2)*28)
 
+func draw_sort_notice(g) -> void:
+	if sort_notice_age>=2.2: return
+	var t:=sort_notice_age
+	var enter:=clampf(t/0.32,0,1)
+	var fade:=smoothstep(0,0.12,t)*(1-smoothstep(1.8,2.2,t))
+	var pop:=1+2.7*pow(enter-1,3)+1.7*pow(enter-1,2)
+	var tint: Color={"value":Color("d5afff"),"type":Color("8ce9ce"),"monster":Color("ffd182")}.get(sort_mode,Color("d5afff"))
+	g.draw_set_transform(Vector2(835,596+12*pow(1-enter,2)),0,Vector2.ONE*lerpf(0.86,1.0,pop))
+	var title: String="SORTED BY "+{"value":"VALUE","type":"SUIT","monster":"MONSTER"}.get(sort_mode,"VALUE")
+	var detail: String={"value":"LOW TO HIGH","type":"MATCHING DAMAGE TYPES TOGETHER","monster":"MATCHING MONSTERS TOGETHER"}.get(sort_mode,"LOW TO HIGH")
+	var width: float=g.font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,27).x
+	g.draw_string_outline(g.font,Vector2(-width/2,1),title,HORIZONTAL_ALIGNMENT_LEFT,-1,27,5,Color(0.02,0.08,0.065,fade*0.8))
+	g.label_at(Vector2(-width/2,-2),title,27,Color(tint,fade))
+	width=g.font.get_string_size(detail,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x
+	g.label_at(Vector2(-width/2,19),detail,15,Color(0.88,0.96,0.91,fade))
+	var sweep:=clampf(t/0.7,0,1)
+	var shine:=sin(sweep*PI)*fade
+	g.draw_line(Vector2(-115,-29),Vector2(115,-29),Color(tint,fade*0.35),1)
+	g.draw_line(Vector2(-115+230*sweep-15,-29),Vector2(-115+230*sweep+15,-29),Color(1,1,1,shine),2)
+	for i in 8:
+		var x: float=-160+i*45
+		var lift:=maxf(0,t-i*0.035)
+		var a:=maxf(0,1-lift/0.85)*fade
+		var point:=Vector2(x,-12-sin(i*2.7)*11-lift*22)
+		g.draw_line(point-Vector2(2,0),point+Vector2(2,0),Color(tint,a),1)
+		g.draw_line(point-Vector2(0,2),point+Vector2(0,2),Color(1,1,1,a*0.7),1)
+	g.draw_set_transform(Vector2.ZERO)
+
+func next_sort_mode() -> String:
+	return {"value":"type","type":"monster","monster":"value"}.get(sort_mode,"value")
+
 func sort_hand(mode: String) -> void:
 	if sort_age<0.75 or dragging or not draw_flights.is_empty(): return
 	var order: Array = range(hands[0].size())
@@ -984,6 +1027,7 @@ func sort_hand(mode: String) -> void:
 		var cb: Dictionary = card_data(hands[0][b])
 		if hands[0][a]==JOKER or hands[0][b]==JOKER:
 			return hands[0][a]!=JOKER and hands[0][b]==JOKER
+		if mode=="monster" and ca.name!=cb.name: return ca.name<cb.name
 		if mode=="type" and ca.type!=cb.type: return types.find(ca.type)<types.find(cb.type)
 		if ca.cost!=cb.cost: return ca.cost<cb.cost
 		if hands[0][a]!=hands[0][b]: return hands[0][a]<hands[0][b]
@@ -1218,13 +1262,14 @@ func draw(g) -> void:
 			if Rect2(card_pose.center-card_size/2,card_size).has_point(g.get_global_mouse_position()):
 				table_hover_index=slot
 				break
-		for i in meld.ids.size():
+		for i in (0 if table_completion.active else meld.ids.size()):
 			if flights.any(func(f): return f.slot==i and f.age<PLACE_TRAVEL+PLACE_SETTLE): continue
 			var impact := clampf((banner_age-0.72)/0.38,0,1)
 			var shake := Vector2(sin(banner_age*85),cos(banner_age*69))*(1-impact)*9*float(g.screen_shake) if banner_age>=0.72 else Vector2.ZERO
 			var pose := celebration_pose(i,meld.ids.size())
 			var charges: Array = meld.get("overcharged_slots",[])
 			draw_card(g,meld.ids[i],pose.center+shake,Vector2(145,205)*pose.scale*(1+sin(impact*PI)*0.12),pose.tilt,false,i<charges.size() and charges[i],-1,i==table_hover_index)
+	table_completion.draw(g)
 	cpu_mugshot.draw(g,self)
 	if progression.enabled:
 		chip_stacks.draw(g,self,1,Vector2(400,205),1.1)
@@ -1233,9 +1278,7 @@ func draw(g) -> void:
 		var slot: int = melds[0].ids.find(JOKER)
 		var identity: int = melds[0].get("resolved_ids",melds[0].ids)[slot]
 		g.label_at(Vector2(340,575),"ROMERO PLAYS AS: "+card_data(identity).name,14,Color("ffe594"))
-	if sort_notice_age<2.2:
-		var fade: float=clampf((2.2-sort_notice_age)/0.4,0,1)
-		g.label_at(Vector2(340,605),"SORTED BY VALUE / LOW TO HIGH" if sort_mode=="value" else "SORTED BY SUIT / MATCHING DAMAGE TYPES TOGETHER",22,Color(Color("dab8ff") if sort_mode=="value" else Color("8ce9ce"),fade))
+	draw_sort_notice(g)
 	for i in hands[0].size():
 		if dragging and drag_cards.has(i): continue
 		if draw_flights.any(func(c): return c.owner==0 and c.slot==i): continue
@@ -1256,12 +1299,12 @@ func draw(g) -> void:
 			offer_combo_hints(g,Rect2(hand_center(hovered,hands[0].size())-Vector2(85,135),Vector2(170,250)),hint_combos[hovered])
 	g.button(PLAY_BUTTON,"PLAY SELECTION",side==0 and not selected.is_empty() and not round_over and banner_age>=reveal_duration())
 	g.button(DRAW_BUTTON,FinalPlay.label(self,0),side==0 and not round_over and draw_flights.is_empty() and banner_age>=reveal_duration() and FinalPlay.can_press(self,0))
-	g.ui_help.offer(DRAW_BUTTON,"FINAL PLAY" if turns[0]==9 else "DRAW / PASS",FinalPlay.help(self,0))
+	g.ui_help.offer(DRAW_BUTTON,"FINAL PLAY" if turns[0]==9 else "DRAW / PASS",FinalPlay.help(self,0)+("\n\n"+g.ui_help.disabled_reason(FinalPlay.label(self,0)) if side!=0 or round_over or not draw_flights.is_empty() or banner_age<reveal_duration() else ""))
 	var discard_reason := HandDiscard.issue(self,0,selected)
 	g.button(DISCARD_BUTTON,"DISCARD LOCKED" if discard_reason.begins_with("Negative cards") else "DISCARD / %d" % (HandDiscard.LIMIT-discard_uses[0]),discard_reason.is_empty())
 	g.ui_help.offer(DISCARD_BUTTON,"REPLACE SELECTED CARDS","Discard selected cards and draw exactly the same number. Two uses per round. Keeps your turn and the current table. "+discard_reason)
 	g.button(SORT_BUTTON,"SORT",sort_age>=0.75 and not dragging and draw_flights.is_empty())
-	g.ui_help.offer(SORT_BUTTON,"SORT HAND","Click to alternate between value and suit (damage type). Suits group Spades, Hearts, Diamonds, Clubs and Stars. Next: "+("SUIT" if sort_mode=="value" else "VALUE")+". Selected cards stay selected.")
+	g.ui_help.offer(SORT_BUTTON,"SORT HAND","Cycle Value, Suit (damage type), then Monster. Monster groups identical monsters alphabetically, including special copies. Next: "+{"value":"VALUE","type":"SUIT","monster":"MONSTER"}[next_sort_mode()]+". Selected cards stay selected."+("\n\n"+g.ui_help.disabled_reason("SORT") if sort_age<0.75 or dragging or not draw_flights.is_empty() else ""))
 	g.button(GUIDE_BUTTON,"FIELD GUIDE")
 	g.button(CLEAR_BUTTON,"CLEAR SELECTION")
 	if cheat_hints:
@@ -1299,6 +1342,7 @@ func draw(g) -> void:
 		draw_combo_projectiles(g)
 		draw_announcement(g)
 	if guide: draw_guide(g)
+	if table_completion.active: return
 	if boss_outro_active():
 		preload("res://scripts/boss_presentation.gd").outro(g,self)
 		return
@@ -1432,6 +1476,7 @@ func draw_outlined_result(g, texture: Texture2D, pos: Vector2, art_scale: float)
 	result_sprite.visible = true
 
 func handle(g, event: InputEvent) -> void:
+	if table_completion.active: return
 	if autoplay.feed(g,self,event): return
 	if autoplay.enabled and event is InputEventMouseButton and event.pressed: autoplay.timer=0
 	if specials.active():
@@ -1494,6 +1539,9 @@ func handle(g, event: InputEvent) -> void:
 		return
 	if not power_panel and not guide and not round_over and not support.pending and not support.library and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and preload("res://scripts/hellatro_ui.gd").sidebar_details_visible(self) and preload("res://scripts/last_combo.gd").RECT.has_point(event.position):
 		if preload("res://scripts/last_combo.gd").open(g,self): return
+	if preload("res://scripts/hellatro_ui.gd").sidebar_details_visible(self) and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and Rect2(159,860,114,42).has_point(event.position):
+		g.unlock_shop.open(g)
+		return
 	if support.player_drawer_open and support.drawer[0]>0.1 and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		for which in 2:
 			if ExtraPowers.rect(self,which).has_point(event.position):
@@ -1531,7 +1579,7 @@ func handle(g, event: InputEvent) -> void:
 		return
 	if power_panel:
 		if preload("res://scripts/hellatro_ui.gd").sidebar_details_visible(self) and Rect2(35,802,238,42).has_point(pos): progression.recap_open = true; return
-		if preload("res://scripts/hellatro_ui.gd").sidebar_details_visible(self) and Rect2(35,860,238,42).has_point(pos):
+		if preload("res://scripts/hellatro_ui.gd").sidebar_details_visible(self) and Rect2(35,860,114,42).has_point(pos):
 			g.frontend.open(g)
 			g.modal = "options"
 			return
@@ -1563,7 +1611,7 @@ func handle(g, event: InputEvent) -> void:
 		elif Rect2(980,480,350,60).has_point(pos): g.frontend.open(g)
 		return
 	if preload("res://scripts/hellatro_ui.gd").sidebar_details_visible(self) and Rect2(35,802,238,42).has_point(pos): progression.recap_open = true; return
-	if preload("res://scripts/hellatro_ui.gd").sidebar_details_visible(self) and Rect2(35,860,238,42).has_point(pos):
+	if preload("res://scripts/hellatro_ui.gd").sidebar_details_visible(self) and Rect2(35,860,114,42).has_point(pos):
 		g.frontend.open(g)
 		g.modal = "options"
 		return
@@ -1588,7 +1636,7 @@ func handle(g, event: InputEvent) -> void:
 		elif DISCARD_BUTTON.has_point(pos):
 			discard_selected(0,selected.duplicate())
 		elif SORT_BUTTON.has_point(pos):
-			sort_hand("type" if sort_mode=="value" else "value")
+			sort_hand(next_sort_mode())
 		elif GUIDE_BUTTON.has_point(pos):
 			open_guide_contents()
 		elif CLEAR_BUTTON.has_point(pos): selected.clear()
@@ -1646,15 +1694,8 @@ func draw_announcement(g) -> void:
 	animated_combo_title(g,banner,Vector2(0,58),title_size,fade)
 	var support_events: Array = announcement.get("support_events",[])
 	var initial_gain: int = announcement.gain-announcement.get("support_bonus",0)
-	var gain := int(round(initial_gain*smoothstep(0,1,clampf((t-0.25)/0.65,0,1))))
+	var gain := int(round(effects.gain_shown(self)))
 	var joker_time := banner_age-1.7
-	if joker_time>=0:
-		for i in support_events.size():
-			if joker_time<i*JOKER_BEAT: break
-			var previous: int = initial_gain if i==0 else support_events[i-1].get("total",initial_gain)
-			var target_score: int = support_events[i].get("total",announcement.gain)
-			gain = int(round(lerpf(previous,target_score,smoothstep(0,1,clampf((joker_time-i*JOKER_BEAT)/0.65,0,1)))))
-		if joker_time>=support_events.size()*JOKER_BEAT: gain = announcement.gain
 	centered(g,"+%d POINTS" % gain,102,38 if upgraded else 32,Color(tint,fade))
 	var detail := "%d TOTAL" % announcement.points
 	if upgraded: detail = "%d > %d / HALF INCREASE: +%d BASE" % [announcement.old_points,announcement.points,announcement.base]
@@ -1674,18 +1715,6 @@ func draw_announcement(g) -> void:
 		var event: Dictionary = support_events[mini(support_events.size()-1,int(joker_time/JOKER_BEAT))]
 		centered(g,support.DATA[event.id][1]+" / "+event.text,160,19,Color("ffe594")*Color(1,1,1,fade))
 	g.draw_set_transform(Vector2.ZERO)
-	if not support_events.is_empty() and joker_time>=0 and joker_time<support_events.size()*JOKER_BEAT:
-		var span: float = JOKER_BEAT
-		var event_index := mini(support_events.size()-1,int(joker_time/span))
-		var phase := clampf((joker_time-event_index*span)/span,0,1)
-		var event: Dictionary = support_events[event_index]
-		var size := Vector2(160,225)*(0.8+0.2*sin(phase*PI))
-		var position := Vector2(720,555)+Vector2(sin(phase*TAU)*12,-sin(phase*PI)*30)
-		for ray in 12:
-			var direction := Vector2.from_angle(ray*TAU/12+t)
-			g.draw_line(position+direction*125,position+direction*(135+sin(phase*PI)*35),Color("ffd979"),2)
-		support.card(g,self,event.id,Rect2(position-size/2,size),-1,false)
-		g.label_at(position+Vector2(-70,145),("CPU " if announcement.owner==1 else "YOU ")+event.text,22,Color("ffe594"))
 
 func open_family_guide(g, family: String) -> bool:
 	var titles := {"set":"IDENTICAL MONSTERS","pairs":"TWO ARMIES","type":"DAMAGE TYPE FLUSHES","run":"THE DEMON MARCH","rainbow":"APOCALYPSE","team":"NAMED TEAMS"}
@@ -1713,7 +1742,9 @@ func guide_pages() -> Array:
 		{"title":"APOCALYPSE", "ids":[0,1,2,5,8], "rule":"FIVE cards: one FIRE, BULLET, MELEE, ENERGY and ROCKET.", "path":"APOCALYPSE / 65 POINTS / A COMPLETE FIVE-CARD FINISH", "tip":"Extend with another complete set of five types for DOUBLE APOCALYPSE."},
 		{"title":"READ THE TABLE", "ids":[0,0,0,0], "rule":"Keep all table cards and add cards to make any stronger combo. Extensions earn HALF the base increase, rounded down. Bonuses stay full.", "path":"IMP PAIR: 10 > IMP PACK: 30 / extension earns +10 base", "tip":"Draw whenever you want: take at least one card, refill to three if low, clear the table and pass."}
 	]
-	pages.append({"title":"NAMED TEAMS","ids":[2,20,2],"rule":"A named team is a specific group of monsters. Match its pictured monsters, including any repeated copies.","path":"EXAMPLE: PAIN SANDWICH / two Pinkies + one Pain Elemental / 35 base points","tip":"The next pages show each team's recipe. Some need two cards, others three. Romero can replace one missing monster."})
+	pages.append({"title":"EQUAL FOOTING","family":"set","ids":[20,7,19,17],"rule":"FOUR or more DIFFERENT monsters with the SAME printed rank. Damage types can differ. Duplicate monsters do not count.","path":"4 MONSTERS: 30 BASE / 5: 45 / then +15 per extra distinct monster","tip":"Uses Set upgrades and completes a Set boss goal on a fresh play. Add a different monster of the same rank to extend: +7 base points. The highest-scoring valid combo wins overlaps."})
+	pages.append({"title":"COMBO COMPLETE / AUTOMATIC CLEAR","ids":[],"rule":"When no possible card additions can make a stronger combo, the table dissolves after scoring. Your points stay earned.","path":"NO TURN OR POWER COST / THE NEXT PLAYER CAN START A NEW COMBO","tip":"The check includes both decks, Wild cards, rule Jokers and recoverable discards. Having no extension in your current hand alone does not clear the table."})
+	pages.append({"title":"NAMED TEAMS","ids":[2,20,2],"rule":"A named team is a specific group of monsters. Match its pictured monsters, including any repeated copies.","path":"EXAMPLE: PAIN SANDWICH / two Pinkies + one Pain Elemental / 35 base points","tip":"The next pages show each team's recipe. Teams can need two, three or four cards. Romero can replace one missing monster."})
 	for team in TEAMS:
 		pages.append({"title":team.name,"family":"team","ids":team.ids,"rule":team.get("rule","Play all THREE named monsters together: 35 points."),"path":"Add copies of these members: +15 base points per extra card.","tip":"Only the listed monsters belong to this team. Required duplicate copies must be present. No substitutes."})
 	pages.append({"title":"ROUND MODIFIERS","ids":[0,7,18],"rule":"One random rule per round, shared by BOTH players.","path":"FIRESTORM: +5 per new Fire card / ESCALATION: +8 per extension", "tip":"WAR BANDS: +10 per named-team play. Bonuses do not inflate table combo value."})
@@ -1724,12 +1755,12 @@ func guide_pages() -> Array:
 	pages.append({"title":"DOUBLE MARCH","family":"run","ids":[0,0,2,2,5,5],"rule":"Two cards of each consecutive rank, with at least THREE ranks. Example: 1, 1, 2, 2, 3, 3.","path":"70 BASE / +30 PER EXTRA PAIRED RANK","tip":"You can double an existing March by adding its missing ranks together. Duplicate monsters can form the paired ranks."})
 	pages.append({"title":"JOHN ROMERO / THE JOKER","ids":[0,JOKER],"rule":"One Romero in the 69-card deck. Wild: fills ONE missing monster.","path":"The highest-scoring legal identity is chosen automatically when played.","tip":"His identity then locks for this pile. Wild cards earn no Firestorm bonus."})
 	pages.append({"title":"ROUND BONUSES","ids":[],"rule":"Each round has an automatic bonus and a one-use relic. The same rules apply to both players.","path":"HOT STREAK rewards a change of combo family. ARMS RACE rewards extensions: +4, +8, +12, up to +20.","tip":"No between-round upgrade choices. Buy a Combo Upgrade pack in the shop if you want a permanent family bonus."})
-	pages.append({"title":"DEMON SHOP & PACKS","ids":[],"rule":"Both players get 5 chips per round, plus up to 5 from combos. Base gain 10+: +1; 40+: +2; 75+: +3. Extensions use their reduced base gain.","path":"Standard / Rare / Legendary packs. Rare unlocks at stage 2; Legendary at stage 4. Preview every pack before buying.","tip":"Joker packs: 5/9/13 chips. Edition: 4/6/9 chips. Combo: 4/6/10 chips. Five green chips combine into one yellow; five yellow into one red. Stage Card Shop Supply stays separate."})
+	pages.append({"title":"DEMON SHOP & PACKS","ids":[],"rule":"Both players get 5 chips per round, plus up to 5 from combos. Base gain 10+: +1; 40+: +2; 75+: +3. Extensions use their reduced base gain.","path":"Standard / Rare / Legendary packs. Rare unlocks at stage 2; Legendary at stage 4. Preview packs before buying. Reserve one shop Joker for free; its edition and price stay through rerolls and later shops until bought or released.","tip":"Joker packs: 5/9/13 chips. Edition: 4/6/9 chips. Combo: 4/6/10 chips. Five green chips combine into one yellow; five yellow into one red. Stage Card Shop Supply stays separate."})
 	pages.append({"title":"JOKER EDITIONS","ids":[],"rule":"Editions activate only when their own Joker scores, grows or changes the rules. Golden adds 30% of its bonus (round up, max +6); utility triggers give +6.","path":"Bloodstained / Golden / Plasma / Holographic / Haunted / Infernal / Frozen / Void", "tip":"Plasma: +2 per NEW card (max +6) when its Joker activates. Draw effects ready the next scoring play that round. One edition per Joker; Mime never copies editions."})
 	pages.append({"title":"NAMED JOKER VARIANTS","ids":[],"rule":"Every base Joker has four hidden variants. Find them in run offers and packs; the collection shows only base Jokers.","path":"Rare / Epic / Legendary / Mythic unlock at stages 2 / 3 / 4 / 6. Discovery odds rise with stage depth.","tip":"Variants keep their own ability and can also receive an edition. One Joker from each base family may be held at a time."})
-	pages.append({"title":"ENDLESS RUNS","ids":[],"rule":"Win best-of-five stages to keep your build. First to 3 round wins advances. At round 5: round wins decide, then points; exact draws replay the stage.","path":"Stage 2: stronger Crossfire + Rare packs. Stage 3: Twin Trinity. Stage 4: Chaos March + Legendary packs.","tip":"CPU gains +3 per scoring play per stage after the first. Both sides gain +2 per extra stage on extensions or 4+ cards. Saves automatically. Run score is cumulative; losing ends the run."})
+	pages.append({"title":"ENDLESS RUNS","ids":[],"rule":"Win best-of-five stages to keep your build. First to 3 round wins advances. At round 5: round wins decide, then points; exact draws replay the stage.","path":"Stage 2: stronger Double Crossfire + Rare packs. Stage 3: Twin Trinity. Stage 4: Chaos March + Legendary packs.","tip":"CPU gains +3 per scoring play per stage after the first. Both sides gain +2 per extra stage on extensions or 4+ cards. Saves automatically. Run score is cumulative; losing ends the run."})
 	pages.append({"title":"BOSS ROUNDS","ids":[],"rule":"Rounds 3 and 5: complete your own checklist before both players finish their 10 turns. Start new combos; extensions do not count. The CPU has the same goals.","sections":[
-		{"title":"THE TAX COLLECTOR / TWO OBJECTIVES","body":"Score a Monster Set AND a March during this round. A pair counts as a Set. Start both on a clear table; extensions do not count.","color":"ffbf7b"},
+		{"title":"THE TAX COLLECTOR / TWO OBJECTIVES","body":"Score a Monster Set AND a March during this round. A pair or Equal Footing counts as a Set. Start both on a clear table; extensions do not count.","color":"ffbf7b"},
 		{"title":"THE GATEKEEPER / TWO OBJECTIVES","body":"Score a Type Combo AND a Named Team. A Flush counts as a Type Combo; Spider Nest is an easy two-card team.","color":"8ce2d4"},
 		{"title":"THE GLUTTON / THREE OBJECTIVES","body":"Score a Monster Set, an Army AND a Type Combo. Two pairs or a Full House count as an Army.","color":"d0abef"}
 	]})
@@ -1739,21 +1770,21 @@ func guide_pages() -> Array:
 		{"title":"PRISM CORE / ONE CARD CAN BE DIFFERENT","body":"Combine 3 or more different monsters: all but one must share a damage type. That one off-type card is allowed.","color":"8ce2d4"}
 	]})
 	pages.append({"title":"STAGE COMBO REWARDS","ids":[],"rule":"These rewards open as you progress through an endless run. You do not need a special Joker.","sections":[
-		{"title":"STAGE 2 / STRONGER BALANCED CROSSFIRE","body":"Four different monsters, two of each damage type: 45 base points. The same pattern earns 40 before stage 2.","color":"8ce2d4"},
+		{"title":"STAGE 2 / STRONGER DOUBLE CROSSFIRE","body":"Four different monsters, two of each damage type: 45 base points. The same pattern earns 40 before stage 2.","color":"8ce2d4"},
 		{"title":"STAGE 3 / TWIN TRINITY","body":"Three of one monster + three of another: 90 base points. Look for its own illustrated page in this guide.","color":"ffbf7b"},
 		{"title":"STAGE 4 / CHAOS MARCH","body":"Four or more ranks with exactly one gap: 55 base points, then +20 per extra card. See the next pages for examples.","color":"c9a3f1"}
 	]})
 	pages.append({"title":"TWIN TRINITY","ids":[0,0,0,2,2,2],"unlock":3,"rule":"Play THREE copies of one monster and THREE copies of another. Six cards in total.","path":"90 BASE POINTS / uses Pairs & Armies upgrades","tip":"Before stage 3, these same cards form Twin Legions for 65 base points. Twin Trinity itself is exactly six cards."})
 	pages.append({"title":"CHAOS MARCH","ids":[0,2,7,18],"unlock":4,"rank_row":[1,2,3,4,5],"missing_rank":3,"rule":"Play 4 or more different ranks in order, leaving exactly ONE rank out. Damage types can be mixed.","path":"55 BASE POINTS for 4 cards / +20 per extra card / uses March upgrades","tip":"Example: 1 > 2 > skip 3 > 4 > 5. No repeated ranks or second gap. Unlocks at stage 4."})
 	pages.append({"title":"FULL HOUSE","ids":[0,0,0,2,2],"rule":"Exactly three of one monster and two of another. Uses Army upgrades.","path":"FULL HOUSE 45 > TWIN LEGIONS 65 (3+3) / WAR COUNCIL 65 (4+2)", "tip":"Counts as the Pairs / Armies family for Jokers and upgrades."})
-	pages.append({"title":"BALANCED CROSSFIRE","ids":[1,3,0,7],"rule":"Four DIFFERENT monsters: two of one damage type and two of another.","path":"40 BASE POINTS / 45 from stage 2 in endless runs / uses Type Gathering upgrades", "tip":"Add two different monsters of a third damage type to make Triple Crossfire: 75 base. Extending 45 > 75 earns +15 base."})
-	pages.append({"title":"TRIPLE CROSSFIRE","ids":[18,20,6,16,8,17],"rule":"Six DIFFERENT monsters: two of each of THREE damage types. Any three damage types work.","path":"75 BASE POINTS / TYPE COMBO / uses Type Gathering upgrades","tip":"Example: 2 Fire + 2 Energy + 2 Rocket. Add a third type to Balanced Crossfire; keep all four cards already on the table."})
+	pages.append({"title":"DOUBLE CROSSFIRE","ids":[1,3,0,7],"rule":"Four DIFFERENT monsters: two of one damage type and two of another.","path":"40 BASE POINTS / 45 from stage 2 in endless runs / uses Type Gathering upgrades", "tip":"Add two different monsters of a third damage type to make Triple Crossfire: 75 base. Extending 45 > 75 earns +15 base."})
+	pages.append({"title":"TRIPLE CROSSFIRE","ids":[18,20,6,16,8,17],"rule":"Six DIFFERENT monsters: two of each of THREE damage types. Any three damage types work.","path":"75 BASE POINTS / TYPE COMBO / uses Type Gathering upgrades","tip":"Example: 2 Fire + 2 Energy + 2 Rocket. Add a third type to Double Crossfire; keep all four cards already on the table."})
 	pages.append({"title":"HELL'S LADDER","ids":[1,2,5,7],"rule":"A March of 4+ cards with no repeated damage type.","path":"HELL'S LADDER 55 / +25 per added rank / uses March upgrades", "tip":"An ordinary March can become a Ladder. Highest base score wins overlaps."})
 	pages.append({"title":"SPIDER NEST","ids":[21,19],"rule":"Spider Mastermind + Arachnotron. Exactly two cards.","path":"16 BASE POINTS / Named Teams upgrades","tip":"A compact team. Use a break to lead it when the table is blocked."})
 	pages.append({"title":"COVERING FIRE","ids":[15,2],"rule":"One Bullet monster + one Melee monster. Exactly two cards.","path":"10 BASE POINTS / Named Teams upgrades","tip":"Add two new damage types to turn this into Walking Arsenal: 10 > 35 base, earning +12 base."})
 	pages.append({"title":"WALKING ARSENAL","ids":[0,8,2,19],"rule":"Exactly four cards with four different damage types.","path":"35 BASE POINTS / Apocalypse upgrades","tip":"Can grow from Covering Fire. Add the missing fifth type to reach Apocalypse."})
 	pages.append({"title":"HEAVY ESCORT","ids":[8,0,15],"rule":"One strength 6+ monster and two strength 1-2 monsters.","path":"24 BASE POINTS / Named Teams upgrades","tip":"Exactly three cards. Check the number at the bottom of each card."})
-	pages.append({"title":"CROSSFIRE","ids":[21,15,0],"rule":"Exactly two Bullet monsters + one Fire monster.","path":"25 BASE POINTS / Type Gathering upgrades","tip":"Different from Balanced Crossfire: four distinct monsters, two of each type."})
+	pages.append({"title":"FIRING LINE","ids":[21,15,0],"rule":"Exactly two Bullet monsters + one Fire monster.","path":"25 BASE POINTS / Type Gathering upgrades","tip":"Add a different Fire monster for Double Crossfire: two Bullet + two Fire, all four monsters different."})
 	pages.append({"title":"BREAK THE TABLE","ids":[],"rule":"Hold Space to reveal your Jokers and hammer. Click the hammer to smash the table cards and keep your turn.","path":"Once per round for each player. Costs 10 round points, or your remaining round points if fewer.","tip":"Then play a fresh combo. No cards are drawn. The CPU has the same ability and 3D hammer strike."})
 	pages.append({"title":"OVERCHARGE","ids":[0,0,0,0],"rule":"Hold Space and click the lightning bolt. It charges ONLY the cards in your hand right now. Cards drawn or replaced afterwards stay ordinary, even if they're the same monster.","path":"Next NEW combo only. Each charged card adds 50% of its equal share of the base score. All 4 charged in a 60-base combo: +30. Only 2 charged: +15. Round down once; no cap.","tip":"Costs 8 round points, once per round for each player. Extensions get no boost and keep the remaining charge. Your next new combo ends the charge. Other bonuses aren't multiplied."})
 	pages.append({"title":"RELOAD","ids":[],"rule":"Need more options? Hold Space and click Reload to draw two cards. You keep your turn, and the current combo stays on the table.","path":"Costs 8 round points. Once per round for you and once for the CPU. Needs at least two cards left in the stock.","tip":"Reload isn't Draw / Pass: it doesn't clear the table or activate draw-triggered bonuses. You can still play or take another action afterwards."})
@@ -1769,9 +1800,9 @@ func guide_pages() -> Array:
 		"IDENTICAL MONSTERS":"set", "TWO ARMIES":"pairs", "DAMAGE TYPE FLUSHES":"type",
 		"THE DEMON MARCH":"run", "APOCALYPSE":"rainbow", "DOUBLE APOCALYPSE":"rainbow",
 		"TWIN TRINITY":"pairs", "CHAOS MARCH":"run", "FULL HOUSE":"pairs",
-		"BALANCED CROSSFIRE":"type", "TRIPLE CROSSFIRE":"type", "HELL'S LADDER":"run", "SPIDER NEST":"team",
+		"DOUBLE CROSSFIRE":"type", "TRIPLE CROSSFIRE":"type", "HELL'S LADDER":"run", "SPIDER NEST":"team",
 		"COVERING FIRE":"team", "WALKING ARSENAL":"rainbow", "HEAVY ESCORT":"team",
-		"CROSSFIRE":"type", "BUNNY HOP / MARINE DAISY":"run"
+		"FIRING LINE":"type", "BUNNY HOP / MARINE DAISY":"run"
 	}
 	for page in pages:
 		if page.title=="STAGE COMBO REWARDS":
@@ -1887,6 +1918,11 @@ func celebration_pose(index: int, count: int) -> Dictionary:
 		return {"center":center,"tilt":tilt,"scale":scale}
 	var envelope := sin(clampf(t/(reveal_duration()-0.95),0,1)*PI)
 	var phase := t*TAU*1.7+index*0.8
+	for beat in announcement.get("support_events",[]).size():
+		if beat%maxi(1,count)!=index: continue
+		var hit: float=preload("res://scripts/joker_strikes.gd").contact(self,beat)
+		center+=Vector2(sin((banner_age-1.7-beat*JOKER_BEAT-JOKER_HIT)*55)*7,hit*7)*hit
+		tilt+=sin((banner_age-1.7-beat*JOKER_BEAT-JOKER_HIT)*36)*0.08*hit
 	var kind: String = announcement.get("kind", "")
 	if kind=="rainbow":
 		var angle := index*TAU/count+t*TAU*0.65

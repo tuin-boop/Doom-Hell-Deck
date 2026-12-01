@@ -47,7 +47,7 @@ func run() -> void:
 	assert(m.card_pattern(0,pages[titles["TWIN TRINITY"]].ids,"").points==65)
 	m.run.stage = 3
 	assert(m.card_pattern(0,pages[titles["TWIN TRINITY"]].ids,"").points==90)
-	var crossfire: Array = pages[titles["BALANCED CROSSFIRE"]].ids
+	var crossfire: Array = pages[titles["DOUBLE CROSSFIRE"]].ids
 	m.run.stage = 1
 	assert(m.card_pattern(0,crossfire,"").points==40)
 	m.run.stage = 2

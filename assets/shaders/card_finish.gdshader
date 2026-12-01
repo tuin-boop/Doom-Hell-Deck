@@ -2,11 +2,16 @@ shader_type canvas_item;
 render_mode unshaded;
 uniform int finish = 0;
 uniform sampler2D source_art : filter_nearest;
+uniform sampler2D print_art : filter_linear_mipmap;
+uniform bool detailed_print = false;
 uniform vec2 art_pixel_size = vec2(0.015625);
+uniform bool key_blue = false;
 
 vec4 art_sample(vec2 uv) {
 	if (uv.x<0.0 || uv.y<0.0 || uv.x>1.0 || uv.y>1.0) return vec4(0.0);
-	return texture(source_art,uv);
+	vec4 art=detailed_print ? texture(print_art,uv) : texture(source_art,uv);
+	if (key_blue && art.b>0.45 && art.b>max(art.r,art.g)*1.6) return vec4(0.0);
+	return art;
 }
 
 vec3 spectrum(float hue) {
@@ -36,10 +41,16 @@ void fragment() {
 		ink=mix(vec3(0.03,0.06,0.1),vec3(0.54,0.93,0.87),glint);
 		alpha=0.7;
 	} else if (finish==4) {
-		vec4 art=texture(source_art,UV);
-		// Reverse the artwork's light and colour while preserving its silhouette.
+		vec4 art=art_sample(UV);
+		// A slow spectral wipe reveals the original art between Void phases.
 		ink=mix(vec3(1.0)-art.rgb,vec3(0.36,0.85,0.86),0.12);
 		ink=mix(ink,vec3(0.94,0.79,1.0),glint*0.14);
+		float phase=sin(t*0.78);
+		float edge=phase*1.35+0.5;
+		float wave=UV.y+sin(UV.x*13.0+t*1.4)*0.065;
+		float void_amount=smoothstep(wave-0.13,wave+0.13,edge);
+		float seam=(1.0-abs(void_amount*2.0-1.0))*0.32;
+		ink=mix(art.rgb,ink,void_amount)+vec3(0.25,0.12,0.45)*seam;
 		alpha=art.a;
 	} else if (finish==5) {
 		float edge=pow(abs(p.x-0.5)*2.0,5.0);
@@ -53,7 +64,7 @@ void fragment() {
 		ink=mix(vec3(0.03,0.02,0.04),vec3(0.96,0.16,0.22),cross);
 		alpha=0.32+cross*0.52;
 	} else if (finish==7) {
-		vec4 art=texture(source_art,UV);
+		vec4 art=art_sample(UV);
 		float gray=dot(art.rgb,vec3(0.3,0.59,0.11));
 		ink=mix(vec3(gray),art.rgb,0.16)*0.57;
 		alpha=art.a*0.65;

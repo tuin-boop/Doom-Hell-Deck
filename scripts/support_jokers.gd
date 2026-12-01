@@ -1,6 +1,12 @@
 extends RefCounted
 const Editions = preload("res://scripts/joker_editions.gd")
 const HELMET_TEXTURE = preload("res://assets/jokers/helmet_doomguy.tres")
+const TERMINATOR_TEXTURE = preload("res://assets/jokers/terminator.tres")
+const HELMET_ORIGINAL = preload("res://assets/jokers/helmet_doomguy/0.png")
+const TERMINATOR_ORIGINAL = preload("res://assets/jokers/terminator.png")
+const PARTY_TEXTURE = preload("res://assets/jokers/party_mastermind.tres")
+const PARTY_ORIGINAL = preload("res://assets/jokers/party_mastermind.png")
+var skin_preview := -1
 var editions := [{},{}]
 var edition_levels := [{},{}]
 const MAX_EDITION_LEVEL := 4
@@ -283,11 +289,11 @@ const DATA := [
 	["helmet_doomguy", "ELITE HELMET DOOMGUY", "Hold Your Ground: +8 when you start a new combo while behind in round points. When its ability activates after you change combo type: +5."],
 	["helmet_doomguy", "EXALTED HELMET DOOMGUY", "Hold Your Ground: +8 when you start a new combo while behind in round points. When its ability activates while behind in round points: +8."],
 	["helmet_doomguy", "ETERNAL HELMET DOOMGUY", "Hold Your Ground: +8 when you start a new combo while behind in round points. When its ability activates with at least 3 new cards: +12."],
-	["wolf_jester", "WOLF JESTER", "Crossfire: +14 when you play at least 3 Bullet monsters in one valid play."],
-	["wolf_jester", "VETERAN WOLF JESTER", "Crossfire: +14 when you play at least 3 Bullet monsters in one valid play. When its ability activates on an extension: +3."],
-	["wolf_jester", "ELITE WOLF JESTER", "Crossfire: +14 when you play at least 3 Bullet monsters in one valid play. When its ability activates after you change combo type: +5."],
-	["wolf_jester", "EXALTED WOLF JESTER", "Crossfire: +14 when you play at least 3 Bullet monsters in one valid play. When its ability activates while behind in round points: +8."],
-	["wolf_jester", "ETERNAL WOLF JESTER", "Crossfire: +14 when you play at least 3 Bullet monsters in one valid play. When its ability activates with at least 3 new cards: +12."],
+	["wolf_jester", "WOLF JESTER", "Bullet storm: +14 when you play at least 3 Bullet monsters in one valid play."],
+	["wolf_jester", "VETERAN WOLF JESTER", "Bullet storm: +14 when you play at least 3 Bullet monsters in one valid play. When its ability activates on an extension: +3."],
+	["wolf_jester", "ELITE WOLF JESTER", "Bullet storm: +14 when you play at least 3 Bullet monsters in one valid play. When its ability activates after you change combo type: +5."],
+	["wolf_jester", "EXALTED WOLF JESTER", "Bullet storm: +14 when you play at least 3 Bullet monsters in one valid play. When its ability activates while behind in round points: +8."],
+	["wolf_jester", "ETERNAL WOLF JESTER", "Bullet storm: +14 when you play at least 3 Bullet monsters in one valid play. When its ability activates with at least 3 new cards: +12."],
 	["vr_carmack", "VR CARMACK", "New Perspective: +12 when you change combo type from your previous scoring play this round and play at least one Energy monster. No bonus on your first scoring play."],
 	["vr_carmack", "VETERAN VR CARMACK", "New Perspective: +12 when you change combo type from your previous scoring play this round and play at least one Energy monster. No bonus on your first scoring play. When its ability activates on an extension: +3."],
 	["vr_carmack", "ELITE VR CARMACK", "New Perspective: +12 when you change combo type from your previous scoring play this round and play at least one Energy monster. No bonus on your first scoring play. When its ability activates after you change combo type: +5."],
@@ -312,7 +318,12 @@ const DATA := [
 	["baby_doomguy", "VETERAN BABY DOOMGUY", "Baby Steps: +12 when you play at least two new monsters, all with printed values of 1 or 2. Romero does not count. When its ability activates on an extension: +3."],
 	["baby_doomguy", "ELITE BABY DOOMGUY", "Baby Steps: +12 when you play at least two new monsters, all with printed values of 1 or 2. Romero does not count. When its ability activates after you change combo type: +5."],
 	["baby_doomguy", "EXALTED BABY DOOMGUY", "Baby Steps: +12 when you play at least two new monsters, all with printed values of 1 or 2. Romero does not count. When its ability activates while behind in round points: +8."],
-	["baby_doomguy", "ETERNAL BABY DOOMGUY", "Baby Steps: +12 when you play at least two new monsters, all with printed values of 1 or 2. Romero does not count. When its ability activates with at least 3 new cards: +12."]
+	["baby_doomguy", "ETERNAL BABY DOOMGUY", "Baby Steps: +12 when you play at least two new monsters, all with printed values of 1 or 2. Romero does not count. When its ability activates with at least 3 new cards: +12."],
+	["terminator", "TERMINATOR", "Target Acquired: +12 when you start a new combo containing both Bullet and Rocket cards. Extensions do not trigger it."],
+	["terminator", "VETERAN TERMINATOR", "Target Acquired: +12 when you start a new combo containing both Bullet and Rocket cards. Extensions do not trigger it. When its ability activates on a new combo: +3."],
+	["terminator", "ELITE TERMINATOR", "Target Acquired: +12 when you start a new combo containing both Bullet and Rocket cards. Extensions do not trigger it. When its ability activates after you change combo type: +5."],
+	["terminator", "EXALTED TERMINATOR", "Target Acquired: +12 when you start a new combo containing both Bullet and Rocket cards. Extensions do not trigger it. When its ability activates while behind in round points: +8."],
+	["terminator", "ETERNAL TERMINATOR", "Target Acquired: +12 when you start a new combo containing both Bullet and Rocket cards. Extensions do not trigger it. When its ability activates with at least 3 new cards: +12."]
 ]
 # Decorative themes only; colours do not encode rarity or scoring rules.
 const THEMES := [
@@ -352,6 +363,7 @@ const THEMES := [
 ]
 
 func card_theme(id: int) -> Array:
+	if base_id(id)==290: return ["202b30","ed7978","grid"]
 	var theme: Array = ["173b32","ddedaa","grid"] if base_id(id) in [56,57,260,265,270,275,280,285] else THEMES[base_id(id)]
 	if base_id(id)==275: theme = ["3b3520","e9c776","chevrons"]
 	if base_id(id)==270: theme = ["23351d","b5e879","rings"]
@@ -439,6 +451,7 @@ func has(owner: int, id: int) -> bool:
 	return false
 
 func begin_round() -> void:
+	pulses = [{},{}]
 	reminder_age = 0.0
 	last_table_family = ""
 	drained = [{},{}]
@@ -455,9 +468,9 @@ func begin_round() -> void:
 		s.campfire_ready = false
 
 var draft_age := 0.0
-const VARIANT_BASE := {50: 2, 51: 2, 52: 22, 53: 22, 54: 28, 55: 28, 58: 0, 59: 0, 60: 0, 61: 0, 62: 1, 63: 1, 64: 1, 65: 1, 66: 2, 67: 2, 68: 3, 69: 3, 70: 3, 71: 3, 72: 4, 73: 4, 74: 4, 75: 4, 76: 5, 77: 5, 78: 5, 79: 5, 80: 6, 81: 6, 82: 6, 83: 6, 84: 7, 85: 7, 86: 7, 87: 7, 88: 8, 89: 8, 90: 8, 91: 8, 92: 9, 93: 9, 94: 9, 95: 9, 96: 10, 97: 10, 98: 10, 99: 10, 100: 11, 101: 11, 102: 11, 103: 11, 104: 12, 105: 12, 106: 12, 107: 12, 108: 13, 109: 13, 110: 13, 111: 13, 112: 14, 113: 14, 114: 14, 115: 14, 116: 15, 117: 15, 118: 15, 119: 15, 120: 16, 121: 16, 122: 16, 123: 16, 124: 17, 125: 17, 126: 17, 127: 17, 128: 18, 129: 18, 130: 18, 131: 18, 132: 19, 133: 19, 134: 19, 135: 19, 136: 20, 137: 20, 138: 20, 139: 20, 140: 21, 141: 21, 142: 21, 143: 21, 144: 22, 145: 22, 146: 23, 147: 23, 148: 23, 149: 23, 150: 24, 151: 24, 152: 24, 153: 24, 154: 25, 155: 25, 156: 25, 157: 25, 158: 26, 159: 26, 160: 26, 161: 26, 162: 27, 163: 27, 164: 27, 165: 27, 166: 28, 167: 28, 168: 29, 169: 29, 170: 29, 171: 29, 172: 30, 173: 30, 174: 30, 175: 30, 176: 31, 177: 31, 178: 31, 179: 31, 180: 32, 181: 32, 182: 32, 183: 32, 184: 33, 185: 33, 186: 33, 187: 33, 188: 34, 189: 34, 190: 34, 191: 34, 192: 35, 193: 35, 194: 35, 195: 35, 196: 36, 197: 36, 198: 36, 199: 36, 200: 37, 201: 37, 202: 37, 203: 37, 204: 38, 205: 38, 206: 38, 207: 38, 208: 39, 209: 39, 210: 39, 211: 39, 212: 40, 213: 40, 214: 40, 215: 40, 216: 41, 217: 41, 218: 41, 219: 41, 220: 42, 221: 42, 222: 42, 223: 42, 224: 43, 225: 43, 226: 43, 227: 43, 228: 44, 229: 44, 230: 44, 231: 44, 232: 45, 233: 45, 234: 45, 235: 45, 236: 46, 237: 46, 238: 46, 239: 46, 240: 47, 241: 47, 242: 47, 243: 47, 244: 48, 245: 48, 246: 48, 247: 48, 248: 49, 249: 49, 250: 49, 251: 49, 252: 56, 253: 56, 254: 56, 255: 56, 256: 57, 257: 57, 258: 57, 259: 57, 261: 260, 262: 260, 263: 260, 264: 260, 266: 265, 267: 265, 268: 265, 269: 265, 271: 270, 272: 270, 273: 270, 274: 270, 276: 275, 277: 275, 278: 275, 279: 275, 281: 280, 282: 280, 283: 280, 284: 280, 286: 285, 287: 285, 288: 285, 289: 285}
-const VARIANT_TIER := {50: 1, 51: 3, 52: 1, 53: 3, 54: 1, 55: 3, 58: 1, 59: 2, 60: 3, 61: 4, 62: 1, 63: 2, 64: 3, 65: 4, 66: 2, 67: 4, 68: 1, 69: 2, 70: 3, 71: 4, 72: 1, 73: 2, 74: 3, 75: 4, 76: 1, 77: 2, 78: 3, 79: 4, 80: 1, 81: 2, 82: 3, 83: 4, 84: 1, 85: 2, 86: 3, 87: 4, 88: 1, 89: 2, 90: 3, 91: 4, 92: 1, 93: 2, 94: 3, 95: 4, 96: 1, 97: 2, 98: 3, 99: 4, 100: 1, 101: 2, 102: 3, 103: 4, 104: 1, 105: 2, 106: 3, 107: 4, 108: 1, 109: 2, 110: 3, 111: 4, 112: 1, 113: 2, 114: 3, 115: 4, 116: 1, 117: 2, 118: 3, 119: 4, 120: 1, 121: 2, 122: 3, 123: 4, 124: 1, 125: 2, 126: 3, 127: 4, 128: 1, 129: 2, 130: 3, 131: 4, 132: 1, 133: 2, 134: 3, 135: 4, 136: 1, 137: 2, 138: 3, 139: 4, 140: 1, 141: 2, 142: 3, 143: 4, 144: 2, 145: 4, 146: 1, 147: 2, 148: 3, 149: 4, 150: 1, 151: 2, 152: 3, 153: 4, 154: 1, 155: 2, 156: 3, 157: 4, 158: 1, 159: 2, 160: 3, 161: 4, 162: 1, 163: 2, 164: 3, 165: 4, 166: 2, 167: 4, 168: 1, 169: 2, 170: 3, 171: 4, 172: 1, 173: 2, 174: 3, 175: 4, 176: 1, 177: 2, 178: 3, 179: 4, 180: 1, 181: 2, 182: 3, 183: 4, 184: 1, 185: 2, 186: 3, 187: 4, 188: 1, 189: 2, 190: 3, 191: 4, 192: 1, 193: 2, 194: 3, 195: 4, 196: 1, 197: 2, 198: 3, 199: 4, 200: 1, 201: 2, 202: 3, 203: 4, 204: 1, 205: 2, 206: 3, 207: 4, 208: 1, 209: 2, 210: 3, 211: 4, 212: 1, 213: 2, 214: 3, 215: 4, 216: 1, 217: 2, 218: 3, 219: 4, 220: 1, 221: 2, 222: 3, 223: 4, 224: 1, 225: 2, 226: 3, 227: 4, 228: 1, 229: 2, 230: 3, 231: 4, 232: 1, 233: 2, 234: 3, 235: 4, 236: 1, 237: 2, 238: 3, 239: 4, 240: 1, 241: 2, 242: 3, 243: 4, 244: 1, 245: 2, 246: 3, 247: 4, 248: 1, 249: 2, 250: 3, 251: 4, 252: 1, 253: 2, 254: 3, 255: 4, 256: 1, 257: 2, 258: 3, 259: 4, 261: 1, 262: 2, 263: 3, 264: 4, 266: 1, 267: 2, 268: 3, 269: 4, 271: 1, 272: 2, 273: 3, 274: 4, 276: 1, 277: 2, 278: 3, 279: 4, 281: 1, 282: 2, 283: 3, 284: 4, 286: 1, 287: 2, 288: 3, 289: 4}
-const BASE_IDS := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 56, 57, 260, 265, 270, 275, 280, 285]
+const VARIANT_BASE := {50: 2, 51: 2, 52: 22, 53: 22, 54: 28, 55: 28, 58: 0, 59: 0, 60: 0, 61: 0, 62: 1, 63: 1, 64: 1, 65: 1, 66: 2, 67: 2, 68: 3, 69: 3, 70: 3, 71: 3, 72: 4, 73: 4, 74: 4, 75: 4, 76: 5, 77: 5, 78: 5, 79: 5, 80: 6, 81: 6, 82: 6, 83: 6, 84: 7, 85: 7, 86: 7, 87: 7, 88: 8, 89: 8, 90: 8, 91: 8, 92: 9, 93: 9, 94: 9, 95: 9, 96: 10, 97: 10, 98: 10, 99: 10, 100: 11, 101: 11, 102: 11, 103: 11, 104: 12, 105: 12, 106: 12, 107: 12, 108: 13, 109: 13, 110: 13, 111: 13, 112: 14, 113: 14, 114: 14, 115: 14, 116: 15, 117: 15, 118: 15, 119: 15, 120: 16, 121: 16, 122: 16, 123: 16, 124: 17, 125: 17, 126: 17, 127: 17, 128: 18, 129: 18, 130: 18, 131: 18, 132: 19, 133: 19, 134: 19, 135: 19, 136: 20, 137: 20, 138: 20, 139: 20, 140: 21, 141: 21, 142: 21, 143: 21, 144: 22, 145: 22, 146: 23, 147: 23, 148: 23, 149: 23, 150: 24, 151: 24, 152: 24, 153: 24, 154: 25, 155: 25, 156: 25, 157: 25, 158: 26, 159: 26, 160: 26, 161: 26, 162: 27, 163: 27, 164: 27, 165: 27, 166: 28, 167: 28, 168: 29, 169: 29, 170: 29, 171: 29, 172: 30, 173: 30, 174: 30, 175: 30, 176: 31, 177: 31, 178: 31, 179: 31, 180: 32, 181: 32, 182: 32, 183: 32, 184: 33, 185: 33, 186: 33, 187: 33, 188: 34, 189: 34, 190: 34, 191: 34, 192: 35, 193: 35, 194: 35, 195: 35, 196: 36, 197: 36, 198: 36, 199: 36, 200: 37, 201: 37, 202: 37, 203: 37, 204: 38, 205: 38, 206: 38, 207: 38, 208: 39, 209: 39, 210: 39, 211: 39, 212: 40, 213: 40, 214: 40, 215: 40, 216: 41, 217: 41, 218: 41, 219: 41, 220: 42, 221: 42, 222: 42, 223: 42, 224: 43, 225: 43, 226: 43, 227: 43, 228: 44, 229: 44, 230: 44, 231: 44, 232: 45, 233: 45, 234: 45, 235: 45, 236: 46, 237: 46, 238: 46, 239: 46, 240: 47, 241: 47, 242: 47, 243: 47, 244: 48, 245: 48, 246: 48, 247: 48, 248: 49, 249: 49, 250: 49, 251: 49, 252: 56, 253: 56, 254: 56, 255: 56, 256: 57, 257: 57, 258: 57, 259: 57, 261: 260, 262: 260, 263: 260, 264: 260, 266: 265, 267: 265, 268: 265, 269: 265, 271: 270, 272: 270, 273: 270, 274: 270, 276: 275, 277: 275, 278: 275, 279: 275, 281: 280, 282: 280, 283: 280, 284: 280, 286: 285, 287: 285, 288: 285, 289: 285, 291: 290, 292: 290, 293: 290, 294: 290}
+const VARIANT_TIER := {50: 1, 51: 3, 52: 1, 53: 3, 54: 1, 55: 3, 58: 1, 59: 2, 60: 3, 61: 4, 62: 1, 63: 2, 64: 3, 65: 4, 66: 2, 67: 4, 68: 1, 69: 2, 70: 3, 71: 4, 72: 1, 73: 2, 74: 3, 75: 4, 76: 1, 77: 2, 78: 3, 79: 4, 80: 1, 81: 2, 82: 3, 83: 4, 84: 1, 85: 2, 86: 3, 87: 4, 88: 1, 89: 2, 90: 3, 91: 4, 92: 1, 93: 2, 94: 3, 95: 4, 96: 1, 97: 2, 98: 3, 99: 4, 100: 1, 101: 2, 102: 3, 103: 4, 104: 1, 105: 2, 106: 3, 107: 4, 108: 1, 109: 2, 110: 3, 111: 4, 112: 1, 113: 2, 114: 3, 115: 4, 116: 1, 117: 2, 118: 3, 119: 4, 120: 1, 121: 2, 122: 3, 123: 4, 124: 1, 125: 2, 126: 3, 127: 4, 128: 1, 129: 2, 130: 3, 131: 4, 132: 1, 133: 2, 134: 3, 135: 4, 136: 1, 137: 2, 138: 3, 139: 4, 140: 1, 141: 2, 142: 3, 143: 4, 144: 2, 145: 4, 146: 1, 147: 2, 148: 3, 149: 4, 150: 1, 151: 2, 152: 3, 153: 4, 154: 1, 155: 2, 156: 3, 157: 4, 158: 1, 159: 2, 160: 3, 161: 4, 162: 1, 163: 2, 164: 3, 165: 4, 166: 2, 167: 4, 168: 1, 169: 2, 170: 3, 171: 4, 172: 1, 173: 2, 174: 3, 175: 4, 176: 1, 177: 2, 178: 3, 179: 4, 180: 1, 181: 2, 182: 3, 183: 4, 184: 1, 185: 2, 186: 3, 187: 4, 188: 1, 189: 2, 190: 3, 191: 4, 192: 1, 193: 2, 194: 3, 195: 4, 196: 1, 197: 2, 198: 3, 199: 4, 200: 1, 201: 2, 202: 3, 203: 4, 204: 1, 205: 2, 206: 3, 207: 4, 208: 1, 209: 2, 210: 3, 211: 4, 212: 1, 213: 2, 214: 3, 215: 4, 216: 1, 217: 2, 218: 3, 219: 4, 220: 1, 221: 2, 222: 3, 223: 4, 224: 1, 225: 2, 226: 3, 227: 4, 228: 1, 229: 2, 230: 3, 231: 4, 232: 1, 233: 2, 234: 3, 235: 4, 236: 1, 237: 2, 238: 3, 239: 4, 240: 1, 241: 2, 242: 3, 243: 4, 244: 1, 245: 2, 246: 3, 247: 4, 248: 1, 249: 2, 250: 3, 251: 4, 252: 1, 253: 2, 254: 3, 255: 4, 256: 1, 257: 2, 258: 3, 259: 4, 261: 1, 262: 2, 263: 3, 264: 4, 266: 1, 267: 2, 268: 3, 269: 4, 271: 1, 272: 2, 273: 3, 274: 4, 276: 1, 277: 2, 278: 3, 279: 4, 281: 1, 282: 2, 283: 3, 284: 4, 286: 1, 287: 2, 288: 3, 289: 4, 291: 1, 292: 2, 293: 3, 294: 4}
+const BASE_IDS := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 56, 57, 260, 265, 270, 275, 280, 285, 290]
 const LEGENDARY := [51,53,55]
 func base_id(id: int) -> int:
 	return int(VARIANT_BASE.get(id,id))
@@ -472,6 +485,9 @@ func held_effect(owner: int, id: int) -> int:
 		if effect_id(held)==id: return held
 	return id
 func available(m, id: int) -> bool:
+	if base_id(id) in [57,290]:
+		m.profile.ensure_loaded()
+		if not base_id(id) in m.profile.purchased_jokers: return false
 	return not VARIANT_BASE.has(id) or (m.run.enabled and m.run.stage >= [0,2,3,4,6][VARIANT_TIER[id]])
 func variant_chance(stage: int) -> float:
 	return clampf(0.02*float(stage-1),0.0,0.25)
@@ -485,12 +501,12 @@ func discover_variant(m, owner: int, base: int) -> int:
 func variant_bonus(id: int, c: Dictionary) -> int:
 	if id<58: return 0
 	match int(VARIANT_TIER.get(id,0)):
-		1: return 3 if (not c.extension if base_id(id) in [24,39,57] else c.extension) else 0
+		1: return 3 if (not c.extension if base_id(id) in [24,39,57,290] else c.extension) else 0
 		2: return 5 if (c.behind if base_id(id)==20 else c.changed) else 0
 		3: return 8 if c.behind else 0
 		4: return 12 if (c.count==1 if base_id(id) in [21,56] else c.count==2 if base_id(id) in [13,24,36] else c.count>=3) else 0
 	return 0
-const RARE := [280,50,52,54,6,12,15,17,18,24,36,40,47,48,49]
+const RARE := [290,280,50,52,54,6,12,15,17,18,24,36,40,47,48,49]
 const UNCOMMON := [275,270,265,260,57,1,5,7,9,10,11,14,16,19,21,22,23,26,27,28,31,32,33,41,42,45,46]
 func rarity(id: int) -> String:
 	if VARIANT_TIER.has(id): return ["","RARE","EPIC","LEGENDARY","MYTHIC"][VARIANT_TIER[id]]
@@ -561,6 +577,7 @@ func enhancement(m, owner: int, id: int) -> String:
 
 func fixed_bonus(id: int, c: Dictionary) -> int:
 	match id:
+		290: return 12 if not c.get("extension",false) and c.get("bullet",0)>0 and c.get("rocket",false) else 0
 		285: return 12 if c.count>=2 and c.get("harvest",0)==c.count else 0
 		275: return 10 if c.get("harvest",0)>=2 else 0
 		270: return 12 if c.get("fire",0)>0 and c.get("energy",false) else 0
@@ -634,6 +651,7 @@ func score(m, owner: int, ids: Array, combo: Dictionary, extension: bool, commit
 	for monster in ids: played_types[m.card_data(monster).type] = true
 	context.types = played_types.size()
 	context.energy = played_types.has("ENERGY")
+	context.rocket = played_types.has("ROCKET")
 	var drain_id := -1
 	for i in ids.size():
 		var id: int = ids[i]
@@ -770,6 +788,12 @@ func portrait_pose(id: int, time: float, width: float) -> Transform2D:
 	var offset := Vector2(sin(time*57.0)+sin(time*83.0)*0.45,cos(time*67.0)*0.65)*width*0.018
 	return Transform2D(sin(time*49.0)*0.045,offset)
 
+func scoring_pulse(m, owner: int, id: int) -> float:
+	if owner<0: return 0.0
+	var elapsed: float=m.age-float(pulses[owner].get(id,-99))
+	var pulse: float=1.0-elapsed/0.8 if elapsed>=0 and elapsed<0.8 else 0.0
+	return clampf(maxf(pulse,preload("res://scripts/game_feel.gd").impact(m,owner,id)),0.0,1.3)
+
 func card(g, m, id: int, rect: Rect2, owner := -1, interactive := true, edition_override := -1, level_override := -1) -> void:
 	var edition: int = edition_override if edition_override>=0 else (edition_of(owner,id) if owner>=0 else int(offer_editions.get(id,0)) if pending else 0)
 	var mouse: Vector2 = g.get_global_mouse_position()
@@ -783,11 +807,11 @@ func card(g, m, id: int, rect: Rect2, owner := -1, interactive := true, edition_
 			var footer_height: float=(82.0 if rect.size.y>=230 else 58.0) if edition>0 else (48.0 if status!="" else 30.0)
 			guide_links.append(Rect2(rect.position+Vector2(7,rect.size.y-footer_height-24),Vector2(rect.size.x-14,24)))
 		return
-	var pulse := 0.0
-	if owner>=0: pulse = maxf(0,1-(m.age-float(pulses[owner].get(id,-99)))/0.8)
-	var center := rect.get_center()+Vector2(local.x*7 if hover else 0,0)
+	var pulse := scoring_pulse(m,owner,id)
+	var center := rect.get_center()+Vector2(local.x*7 if hover else 0,-pulse*4)
 	# A light cursor skew is the first-frame fallback before the full face is ready.
 	var card_transform := preload("res://scripts/card_tilt.gd").pose(center,local.x,hover,0.0,g.clock,id+rect.position.x*0.01,local.y)
+	card_transform=card_transform.scaled_local(Vector2.ONE*(1+pulse*0.055))
 	g.draw_set_transform_matrix(card_transform)
 	var bounds := Rect2(-rect.size/2,rect.size)
 	for depth in range(5,0,-1):
@@ -844,15 +868,20 @@ func card(g, m, id: int, rect: Rect2, owner := -1, interactive := true, edition_
 		g.draw_rect(Rect2(point,Vector2.ONE*(2 if rect.size.x<100 else 3)),Color(tint,brightness))
 	var art_id: int = {47:6,48:14,49:16,50:2,51:2,52:22,53:22,54:28,55:28}.get(base_id(id),base_id(id))
 	var path: String = "res://assets/jokers/"+DATA[art_id][0]+".png"
-	if base_id(id)==57: art[id] = HELMET_TEXTURE
+	var animated_skin: bool=base_id(id) in [31,57,290] and (m.profile.skin_enabled(base_id(id)) or skin_preview==base_id(id))
+	if base_id(id)==57: art[id] = HELMET_TEXTURE if animated_skin else HELMET_ORIGINAL
+	if base_id(id)==290: art[id] = TERMINATOR_TEXTURE if animated_skin else TERMINATOR_ORIGINAL
+	if base_id(id)==31: art[id] = PARTY_TEXTURE if animated_skin else PARTY_ORIGINAL
 	if base_id(id)==25 and not art.has(id) and not g.art.textures.get("AMMO",[]).is_empty(): art[id] = g.art.textures["AMMO"][0]
 	if not art.has(id): art[id] = load(path) if ResourceLoader.exists(path) else null
 	if art[id]!=null:
 		var tex: Texture2D = art[id]
-		tex=g.card_finish.outline(tex)
-		if edition==8: tex=g.card_finish.portrait(tex)
+		var detailed_print: bool=base_id(id) in [37,38,290]
+		if not detailed_print: tex=g.card_finish.helmet(tex) if animated_skin and base_id(id)==57 else g.card_finish.animated_portrait(tex) if animated_skin else g.card_finish.outline(tex)
+		if edition==8: tex=g.card_finish.portrait(tex,false,detailed_print)
 		var spent: bool=owner>=0 and ((effect_id(id)==20 and stats[owner].get("coffee_used",false)) or (effect_id(id)==24 and stats[owner].get("glitch_used",false)))
-		if spent: tex=g.card_finish.portrait(tex,true)
+		if spent: tex=g.card_finish.portrait(tex,true,detailed_print)
+		if detailed_print: tex=g.card_finish.smooth_print(tex)
 		var size := tex.get_size()
 		size *= minf(portrait_area.size.x/size.x,portrait_area.size.y/size.y)*0.85
 		var dance := Transform2D(sin(time*7)*0.07,Vector2(sin(time*5)*3,-absf(sin(time*7))*7)) if hover else Transform2D.IDENTITY
@@ -936,6 +965,7 @@ func tooltip_sections(id: int, owner: int, edition: int) -> Array:
 		56:"Extend an opponent-started combo with exactly 1 card: +10 points."
 	}.get(id,DATA[id][2])
 	var result: Array = [{"text":ability,"color":Color("e5ebdf")}]
+	if base_id(id) in [57,290]: result.append({"text":"Permanent unlock: %d coins in the Unlock Shop. Once bought, either player can find it in packs and shops."%(5 if base_id(id)==57 else 10),"color":Color("ffda68")})
 	if id>=58 and VARIANT_BASE.has(id):
 		result[0].text = DATA[base_id(id)][2]
 		var special: String = DATA[id][2].trim_prefix(DATA[base_id(id)][2]+" ")

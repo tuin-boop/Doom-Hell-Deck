@@ -2,7 +2,7 @@ extends RefCounted
 # Suits are readable aliases for the five existing damage types, not a new rule.
 const ORDER := ["BULLET","FIRE","ROCKET","MELEE","ENERGY"]
 const NAMES := {"BULLET":"SPADES","FIRE":"HEARTS","ROCKET":"DIAMONDS","MELEE":"CLUBS","ENERGY":"STARS"}
-const INKS := {"BULLET":Color("25322e"),"FIRE":Color("ae332c"),"ROCKET":Color("a23e27"),"MELEE":Color("25322e"),"ENERGY":Color("1d6275")}
+const INKS := {"BULLET":Color("805711"),"FIRE":Color("ae332c"),"ROCKET":Color("71399b"),"MELEE":Color("28663b"),"ENERGY":Color("1d6275")}
 const PIXELS := {
 	"FIRE":["0100010","1110111","1111111","1111111","0111110","0011100","0001000"],
 	"ROCKET":["0001000","0011100","0111110","1111111","0111110","0011100","0001000"],

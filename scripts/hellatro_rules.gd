@@ -1,10 +1,10 @@
 extends RefCounted
 const BOSSES := [
-	{"name":"THE TAX COLLECTOR","goals":["set","run"],"rule":"Start a Monster Set and a March on clear tables this round. Each missing objective costs 15% of your round score (max 30%)."},
+	{"name":"THE TAX COLLECTOR","goals":["set","run"],"rule":"Start a Set (matching monsters or Equal Footing) and a March on clear tables this round. Each missing objective costs 15% of your round score (max 30%)."},
 	{"name":"THE GATEKEEPER","goals":["type","team"],"rule":"Start a Type Combo and a Named Team on clear tables this round. Each missing objective costs 15% of your round score (max 30%)."},
-	{"name":"THE GLUTTON","goals":["set","pairs","type"],"rule":"Start a Monster Set, an Army and a Type Combo on clear tables this round. Each missing objective costs 10% of your round score (max 30%)."}
+	{"name":"THE GLUTTON","goals":["set","pairs","type"],"rule":"Start a Set, an Army and a Type Combo on clear tables this round. Each missing objective costs 10% of your round score (max 30%)."}
 ]
-const GOAL_NAMES := {"set":"MONSTER SET","run":"MARCH","type":"TYPE COMBO","team":"NAMED TEAM","pairs":"ARMY"}
+const GOAL_NAMES := {"set":"SET","run":"MARCH","type":"TYPE COMBO","team":"NAMED TEAM","pairs":"ARMY"}
 static func boss_loss(_boss: int, _gain: int, _count: int, _extension: bool, _repeated: bool) -> int:
 	# Bosses now settle once at round end, never on individual plays.
 	return 0
@@ -43,7 +43,7 @@ static func special_pattern(m, owner: int, ids: Array, required_kind: String, ca
 		if hopping: candidates.append({"rule_joker":280,"name":"BUNNY HOP","kind":"run","points":20+20*(ids.size()-3)})
 	if m.run.enabled:
 		if m.run.stage>=2 and ids.size()==4 and counts.size()==4 and types.size()==2 and types.values().min()==2:
-			candidates.append({"name":"BALANCED CROSSFIRE","kind":"type","points":45})
+			candidates.append({"name":"DOUBLE CROSSFIRE","kind":"type","points":45})
 		if m.run.stage>=3 and ids.size()==6 and copies.size()==2 and copies.values().min()==3:
 			candidates.append({"name":"TWIN TRINITY","kind":"pairs","points":90})
 		if m.run.stage>=4 and ids.size()>=4 and counts.size()==ids.size():

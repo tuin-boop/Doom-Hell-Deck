@@ -66,7 +66,7 @@ func run() -> void:
 	for cue in m.sound_cues:
 		if cue.key in ["BL_card1","BL_card3"]:
 			assert(cue.volume>=0 and cue.delay>=m.PLACE_TRAVEL,"Card flaps must be audible and timed to landing")
-	assert(m.sound_cues.filter(func(c): return c.key in ["BL_multhit1","BL_multhit2"]).size()==5)
+	assert(m.sound_cues.filter(func(c): return c.key in ["BL_multhit1","BL_multhit2"]).size()==5+m.announcement.support_events.size())
 	var cpu=load("res://scripts/hell_meld.gd").new()
 	cpu.next_round()
 	cpu.run.enabled=true

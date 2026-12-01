@@ -20,6 +20,7 @@ func award_chips(owner: int,combo: Dictionary) -> int:
 	return amount
 var funded_round := 0
 var offers: Array = []
+var reservations: Array = [{},{}]
 var rerolls := 0
 var packs_bought: Array = []
 var pack_kind := -1
@@ -66,6 +67,9 @@ var upgrade_target := -1
 var replace_warning := false
 var upgrade_flash := 0.0
 var upgraded_id := -1
+var upgrade_before_edition:=0
+var upgrade_before_level:=0
+var funding_serial:=0
 var message := ""
 var recap_open := false
 var recorded := false
@@ -82,6 +86,7 @@ func reset() -> void:
 	active = false
 	preview_pack = -1
 	credits = [0,0]
+	reservations = [{},{}]
 	combo_chips = [0,0]
 	funded_round = 0
 	recap_open = false
@@ -95,11 +100,42 @@ func price(m, id: int, edition: int) -> int:
 func sale_price(m, id: int, owner: int) -> int:
 	if m.support.VARIANT_TIER.has(id): return [0,4,5,6,8][m.support.VARIANT_TIER[id]]+(1 if m.support.edition_of(owner,id)>0 else 0)
 	return (6 if id in m.support.LEGENDARY else 4 if id in m.support.RARE else (3 if id in m.support.UNCOMMON else 2))+(1 if m.support.edition_of(owner,id)>0 else 0)
+func is_reserved(owner: int,item: Dictionary) -> bool:
+	return not reservations[owner].is_empty() and reservations[owner].id==item.id and reservations[owner].edition==item.edition and not item.get("sold",false)
+
+func reserve(m,index: int) -> bool:
+	if not active or pack_kind>=0 or index<0 or index>=offers.size(): return false
+	var item: Dictionary=offers[index]
+	if item.sold or m.support.owned_family(0,item.id): return false
+	if is_reserved(0,item):
+		reservations[0]={}
+		message="Reservation released. This Joker can leave with the next refresh."
+	else:
+		reservations[0]=item.duplicate(true)
+		message="Reserved "+m.support.DATA[item.id][1]+" for %d chips. It stays until you buy or release it." % item.price
+	return true
+
 func make_offers(m, owner: int) -> Array:
 	var result: Array = []
+	var held: Dictionary=reservations[owner]
+	if not held.is_empty() and m.support.owned_family(owner,held.id):
+		reservations[owner]={}
+		held={}
+	if not held.is_empty(): result.append(held.duplicate(true))
 	for id in m.support.draft_offers(m,owner):
+		if result.size()>=3: break
+		if not held.is_empty() and m.support.base_id(id)==m.support.base_id(held.id): continue
 		var edition := Editions.roll(m.random)
 		result.append({"id":id,"edition":edition,"price":price(m,id,edition),"sold":false})
+	# A reserved offer occupies one of the three slots, never an extra purchase slot.
+	if not held.is_empty() and result.size()<3:
+		for attempt in 3:
+			for id in m.support.draft_offers(m,owner):
+				if result.size()>=3: break
+				if result.any(func(item): return m.support.base_id(item.id)==m.support.base_id(id)): continue
+				var edition:=Editions.roll(m.random)
+				result.append({"id":id,"edition":edition,"price":price(m,id,edition),"sold":false})
+			if result.size()>=3: break
 	return result
 func open_shop(m) -> void:
 	if not enabled:
@@ -107,6 +143,7 @@ func open_shop(m) -> void:
 		return
 	active = true
 	if funded_round<m.round_number:
+		funding_serial+=1
 		for owner in 2: credits[owner] += ROUND_CHIPS
 		combo_chips=[0,0]
 		funded_round = m.round_number
@@ -145,6 +182,7 @@ func buy(m, index: int) -> bool:
 	credits[0] -= item.price
 	m.support.slots[0].append(item.id)
 	m.support.editions[0][item.id] = item.edition
+	if is_reserved(0,item): reservations[0]={}
 	item.sold = true
 	message = "Bought "+m.support.DATA[item.id][1]+"."
 	return true
@@ -157,7 +195,7 @@ func reroll(m) -> bool:
 	credits[0] -= cost
 	rerolls += 1
 	offers = make_offers(m,0)
-	message = "New offers. The next reroll costs %d chips." % (2+rerolls)
+	message = "New offers. Reserved Jokers stay. Next reroll: %d chips." % (2+rerolls)
 	return true
 func open_pack(m, kind: int, tier := 0) -> bool:
 	if not active or pack_kind>=0 or kind in packs_bought or kind<0 or kind>2: return false
@@ -324,7 +362,7 @@ func draw(g,m) -> void:
 	g.menu_frame(Rect2(65,45,1310,850))
 	g.label_at(Vector2(105,105),"DEMON SHOP / "+("STAGE %d / " % m.run.stage if m.run.enabled else "")+"ROUND %d" % m.round_number,27,Color("f5f2e9"))
 	g.label_at(Vector2(875,102),"YOU: %d CHIPS / CPU: %d CHIPS" % credits,22,Color("f5f2e9"))
-	g.label_at(Vector2(105,140),message,20,Color("f5f2e9"))
+	if not (message.begins_with("5 chips each round") and g.game_feel.reward_age<2.4): g.label_at(Vector2(105,140),message,20,Color("f5f2e9"))
 	if pack_swap>=0:
 		draw_pack_trade(g,m)
 		return
@@ -475,6 +513,8 @@ func confirm_upgrade(m) -> bool:
 	if apply_edition<1 or upgrade_target<0 or not m.support.has(0,upgrade_target): return false
 	if not m.support.can_upgrade(0,upgrade_target,apply_edition): return false
 	replace_warning = false
+	upgrade_before_edition=m.support.edition_of(0,upgrade_target)
+	upgrade_before_level=m.support.edition_level(0,upgrade_target)
 	m.support.upgrade_edition(0,upgrade_target,apply_edition)
 	upgraded_id = upgrade_target
 	upgrade_flash = 3.0
@@ -541,6 +581,8 @@ func owned_box(i: int) -> Rect2:
 	return Rect2(360+i*195,180,150,205)
 func stock_box(i: int) -> Rect2:
 	return Rect2(355+i*325,465,255,320)
+func reserve_action(i: int) -> Rect2:
+	return Rect2(355+i*325,862,255,30)
 func stock_action(i: int) -> Rect2:
 	return Rect2(355+i*325,800,255,55)
 func draw_spacious_shop(g,m) -> void:
@@ -568,7 +610,7 @@ func draw_spacious_shop(g,m) -> void:
 	ui.action_button(g,Rect2(105,410,195,60),"UPGRADE PACKS",Color("269ab7") if shop_tab==1 else Color("315d72"),shop_tab==1)
 	g.ui_help.offer(Rect2(105,410,195,60),"UPGRADE PACKS","Find a new Joker, upgrade an owned Joker, or upgrade a combo family. Choose a pack, then select its tier before buying.")
 	ui.action_button(g,Rect2(105,510,195,65),"REROLL / %d CHIPS" % (2+rerolls),Color("b78b2d"),false,shop_tab==0 and credits[0]>=2+rerolls)
-	g.ui_help.offer(Rect2(105,510,195,65),"REROLL JOKERS","Replace the three shop Jokers for %d chips. Packs and your owned Jokers stay." % (2+rerolls))
+	g.ui_help.offer(Rect2(105,510,195,65),"REROLL JOKERS","Replace unreserved shop Jokers for %d chips. Your reserved Joker keeps its edition and price." % (2+rerolls)+(" Open the Jokers tab to reroll these offers." if shop_tab!=0 else " You have %d chips; you need %d."%[credits[0],2+rerolls] if credits[0]<2+rerolls else ""))
 	ui.action_button(g,Rect2(105,680,195,75),"ENTER ROUND",Color("d74f43"),false,true,true)
 	ui.action_button(g,Rect2(105,780,195,55),"MAIN MENU",Color("bd7a28"))
 	g.label_at(Vector2(355,172),"YOUR JOKERS  /  %d OF %d" % [m.support.slots[0].size(),m.slot_limit()],24,g.ORANGE)
@@ -588,6 +630,10 @@ func draw_spacious_shop(g,m) -> void:
 			m.support.card(g,m,item.id,stock_box(i),-1,true,item.edition)
 			g.button(stock_action(i),"SOLD" if item.sold else "BUY / %d CHIPS" % item.price,not item.sold)
 			g.ui_help.offer(stock_action(i),m.support.DATA[item.id][1],m.support.DATA[item.id][2]+" Price: %d chips. Requires a free Joker slot." % item.price)
+			var held:=is_reserved(0,item)
+			ui.action_button(g,reserve_action(i),"RELEASE RESERVATION" if held else "RESERVE",Color("b78b35") if held else Color("477b85"),held,not item.sold and not m.support.owned_family(0,item.id))
+			g.ui_help.offer(reserve_action(i),"RESERVED" if held else "SAVE THIS JOKER","Reserve one Joker for free. Its price and edition stay through rerolls, later shops and saves. Reserving another replaces it. Buy or release whenever you like.")
+			if held: g.draw_rect(stock_box(i).grow(4),Color("f1cd72"),false,2)
 	else:
 		for kind in 3:
 			var box := stock_box(kind)
@@ -617,6 +663,9 @@ func handle_spacious_shop(g,m,p: Vector2) -> void:
 				g.audio.play("BL_coin3",-22)
 			return
 	for i in 3:
+		if shop_tab==0 and reserve_action(i).has_point(p):
+			if reserve(m,i): g.audio.play("BL_button",-23)
+			return
 		if stock_box(i).has_point(p) or stock_action(i).has_point(p):
 			if shop_tab==0:
 				if buy(m,i): g.audio.play("BL_coin1",-22)

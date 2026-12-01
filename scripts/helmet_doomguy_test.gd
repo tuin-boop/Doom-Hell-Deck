@@ -19,8 +19,8 @@ func run() -> void:
   m.round_scores[owner] = 50
   assert(m.support.score(m,owner,[0],{"gain":5,"kind":"set"},false).bonus==0)
  var animation = load("res://assets/jokers/helmet_doomguy.tres")
- assert(animation.frames==5)
- assert(is_equal_approx(animation.get_frame_duration(0),0.9))
+ assert(animation.frames==22)
+ assert(is_equal_approx(animation.get_frame_duration(0),0.22))
  m.support.pending = false
  m.progression.open_shop(m)
  m.progression.credits[0] = 20

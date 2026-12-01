@@ -54,6 +54,11 @@ static func hud(g,m) -> void:
 	frame(g,Rect2(1147,263,226,29),Color("34725b") if safe else Color("98523d"),accent.darkened(0.3),7)
 	UI.text(g,Vector2(1158,284),"SCORE PROTECTED" if safe else "AT RISK: -%d%%" % percent,19,Color("fff3df"))
 	UI.text(g,Vector2(1148,317),"CPU "+m.Challenge.summary(m,1)+" / -%d%%" % m.Challenge.penalty_percent(m,1),16,Color("cdb8ea"))
+	for owner in 2:
+		var latest: Array=m.boss_fx.filter(func(event):return event.owner==owner)
+		if not latest.is_empty():
+			var event: Dictionary=latest[-1]
+			g.game_feel.stamp(g,("BOSS CLEARED" if event.finished else "GOAL COMPLETE") if owner==0 else "CPU GOAL COMPLETE",Vector2(1247,180) if owner==0 else Vector2(835,220),event.age-0.16,Color("b0f2c5") if owner==0 else Color("d5b2ef"),238)
 	for event in m.boss_fx:
 		if event.owner!=0: continue
 		var fade: float = clampf(1-event.age/2.2,0,1)

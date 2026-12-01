@@ -87,7 +87,7 @@ func run() -> void:
 	for i in 3:
 		Catalog.open_topic(m,pages,"STAGE COMBO REWARDS")
 		click(g,m,Vector2(720,330+i*147))
-		assert(pages[m.guide_page].title==["BALANCED CROSSFIRE","TWIN TRINITY","CHAOS MARCH"][i])
+		assert(pages[m.guide_page].title==["DOUBLE CROSSFIRE","TWIN TRINITY","CHAOS MARCH"][i])
 	# Guide navigation works while paused inside a shop too.
 	m.progression.active = true
 	click(g,m,Vector2(1242,49))

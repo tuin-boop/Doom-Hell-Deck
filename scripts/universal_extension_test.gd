@@ -52,7 +52,7 @@ func _initialize() -> void:
 		assert(m.evaluate(owner,[0,1,2]).points==65,"Prism table can evolve into an Army")
 		m.melds = [{"ids":[prism,1,3],"resolved_ids":[2,1,3],"prism_type":"BULLET","kind":"type","name":"PRISM FLUSH","points":20}]
 		m.hands[owner] = [14]
-		assert(m.evaluate(owner,[0]).name=="BALANCED CROSSFIRE","Prism can evolve within the Type category too")
+		assert(m.evaluate(owner,[0]).name=="DOUBLE CROSSFIRE","Prism can evolve within the Type category too")
 		# Romero stays the monster chosen when first played.
 		m.melds = [{"ids":[-1,19],"resolved_ids":[19,19],"kind":"set","name":"PAIR","points":10}]
 		m.hands[owner] = [21]

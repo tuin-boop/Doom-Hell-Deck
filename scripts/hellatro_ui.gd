@@ -38,12 +38,18 @@ static func sidebar(g,m) -> void:
  for owner in 2:
   var y:=78+owner*110
   var accent:=Color("55bed4") if owner==0 else Color("ef746b")
+  var kick: float=g.game_feel.impact(m,owner)
+  var score_center:=Vector2(154,y+49)
+  var score_transform:=Transform2D(0,Vector2.ONE*(1+kick*0.035),0,score_center+Vector2(0,-kick*2))
+  g.draw_set_transform_matrix(score_transform*Transform2D(0,-score_center))
   panel(g,Rect2(34,y,240,98),Color("204651") if owner==0 else Color("4a2b39"),accent.darkened(0.15))
+  g.game_feel.score_fire(g,m,Rect2(34,y,240,98),owner)
   text(g,Vector2(48,y+27),("YOUR AI" if m.autoplay.enabled else "YOU") if owner==0 else m.cpu_mugshot.display_name(m),21,accent)
   text(g,Vector2(48,y+71),str(roundi(values[owner])),50,Color("fff8e8"))
   var share: float=m.effects.bar_share(values,owner)
   g.draw_rect(Rect2(43,y+84,222,6),Color("24363b"))
   g.draw_rect(Rect2(43,y+84,222*share,6),accent)
+  g.draw_set_transform(Vector2.ZERO)
  utility(g,m)
  if m.support.drawer[0]<0.01: return
  var offset:=Vector2(sidebar_offset(m),0)
@@ -66,7 +72,8 @@ static func sidebar(g,m) -> void:
  load("res://scripts/last_combo.gd").draw(g,m,offset)
  if sidebar_details_visible(m):
   action_button(g,Rect2(35,802,238,42),"RUN INFO",Color("d7524c"))
-  action_button(g,Rect2(35,860,238,42),"OPTIONS",Color("d58c25"))
+  action_button(g,Rect2(35,860,114,42),"OPTIONS",Color("d58c25"))
+  action_button(g,Rect2(159,860,114,42),"COIN SHOP",Color("b47137"))
  else:
   # Buttons travel with the panel; they become interactive once settled.
   for i in 2:
@@ -133,7 +140,10 @@ static func action_button(g, rect: Rect2, label: String, color: Color, selected 
  g.draw_string_outline(g.font,origin+Vector2(0,2),label,HORIZONTAL_ALIGNMENT_LEFT,-1,size,2,fill.darkened(0.5))
  g.draw_string(g.font,origin,label,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color("fff6df") if enabled else Color("8e9999"))
  g.draw_set_transform(Vector2.ZERO)
- g.ui_help.offer(rect,label,g.ui_help.button_help(label)+(" Currently unavailable." if not enabled else ""))
+ var help: String=g.ui_help.button_help(label)
+ var reason: String=g.ui_help.disabled_reason(label) if not enabled else ""
+ if not reason.is_empty(): help+=("\n\n" if not help.is_empty() else "")+reason
+ if not help.is_empty(): g.ui_help.offer(rect,label,help)
 
 static func family_color(family: String) -> Color:
  return Color({"set":"df7754","pairs":"cf739e","type":"49bac7","run":"9d84e2","rainbow":"e6bd5a","team":"72bd85"}.get(family,"75b9ba"))

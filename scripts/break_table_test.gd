@@ -3,7 +3,7 @@ const Meld = preload("res://scripts/hell_meld.gd")
 const Game = preload("res://scripts/main.gd")
 func _initialize() -> void: run.call_deferred()
 func run() -> void:
-	for example in [[[21,19],"SPIDER NEST"],[[15,2],"COVERING FIRE"],[[0,8,2,19],"WALKING ARSENAL"],[[8,0,15],"HEAVY ESCORT"],[[21,15,0],"CROSSFIRE"]]:
+	for example in [[[21,19],"SPIDER NEST"],[[15,2],"COVERING FIRE"],[[0,8,2,19],"WALKING ARSENAL"],[[8,0,15],"HEAVY ESCORT"],[[21,15,0],"FIRING LINE"]]:
 		assert(Meld.pattern(example[0]).name==example[1])
 	assert(Meld.pattern([0,8,2,19,15]).name=="APOCALYPSE")
 	assert(Meld.pattern([0,8]).is_empty())

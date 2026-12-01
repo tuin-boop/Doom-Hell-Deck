@@ -2,6 +2,8 @@ extends RefCounted
 # Shop estimates use public rules and this owner's history/build, never the rival's hand or stock order.
 const Editions = preload("res://scripts/joker_editions.gd")
 const SAMPLES := [
+	["rainbow",[1,8,2,5],35],
+	["set",[20,7,19,17],30],["set",[20,7,19,17,6],45],
 	["set",[0,0],10],["set",[1,1,1],30],["set",[2,2],10],
 	["pairs",[0,0,2,2],25],["pairs",[1,1,1,6,6],45],
 	["type",[0,7,18],20],["type",[1,3,15],20],["type",[5,6,19],20],
@@ -178,8 +180,36 @@ static func joker_pack(m,owner: int) -> void:
 	else:
 		m.support.slots[owner].append(best.id)
 		m.support.editions[owner][best.id]=best.edition
+static func reserved_purchase(m,owner: int) -> bool:
+	var p=m.progression
+	var held: Dictionary=p.reservations[owner]
+	if held.is_empty(): return false
+	if m.support.owned_family(owner,held.id):
+		p.reservations[owner]={}
+		return false
+	var baseline:=value(m,owner)
+	var best:=baseline+0.3
+	var best_slot: int=-2
+	var targets: Array=[-1] if m.support.slots[owner].size()<m.slot_limit() else range(m.slot_limit())
+	for slot in targets:
+		var score:=candidate_value(m,owner,held.id,held.edition,slot)
+		if score>best: best=score; best_slot=slot
+	if best_slot==-2:
+		p.reservations[owner]={}
+		return false
+	if p.credits[owner]<held.price: return true # Save chips for the chosen build upgrade.
+	if best_slot>=0: p.sell(m,owner,best_slot)
+	p.credits[owner]-=held.price
+	m.support.slots[owner].insert(best_slot if best_slot>=0 else m.support.slots[owner].size(),held.id)
+	m.support.editions[owner][held.id]=held.edition
+	for item in p.offers:
+		if owner==0 and p.is_reserved(owner,item): item.sold=true
+	p.reservations[owner]={}
+	return false
+
 static func shop(m,owner: int,respect_player_purchases:=false) -> void:
 	var p=m.progression
+	if reserved_purchase(m,owner): return
 	var combo_bought: bool=respect_player_purchases and 2 in m.progression.packs_bought
 	var edition_bought: bool=respect_player_purchases and 1 in m.progression.packs_bought
 	if m.support.slots[owner].size()>=m.slot_limit():
@@ -191,6 +221,13 @@ static func shop(m,owner: int,respect_player_purchases:=false) -> void:
 		elif not combo_bought: combo_bought=combo(m,owner)
 	var offers: Array=p.offers if respect_player_purchases else p.make_offers(m,owner)
 	var baseline := value(m,owner)
+	var saving := {"value":baseline+0.3,"item":{}}
+	for item in offers:
+		if item.get("sold",false) or p.credits[owner]>=item.price or m.support.owned_family(owner,item.id): continue
+		var targets: Array=[-1] if m.support.slots[owner].size()<m.slot_limit() else range(m.slot_limit())
+		for slot in targets:
+			var score:=candidate_value(m,owner,item.id,item.edition,slot)
+			if score>saving.value: saving={"value":score,"item":item}
 	var best := {"value":baseline+0.3,"item":{},"slot":-1}
 	for item in offers:
 		if item.get("sold",false) or p.credits[owner]<item.price or m.support.owned_family(owner,item.id): continue
@@ -198,7 +235,12 @@ static func shop(m,owner: int,respect_player_purchases:=false) -> void:
 		for slot in slots:
 			var score := candidate_value(m,owner,item.id,item.edition,slot)
 			if score>best.value: best={"value":score,"item":item,"slot":slot}
+	if not saving.item.is_empty() and saving.value>best.value:
+		p.reservations[owner]=saving.item.duplicate(true)
+		reorder(m,owner)
+		return
 	if not best.item.is_empty():
+		if p.is_reserved(owner,best.item): p.reservations[owner]={}
 		if best.slot>=0: p.sell(m,owner,best.slot)
 		p.credits[owner]-=best.item.price
 		m.support.slots[owner].insert(best.slot if best.slot>=0 else m.support.slots[owner].size(),best.item.id)

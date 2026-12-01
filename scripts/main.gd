@@ -12,12 +12,16 @@ var commander_draft := Commanders.DEFAULT
 var commander_selected := false
 var initial_commander_choice := false
 var frontend = preload("res://scripts/frontend.gd").new()
+var unlock_shop = preload("res://scripts/unlock_shop.gd").new()
+var learning_menu=preload("res://scripts/learning_menu.gd").new()
 var guided_tutorial = preload("res://scripts/guided_tutorial.gd").new()
 var master_volume := 0.8
 var fullscreen := false
 var joker_reminders := true
 var mode_tutorials := true
 var presentation_fx = preload("res://scripts/presentation_fx.gd").new()
+var game_feel=preload("res://scripts/game_feel.gd").new()
+var joker_strikes=preload("res://scripts/joker_strikes.gd").new()
 var card_finish = preload("res://scripts/card_finish_fx.gd").new()
 var menu_blur_texture: ImageTexture
 var menu_blur_open := false
@@ -50,7 +54,7 @@ const END_BUTTON := Rect2(1190,550,208,64)
 const SURGE_BUTTON := Rect2(35,605,196,42)
 const REVIVE_BUTTON := Rect2(35,654,196,42)
 const PLAY_AREA := Rect2(290,140,840,512)
-const TYPE_COLORS := {"ICE":Color("9deaff"),"FIRE":Color("ff8d49"),"ENERGY":Color("6cdeff"),"BULLET":Color("f3d68f"),"ROCKET":Color("f18b79"),"MELEE":Color("c8cbb7"),"EVENT":Color("9dd3a1")}
+const TYPE_COLORS := {"ICE":Color("9deaff"),"FIRE":Color("ff8d49"),"ENERGY":Color("6cdeff"),"BULLET":Color("f3d68f"),"ROCKET":Color("c38aff"),"MELEE":Color("85dda0"),"EVENT":Color("9dd3a1")}
 var font: FontFile = preload("res://assets/fonts/m6x11plus.ttf")
 var art = WadArt.new()
 var table = Table.new()
@@ -181,6 +185,12 @@ var player_director = DrawDirector.new()
 var cpu_director = DrawDirector.new()
 
 func _ready() -> void:
+	game_feel.game=self
+	game_feel.z_index=80
+	add_child(game_feel)
+	joker_strikes.game=self
+	joker_strikes.z_index=70
+	add_child(joker_strikes)
 	add_child(card_finish)
 	setup_crt.call_deferred()
 	presentation_fx.z_index = 90
@@ -386,6 +396,7 @@ func button(rect: Rect2, text: String, active := true) -> void:
 
 func _process(delta: float) -> void:
 	hell_meld.reconcile_drag(modal=="hell_meld",Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
+	if modal=="learning": learning_menu.tick(delta)
 	if modal=="guided_tutorial": guided_tutorial.tick(delta,self)
 	screen_theme.update(self,delta)
 	update_menu_blur()
@@ -429,6 +440,16 @@ func _draw() -> void:
 	for i in 16:
 		var mote := Vector2(fmod(i*137.0+sin(clock*0.25+i)*30,1440),fmod(i*83.0-clock*7+1880,940))
 		draw_circle(mote,1.3,Color(1,0.48,0.16,0.16))
+	if modal=="unlock_shop":
+		battle_voice.visible=false
+		if is_instance_valid(hell_meld.result_sprite): hell_meld.result_sprite.visible=false
+		unlock_shop.draw(self)
+		return
+	if modal=="learning":
+		battle_voice.visible=false
+		if is_instance_valid(hell_meld.result_sprite): hell_meld.result_sprite.visible=false
+		learning_menu.draw(self)
+		return
 	if modal=="guided_tutorial":
 		battle_voice.visible=false
 		if is_instance_valid(hell_meld.result_sprite): hell_meld.result_sprite.visible=false
@@ -1022,14 +1043,23 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouse:
 		event = make_input_local(event)
+	if modal=="unlock_shop":
+		unlock_shop.handle(self,event)
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
 		audio.play("BL_cancel",-20)
+	if modal=="hell_meld" and game_feel.is_flipping():
+		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE: game_feel.clear_flip()
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 		for i in range(button_sound_regions.size()-1,-1,-1):
 			var region: Dictionary=button_sound_regions[i]
 			if region.rect.has_point(event.position):
 				if region.enabled: audio.play(region.get("sound","BL_button"),-20)
 				break
+	if modal=="learning":
+		learning_menu.handle(self,event)
+		return
 	if modal=="guided_tutorial":
 		guided_tutorial.handle(self,event)
 		return

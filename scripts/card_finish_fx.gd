@@ -5,6 +5,9 @@ var negative_art := {}
 var played_art := {}
 var effect_textures := {}
 var outlined_art := {}
+var smooth_prints := {}
+var helmet_art: Texture2D
+var animated_art := {}
 var hover_viewport: SubViewport
 var hover_face
 var hover_key := ""
@@ -16,7 +19,7 @@ func _ready() -> void:
 	for kind in 4: finishes.append(make_surface(kind,Vector2i(128,192)))
 	for kind in [5,6,8,9,10,11,12]: effect_textures[kind]=make_surface(kind,Vector2i(192,192) if kind>=10 else Vector2i(128,192))
 
-func make_surface(kind: int,size: Vector2i,source: Texture2D=null) -> Texture2D:
+func make_surface(kind: int,size: Vector2i,source: Texture2D=null,smooth_source:=false) -> Texture2D:
 	var viewport := SubViewport.new()
 	viewport.size=size
 	viewport.disable_3d=true
@@ -24,9 +27,12 @@ func make_surface(kind: int,size: Vector2i,source: Texture2D=null) -> Texture2D:
 	viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 	var material := ShaderMaterial.new()
 	material.shader=SHADER
-	material.set_shader_parameter("finish",kind)
+	material.set_shader_parameter("finish",13 if kind==14 else kind)
+	material.set_shader_parameter("key_blue",kind==14)
+	material.set_shader_parameter("detailed_print",smooth_source)
 	if source!=null:
 		material.set_shader_parameter("source_art",source)
+		if smooth_source: material.set_shader_parameter("print_art",source)
 		material.set_shader_parameter("art_pixel_size",Vector2.ONE/source.get_size())
 	var panel := ColorRect.new()
 	panel.size=Vector2(size)
@@ -35,6 +41,20 @@ func make_surface(kind: int,size: Vector2i,source: Texture2D=null) -> Texture2D:
 	add_child(viewport)
 	if kind==13: viewport.render_target_update_mode=SubViewport.UPDATE_ONCE
 	return viewport.get_texture()
+
+func helmet(texture: Texture2D) -> Texture2D:
+	if finishes.is_empty(): return texture
+	helmet_art=animated_portrait(texture)
+	return helmet_art
+
+func animated_portrait(texture: Texture2D) -> Texture2D:
+	if finishes.is_empty(): return texture
+	var key: int=texture.get_instance_id()
+	if not animated_art.has(key):
+		var size:=texture.get_size()+Vector2(4,4)
+		size*=minf(1.0,100.0/maxf(size.x,size.y))
+		animated_art[key]=make_surface(14,Vector2i(size).max(Vector2i.ONE),texture)
+	return animated_art[key]
 
 func outline(texture: Texture2D) -> Texture2D:
 	if finishes.is_empty(): return texture
@@ -46,21 +66,30 @@ func outline(texture: Texture2D) -> Texture2D:
 	var entry: Dictionary=outlined_art[key]
 	return texture if Engine.get_process_frames()<=entry.frame else entry.texture
 
+func smooth_print(texture: Texture2D) -> Texture2D:
+	var key: int=texture.get_instance_id()
+	if not smooth_prints.has(key):
+		var canvas:=CanvasTexture.new()
+		canvas.diffuse_texture=texture
+		canvas.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		smooth_prints[key]=canvas
+	return smooth_prints[key]
+
 func surface(g,bounds: Rect2,kind: int,strength:=0.5,tint:=Color.WHITE) -> void:
 	if finishes.is_empty(): return
 	var color: Color=tint
 	color.a*=strength
 	g.draw_texture_rect(finishes[clampi(kind,0,3)],bounds,false,color)
 
-func portrait(texture: Texture2D,played:=false) -> Texture2D:
+func portrait(texture: Texture2D,played:=false,detailed_print:=false) -> Texture2D:
 	if finishes.is_empty(): return texture
-	var key := texture.get_rid().get_id()
+	var key := str(texture.get_rid().get_id())+("/print" if detailed_print else "")
 	var cache: Dictionary=played_art if played else negative_art
 	if not cache.has(key):
 		# A negative finish keeps original art; only the small render surface changes.
 		var size := texture.get_size()
-		size*=minf(1.0,192.0/maxf(size.x,size.y))
-		cache[key]=make_surface(7 if played else 4,Vector2i(size).max(Vector2i.ONE),texture)
+		size*=minf(1.0,(256.0 if detailed_print else 192.0)/maxf(size.x,size.y))
+		cache[key]=make_surface(7 if played else 4,Vector2i(size).max(Vector2i.ONE),texture,detailed_print)
 	return cache[key]
 
 func effect(g,bounds: Rect2,kind: int,strength:=0.5,tint:=Color.WHITE) -> void:

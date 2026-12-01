@@ -27,6 +27,10 @@ static func display_name(m) -> String:
 	if m.cpu_portrait=="tuin": return "TUIN"
 	if m.cpu_portrait=="imp": return "IMP"
 	return "BARON "+m.cpu_name
+
+static func frame_rect(m)->Rect2:
+	var nameplate: Rect2=m.support.drawer_tab(1)
+	return Rect2(nameplate.get_center().x-54,nameplate.position.y-120,108,108)
 func tick(m,delta: float) -> void:
 	if m.round_intro or m.round_over or m.guide or m.progression.active or m.support.pending: return
 	timer-=delta
@@ -38,15 +42,27 @@ func tick(m,delta: float) -> void:
 func draw(g,m) -> void:
 	if m.round_over or m.guide or m.power_panel or m.support.pending or m.support.library or m.support.drawer[1]>0.05: return
 	var frames: Array=PORTRAITS.get(m.cpu_portrait,PORTRAITS.baron)
+	var frame_bounds:=frame_rect(m)
+	var border:=StyleBoxFlat.new()
+	border.bg_color=Color("142a2d")
+	border.border_color=Color("aa8b60")
+	border.set_border_width_all(3)
+	border.set_corner_radius_all(2)
+	border.shadow_color=Color(0,0,0,0.5)
+	border.shadow_size=4
+	border.shadow_offset=Vector2(0,4)
+	g.draw_style_box(border,frame_bounds)
+	g.draw_rect(frame_bounds.grow(-6),Color("5e736b"),false,1)
+	g.draw_line(frame_bounds.position+Vector2(5,2),frame_bounds.position+Vector2(frame_bounds.size.x-5,2),Color("dfc49a"),1)
 	var tex: Texture2D=frames[frame]
 	var source: Rect2=FRAME_REGIONS.get(m.cpu_portrait,FRAME_REGIONS.baron)
 	if m.cpu_portrait=="tuin": source=Rect2([90,0,180][frame],0,90,90)
 	if m.cpu_portrait=="imp": source=Rect2(37 if frame==0 else 33,63,659,599)
 	var size: Vector2=source.size
-	size*=minf(102.0/size.x,96.0/size.y)
-	# The supplied frames have eight transparent rows below the shoulders.
-	# Anchor the visible pixels to the table rim, not the centre of the PNG.
-	var anchor:=Vector2(m.CENTER.get_center().x,m.CENTER.position.y+5)
+	var inner:=frame_bounds.grow(-10)
+	size*=minf(inner.size.x/size.x,inner.size.y/size.y)
+	# Keep visible shoulders aligned inside the frame through every glance.
+	var anchor:=Vector2(inner.get_center().x,inner.end.y)
 	var visible_bottom: float=82.0/90.0 if m.cpu_portrait=="baron" else 1.0
 	var origin:=Vector2(anchor.x-size.x/2,anchor.y-size.y*visible_bottom)
 	var offsets: Array=FRAME_OFFSETS.get(m.cpu_portrait,FRAME_OFFSETS.baron)
@@ -59,4 +75,4 @@ func draw(g,m) -> void:
 	g.draw_texture_rect_region(tex,Rect2(destination.position+Vector2(1,0),destination.size),source,Color(0,0,0,0.2))
 	g.draw_texture_rect_region(tex,destination,source)
 	if mirrored: g.draw_set_transform(Vector2.ZERO)
-	g.ui_help.offer(Rect2(origin,Vector2(size.x,size.y*visible_bottom)),display_name(m),"Your opponent for this run.")
+	g.ui_help.offer(frame_bounds,display_name(m),"Your opponent for this run.")

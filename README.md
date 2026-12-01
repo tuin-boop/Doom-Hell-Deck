@@ -459,7 +459,7 @@ RNG state, shop stock and paid pack choices.
 
 CPU gains +3 per scoring play per extra stage. Both players gain +2 per extra
 stage on extensions or four-plus-card plays. Bosses occur every round from stage
-3. New combos: Crossfire at stage 2 (4 distinct monsters, 2 of each of 2 damage
+3. New combos: Double Crossfire at stage 2 (4 distinct monsters, 2 of each of 2 damage
 types; 45 base points), Twin Trinity at stage 3 (two triples; 90), Chaos March at
 stage 4 (4+ distinct ranks with exactly one skipped rank; 55 plus 20 per extra).
 
@@ -512,7 +512,7 @@ Music now plays automatically: five Balatro tracks during gameplay, and Wrinkly'
 
 Ordinary Hellatro monster cards use slightly beige card stock, black names/ranks, dark damage-type labels, subtle printed damage emblems and crisp black sprite outlines. Special cards and Jokers retain their colored faces and finishes without white label panels. Original sprite files remain unchanged.
 
-Damage types also have playing-card suits: Fire Hearts, Rocket Diamonds, Bullet Spades, Melee Clubs, Energy Stars. Corner pips and matching watermarks help identify Flushes. Sort alternates between value and suit; suits are visual aliases for the existing types, with identical scoring, wild-card behavior and CPU rules.
+Damage types also have playing-card suits: Fire Hearts, Rocket Diamonds, Bullet Spades, Melee Clubs, Energy Stars. Corner pips and matching watermarks help identify Flushes. Sort cycles through value, suit and monster; suits are visual aliases for the existing types, with identical scoring, wild-card behavior and CPU rules.
 
 Additional original effects include Infernal flames, red debuff markings for drained monster enhancements, desaturated spent powers and once-per-round Jokers, oily Void highlights, reflective relic/reward surfaces, boss vortices, pack smoke and localized reveal flashes. Cursed cards keep their own curse treatment; status visuals do not change game rules. Hovered Hellatro monster and Joker cards project the whole face as a subdivided perspective mesh, preserving text, tooltips and selection hit areas. Resting cards no longer rock on an idle timer.
 
@@ -521,6 +521,24 @@ Hellatro shops use chips: both players get 5 each round and can earn up to 5 mor
 Joker packs cost 5/9/13 chips, edition packs 4/6/9, and combo packs 4/6/10. CPU purchases use the same prices. Existing saved credits become chips at the same numeric value. Chip earnings and their round cap are saved.
 
 The game includes original GPU foil, holographic, rainbow and negative finishes, plus a dissolving pack wrapper and staggered card reveals. To rebuild the Windows icon template, run `tools/build_windows_icon_template.py` before exporting; the original template remains intact.
+
+Shop Jokers can be reserved for free, one per player. Reservations keep the exact Joker, edition and price through rerolls, later shops and save/resume. Buy or release it, or reserve another to replace it. The CPU can reserve useful upgrades and save toward them using the same prices. Void portraits alternate between their original and inverted artwork through a slow spectral wipe; their gameplay bonus stays unchanged.
+
+When no possible additions can strengthen the table, its cards dissolve into glowing fragments after scoring. Both decks, Wild cards, rule Jokers and recoverable discards are checked; a blocked current hand alone does not clear it. Points, the last-combo record and the next player's turn remain intact. The proof search runs incrementally to keep play responsive.
+
+Combo names distinguish the recipes: Firing Line is 2 Bullet + 1 Fire (25 base); Double Crossfire is four different monsters, 2 of each of two damage types (40 base, or 45 from stage 2); Triple Crossfire is six different monsters, 2 of each of three types (75 base). Covering Fire stays 1 Bullet + 1 Melee. Existing saves translate the old Crossfire and Balanced Crossfire labels automatically.
+
+How to Play now opens a learning menu with the guided tutorial and a randomized 10-question Combo Quiz. The quiz deals animated example hands, offers four unique answers, explains the highest-scoring combo, and waits for Next after feedback. It uses stage-1 base rules without Joker bonuses, and an isolated random generator and sandbox keep real run state unchanged. After answering, hover any choice for its recipe and a comparison with the cards shown, including lower-scoring combos that also fit. Help stays hidden until you answer. Keyboard 1–4 can select answers; Escape returns to the learning menu.
+
+Button tooltips describe their actual actions, including changing prices, settings and practice screens. Disabled gameplay controls explain what is missing instead of showing the old generic grey-controls message. Unknown future controls stay silent until proper help is supplied.
+
+Presentation effects now heat the active score box during big combos, kick counting Jokers in time with their hit sounds, and flip an upgraded Joker from its old edition through the card back to its new face. Upgrade, boss-goal and round-win stamps land with an impact ring. Round allowances count up with flying chips, and brief translucent color wipes mark screen changes, boss introductions and legendary pack openings. The effects do not change scores, currency, upgrade costs or turn rules. Escape can skip the short upgrade flip.
+
+The Coin Shop (The Vault) is available from the main menu and the in-game Space drawer. Earn one permanent coin per 1,000 new run-score points; partial progress carries between runs. A persistent run ID and score high-water mark prevent duplicate earnings after saves, reloads or penalties. Existing profiles receive starting coin credit for their previous best run, and keep their owned card backs. Helmet Doomguy costs 5 coins and Terminator costs 10; purchasing either opens that Joker family to both players' future offers. Card backs can also be bought and equipped here. Party Mastermind's animated skin costs 8 coins and does not change its existing +12-for-four-cards ability. Purchased animated skins can be removed or re-equipped without losing unlocks. Original images and GIFs remain backed up under art/originals.
+
+The table background uses an original texture-free liquid-marbling shader, with stepped pixel edges and light grain. Its continuous visual clock avoids jumps as colors ease between green play, purple shops, red bosses and gold victories/Vault. Large scoring beats add a bounded, subtle pulse; the visual state does not consume gameplay RNG or change scores. The existing Table Swirl option still selects this background or the illustrated scenery.
+
+Each scoring Joker now winds up, tilts in perspective and swooshes into the played cards. Its coin/hit sound and displayed bonus begin at contact, followed by colored particles and a recoil. Edition beats reuse the same full Joker face with its current skin and edition. Burst colors use independent visual randomness. The shared reveal clock keeps impacts, displayed totals and sound cues aligned at normal or 2.75x counting speed; actual scoring rules are unchanged.
 
 ## Engine acknowledgment
 
