@@ -44,7 +44,7 @@ func run() -> void:
 	esc.pressed=true
 	m.handle(g,esc)
 	assert(m.selection_check.is_empty() and g.modal=="hell_meld")
-	m.melds=[{"ids":[3,1,4,14],"kind":"crossfire","name":"DOUBLE CROSSFIRE","points":40}]
+	m.melds=[{"ids":[3,1,4,14],"kind":"crossfire","name":"TWIN ALLIANCE","points":40}]
 	m.hands[0]=[0,0,6,19,7]
 	m.selected=[0,1]
 	var warning: Dictionary=Warning.describe(m,0,m.selected)

@@ -33,11 +33,7 @@ func run() -> void:
 		assert(m.hands[0].size()==3 and m.stock.size()==2 and m.turns[0]==1 and m.melds.is_empty())
 		press(g,m,target,true)
 		assert(m.hands[0].size()==3 and m.stock.size()==2 and m.turns[0]==1 and m.melds.is_empty())
-	var texture=m.support.HELMET_TEXTURE
-	assert(texture is AnimatedTexture and texture.frames==5)
-	for frame in texture.frames:
-		assert(texture.get_frame_texture(frame)!=null)
-		assert(texture.get_frame_texture(frame).get_width()>0)
+	assert(m.support.HELMET_ORIGINAL.get_width()>0)
 	m.run.enabled=false
-	print("PASS: button/deck use single-click, refill once, and all five Helmet Doomguy frames load")
+	print("PASS: button/deck use single-click, refill once, and current Helmet art loads")
 	quit()

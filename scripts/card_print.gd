@@ -18,10 +18,12 @@ static func tint(color: Color,background: Color) -> Color:
 		if contrast(adjusted,background)>=4.5: return adjusted
 	return target
 
-static func text(g,point: Vector2,value: String,size: int,color: Color) -> void:
+static func text(g,point: Vector2,value: String,size: int,color: Color,outlined := true,typeface: Font=null) -> void:
+	value=preload("res://scripts/monster_families.gd").display_text(value)
+	if typeface==null: typeface=g.font
 	var outline:=Color("08110f") if color.get_luminance()>0.45 else Color("f3ead5")
-	g.draw_string_outline(g.font,point,value,HORIZONTAL_ALIGNMENT_LEFT,-1,size,2 if size>=12 else 1,outline)
-	g.draw_string(g.font,point,value,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
+	if outlined: g.draw_string_outline(typeface,point,value,HORIZONTAL_ALIGNMENT_LEFT,-1,size,2 if size>=12 else 1,outline)
+	g.draw_string(typeface,point,value,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
 
 static func shade(g,rect: Rect2,background: Color,top:=true) -> void:
 	# A transparent fade keeps the pattern visible right through the lettering.

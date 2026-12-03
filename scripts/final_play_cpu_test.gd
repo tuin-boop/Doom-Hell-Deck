@@ -27,7 +27,7 @@ func run() -> void:
 	setup(m)
 	m.hands[1] = [0]
 	m.stock = [0,8]
-	m.melds = [{"ids":[0,1,2,5,8],"kind":"rainbow","name":"APOCALYPSE","points":65}]
+	m.melds = [{"ids":[0,1,2,5,8],"kind":"rainbow","name":"GRAND ALLIANCE","points":65}]
 	m.tick(g,0.01)
 	assert(m.last_draw_used[1] and m.turns[1]==9 and not m.round_over and m.melds.is_empty())
 	m.draw_flights.clear()

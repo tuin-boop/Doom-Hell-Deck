@@ -17,7 +17,7 @@ func run() -> void:
 	scoring_check.hands = [[0,1,2,5,8],[0,0,1,2,3]]
 	scoring_check.side = 0
 	assert(scoring_check.play(0,[0,1,2,3,4],-1))
-	assert(scoring_check.hands[0].is_empty() and not scoring_check.round_over,"Opening Apocalypse must not end the round")
+	assert(scoring_check.hands[0].is_empty() and not scoring_check.round_over,"Opening Grand Alliance must not end the round")
 	assert(scoring_check.draw_one(1))
 	assert(scoring_check.draw_one(0) and scoring_check.hands[0].size()==1,"Empty hands can draw and continue")
 	scoring_check.turns = [9,10]
@@ -40,8 +40,8 @@ func run() -> void:
 	assert(Meld.pattern([0,0,2,2,2]).name=="FULL HOUSE")
 	assert(Meld.pattern([0,0,0,2,2,2]).name=="TWIN LEGIONS")
 	assert(Meld.pattern([0,7,18,20]).name=="HELLFIRE UPRISING")
-	assert(Meld.pattern([0,2,5,17]).name=="HELL'S LADDER")
-	assert(Meld.pattern([0,1,2,5,8]).name=="APOCALYPSE")
+	assert(Meld.pattern([0,2,5,17]).name=="FAMILY LADDER")
+	assert(Meld.pattern([0,1,2,5,8]).name=="GRAND ALLIANCE")
 	for team in Meld.TEAMS:
 		assert(Meld.pattern(team.ids).kind=="team")
 		assert(Meld.pattern(team.ids+[team.ids[0]]).points==50)
@@ -81,9 +81,9 @@ func run() -> void:
 	bonus_check.hands[0] = [8,21,6]
 	assert(bonus_check.evaluate(0,[0,1,2]).gain==45)
 	assert(bonus_check.best_move(0).indices.size()==3, "AI recognizes named teams and bonuses")
-	var apocalypse := [17,0,1,19,2]
-	assert(Meld.pattern(apocalypse+[3,8,14,16,7]).name=="DOUBLE APOCALYPSE")
-	assert(Meld.pattern(apocalypse+[0]).is_empty())
+	var grand alliance := [17,0,1,19,2]
+	assert(Meld.pattern(grand alliance+[3,8,14,16,7]).name=="DOUBLE ALLIANCE")
+	assert(Meld.pattern(grand alliance+[0]).is_empty())
 	assert(Meld.pattern([0,0,2,2,5,5]).name=="DOUBLE MARCH")
 	assert(Meld.pattern([0,1,2,3,5,16]).name=="DOUBLE MARCH")
 	assert(Meld.pattern([0,Meld.JOKER]).name=="IMP MISCHIEF")
@@ -97,8 +97,8 @@ func run() -> void:
 	assert(wild.melds[0].resolved_ids==[0,0])
 	assert(wild.play(1,[0],0))
 	assert(wild.melds[0].resolved_ids==[0,0,0], "Joker identity survives extensions")
-	wild.melds = [Meld.pattern(apocalypse)]
-	wild.melds[0].ids = apocalypse
+	wild.melds = [Meld.pattern(grand alliance)]
+	wild.melds[0].ids = grand alliance
 	wild.hands[0] = [3,8,14,16,7,17]
 	assert(wild.evaluate(0,[0,1,2,3,4]).gain==85)
 	assert(wild.best_move(0).indices.size()==5)
@@ -275,9 +275,9 @@ func run() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://captures/hell-meld-upgrade.png")
 		m.banner_age = 1.65
-		m.banner = "DOUBLE APOCALYPSE"
+		m.banner = "DOUBLE ALLIANCE"
 		m.announcement = {"kind":"rainbow","ids":[0,1,2,5,8],"owner":0,"gain":85,"upgrade":true,"old_points":65,"points":150,"new":true}
-		m.melds = [{"ids":[0,1,2,5,8],"name":"APOCALYPSE","points":65}]
+		m.melds = [{"ids":[0,1,2,5,8],"name":"GRAND ALLIANCE","points":65}]
 		m.flights.clear()
 		await process_frame
 		await RenderingServer.frame_post_draw

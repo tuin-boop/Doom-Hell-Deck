@@ -16,8 +16,7 @@ func clean(owner: int):
 func _initialize() -> void:
 	var cases := [
 		[[19,19],[21],"MOTHER'S BROOD",35,12],
-		[[15,2],[7,6],"WALKING ARSENAL",35,12],
-		[[1,2,5],[0],"WALKING ARSENAL",35,7],
+		[[1,2,19],[0],"FOUR REALMS",35,7],
 		[[0,0],[2,2],"TWO PAIRS",25,7],
 		[[4,4],[1],"DEAD MAN'S ESCORT",35,12]
 	]
@@ -52,7 +51,7 @@ func _initialize() -> void:
 		assert(m.evaluate(owner,[0,1,2]).points==65,"Prism table can evolve into an Army")
 		m.melds = [{"ids":[prism,1,3],"resolved_ids":[2,1,3],"prism_type":"BULLET","kind":"type","name":"PRISM FLUSH","points":20}]
 		m.hands[owner] = [14]
-		assert(m.evaluate(owner,[0]).name=="DOUBLE CROSSFIRE","Prism can evolve within the Type category too")
+		assert(m.evaluate(owner,[0]).name=="TWIN ALLIANCE","Prism can evolve within the Type category too")
 		# Romero stays the monster chosen when first played.
 		m.melds = [{"ids":[-1,19],"resolved_ids":[19,19],"kind":"set","name":"PAIR","points":10}]
 		m.hands[owner] = [21]

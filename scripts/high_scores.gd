@@ -52,7 +52,7 @@ func draw(g) -> void:
 	var panel:=Rect2(235,45,970,845)
 	for glow in 4: UI.panel(g,panel.grow(glow*3),Color(0.04,0.045,0.085,0.13),Color(0.65,0.45,0.9,0.06))
 	UI.panel(g,panel,Color("111b2b"),Color("8e73bc"))
-	g.hell_meld.centered_at(g,"HELLATRO / ENDLESS RUNS",Vector2(720,92),19,Color("9dcde4"))
+	g.hell_meld.centered_at(g,"OGRE & ODDS / ENDLESS RUNS",Vector2(720,92),19,Color("9dcde4"))
 	var title := "HALL OF LEGENDS"
 	var title_width: float=g.font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,49).x
 	UI.text(g,Vector2(720-title_width/2,150),title,49,Color("ffe5a1"))

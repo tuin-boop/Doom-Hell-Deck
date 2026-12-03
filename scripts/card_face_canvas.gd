@@ -4,6 +4,9 @@ extends Node2D
 class QuietHelp extends RefCounted:
 	func offer(_rect,_title,_body) -> void: pass
 	func offer_sections(_rect,_title,_sections) -> void: pass
+func _init()->void:
+	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+
 var game
 var meld
 var card_id := 0
@@ -27,6 +30,7 @@ func is_card_face_proxy() -> bool: return true
 func readable_size(size: int) -> int: return game.readable_size(size)
 
 func label_at(point: Vector2,text: String,size:=16,color:=Color.WHITE) -> void:
+	text=preload("res://scripts/monster_families.gd").display_text(text)
 	if color.get_luminance()>0.25: draw_string_outline(game.font,point,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,2,Color(0.015,0.02,0.02,color.a*0.8))
 	draw_string(game.font,point,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
 

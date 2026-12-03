@@ -60,7 +60,7 @@ static func intro(g,m) -> void:
 		var rect := Rect2(540,298+i*110,690,94)
 		UI.panel(g,rect,Color("26363f"),Color("ac8ed0"))
 		UI.text(g,rect.position+Vector2(22,38),"%d. SCORE %s %s" % [i+1,"AN" if family=="pairs" else "A",Rules.GOAL_NAMES[family]],28,Color("ffe0a0"))
-		var examples := {"set":"Example: two Imps together.","run":"Example: ranks 1, 2 and 3.","type":"Example: three Energy cards / a Flush.","team":"Example: Spider Nest or Suppression Squad.","pairs":"Example: two Imps + two Pinkies / two pairs."}
+		var examples := {"set":"Example: two Goblins together.","run":"Example: ranks 1, 2 and 3.","type":"Example: three Energy cards / a Flush.","team":"Example: ROOT AND SAND or ROYAL ESCORT.","pairs":"Example: two Goblins + two Medusas / two pairs."}
 		UI.text(g,rect.position+Vector2(22,72),examples[family],21,Color("eceee8"))
 	UI.panel(g,Rect2(160,666,1070,93),Color("492936"),Color("ee8894"))
 	UI.text(g,Vector2(184,703),"EACH MISSING OBJECTIVE = -%d%% ROUND SCORE / MAX -30%%" % int(30/Rules.BOSSES[m.boss].goals.size()),27,Color("ffacb3"))

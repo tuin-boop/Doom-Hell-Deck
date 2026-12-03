@@ -44,9 +44,9 @@ func _initialize() -> void:
 		odd.hands[owner] = [2]
 		assert(odd.evaluate(owner,[0]).gain==7,"Odd base increases round down")
 		var arsenal = clean(owner)
-		arsenal.melds = [{"ids":[0,8,2,19],"kind":"rainbow","name":"WALKING ARSENAL","points":35}]
+		arsenal.melds = [{"ids":[0,8,2,19],"kind":"rainbow","name":"FOUR REALMS","points":35}]
 		arsenal.hands[owner] = [15]
 		preview = arsenal.evaluate(owner,[0])
 		assert(preview.points==65 and preview.gain==15)
-	print("PASS: both-player half-base extensions, full new-play scores, full table values, consecutive extensions, full bonuses, preview/commit parity, odd rounding and Arsenal-to-Apocalypse")
+	print("PASS: both-player half-base extensions, full new-play scores, full table values, consecutive extensions, full bonuses, preview/commit parity, odd rounding and Arsenal-to-Grand Alliance")
 	quit()

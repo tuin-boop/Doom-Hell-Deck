@@ -24,11 +24,9 @@ func run()->void:
  m.run.stage=6
  m.run.enabled=true
  assert(s.available(m,259))
- var animation=s.HELMET_TEXTURE
- assert(animation.frames==22)
- assert(animation.get_frame_texture(0)==animation.get_frame_texture(0))
- for i in 10: assert(animation.get_frame_texture(12+i)==animation.get_frame_texture(10-i))
- for i in animation.frames: assert(animation.get_frame_texture(i).get_width()<=96)
+ assert(s.HELMET_ORIGINAL.get_width()>0)
+ assert(not ResourceLoader.exists("res://assets/jokers/helmet_doomguy.tres"))
+ assert(not m.profile.skin_enabled(57))
  assert(s.tooltip_sections(57,-1,0)[1].text.contains("5 coins"))
- print("PASS: purchased Helmet unlock, variant gate, compact 12-frame/22-step ping-pong resource")
+ print("PASS: purchased Helmet unlock, variant gate, current static artwork; retired animation absent")
  quit()

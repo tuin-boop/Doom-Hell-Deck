@@ -23,7 +23,7 @@ func open(g)->void:
  g.ui_help.reset()
 
 func items(profile)->Array:
- if tab==0: return [{"kind":"joker","id":57,"name":"HELMET DOOMGUY","price":5},{"kind":"joker","id":290,"name":"TERMINATOR","price":10},{"kind":"skin","id":31,"name":"PARTY MASTERMIND / ANIMATED SKIN","price":8}]
+ if tab==0: return [{"kind":"joker","id":57,"name":"HELMET","price":5},{"kind":"joker","id":290,"name":"TERMINATOR","price":10}]
  var result:=[]
  for entry in profile.entries:
   result.append({"kind":"back","id":entry.id,"name":entry.name,"price":0 if entry.id=="hellatro" else {"win":4,"rest":3,"extensions":4,"families":5,"stage2":6,"stage4":10}.get(entry.unlock,5)})
@@ -70,22 +70,23 @@ func draw(g)->void:
    m.support.card(g,m,item.id,Rect2(rect.position+Vector2(45,28),Vector2(200,284)),-1,false)
    m.support.skin_preview=-1
    UI.wrap_text(g,m.support.DATA[item.id][2],rect.position+Vector2(18,344),254,18,g.INK)
-   if is_owned: g.label_at(rect.position+Vector2(18,324),"ANIMATED SKIN EQUIPPED" if profile.skin_enabled(item.id) else "ORIGINAL ART EQUIPPED",14,Color("9de0c6"))
+   if is_owned: g.label_at(rect.position+Vector2(18,324),("ANIMATED SKIN EQUIPPED" if profile.skin_enabled(item.id) else "ORIGINAL ART EQUIPPED") if item.id==290 else "UNLOCKED FOR FUTURE PACKS",14,Color("9de0c6"))
    elif item.kind=="skin": g.label_at(rect.position+Vector2(18,324),"ANIMATION PREVIEW / NOT EQUIPPED",14,Color("ffdf7b"))
-   else: g.label_at(rect.position+Vector2(18,324),"ORIGINAL ART / ANIMATION LOCKED",14,Color("ffdf7b"))
+   else: g.label_at(rect.position+Vector2(18,324),"ORIGINAL ART / ANIMATION LOCKED" if item.id==290 else "PERMANENT JOKER UNLOCK",14,Color("ffdf7b"))
   else:
    profile.draw_back(g,Rect2(rect.position+Vector2(45,28),Vector2(200,284)),item.id)
    UI.wrap_text(g,item.name,rect.position+Vector2(18,345),254,22,Color("ffe0a2"))
    UI.wrap_text(g,"Owned" if is_owned else "Buy once, then equip this card back whenever you like.",rect.position+Vector2(18,389),254,18,g.INK)
-  var label: String=("REMOVE SKIN" if profile.skin_enabled(item.id) else "EQUIP SKIN") if is_owned and item.kind!="back" else "EQUIPPED" if is_owned and profile.selected==item.id else "EQUIP" if is_owned else "UNLOCK / %d COINS"%item.price
-  var enabled: bool=(is_owned and (item.kind!="back" or profile.selected!=item.id)) or (not is_owned and profile.coins>=item.price)
+  var label: String=(("REMOVE SKIN" if profile.skin_enabled(item.id) else "EQUIP SKIN") if item.id==290 else "UNLOCKED") if is_owned and item.kind!="back" else "EQUIPPED" if is_owned and profile.selected==item.id else "EQUIP" if is_owned else "UNLOCK / %d COINS"%item.price
+  var enabled: bool=(is_owned and (item.id==290 if item.kind!="back" else profile.selected!=item.id)) or (not is_owned and profile.coins>=item.price)
   UI.action_button(g,action(local_index),label,Color("397e72") if is_owned else Color("b47137"),false,enabled)
   g.ui_help.offer(action(local_index),item.name,"Permanently unlock this Joker for both players' future packs and shops." if item.kind=="joker" else "Buy this card back permanently, then select Equip to use it." if not is_owned else "Equip this owned card back.")
   if item.kind=="skin": g.ui_help.offer(action(local_index),item.name,"Permanently unlock Party Mastermind's animated confetti skin. The existing Joker and its ability stay the same.")
-  if is_owned and item.kind!="back": g.ui_help.offer(action(local_index),item.name,"Switch between the animated skin and original artwork. Your unlock, scoring ability and upgrades stay the same.")
+  if is_owned and item.id==290: g.ui_help.offer(action(local_index),item.name,"Switch between the animated skin and original artwork. Your unlock, scoring ability and upgrades stay the same.")
+  elif is_owned and item.kind!="back": g.ui_help.offer(action(local_index),item.name,"Already unlocked for both players' future packs and shops.")
   if not enabled and not is_owned: g.ui_help.offer(action(local_index),item.name,"You need %d more coins to unlock this."%(item.price-profile.coins))
  UI.action_button(g,BACK,"BACK TO GAME" if return_modal=="hell_meld" else "BACK TO MENU",Color("376e86"))
- if tab==1:
+ if tab==1 and entries.size()>4:
   UI.action_button(g,Rect2(775,830,245,52),"PREVIOUS",Color("655282"))
   UI.action_button(g,Rect2(1040,830,245,52),"NEXT",Color("655282"))
   g.label_at(Vector2(415,864),"PAGE %d / %d"%[page+1,ceili(entries.size()/4.0)],19,g.INK)
@@ -112,7 +113,7 @@ func handle(g,event: InputEvent)->void:
   if not action(i).has_point(point): continue
   var item: Dictionary=entries[page*4+i]
   if owned(profile,item):
-   if item.kind!="back": profile.set_skin_enabled(item.id,not profile.skin_enabled(item.id)); g.audio.play("BL_cardSlide1",-18)
+   if item.kind!="back" and item.id==290: profile.set_skin_enabled(item.id,not profile.skin_enabled(item.id)); g.audio.play("BL_cardSlide1",-18)
    if item.kind=="back": profile.selected=item.id; profile.save(); g.audio.play("BL_cardSlide1",-18)
    return
   if buy(profile,item):

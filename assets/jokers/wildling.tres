@@ -1,0 +1,142 @@
+[gd_resource type="AnimatedTexture" load_steps=19 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/jokers/wildling_animation/00.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/jokers/wildling_animation/01.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/jokers/wildling_animation/02.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/jokers/wildling_animation/03.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/jokers/wildling_animation/04.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/jokers/wildling_animation/05.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/jokers/wildling_animation/06.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/jokers/wildling_animation/07.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/jokers/wildling_animation/08.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/jokers/wildling_animation/09.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/jokers/wildling_animation/10.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/jokers/wildling_animation/11.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/jokers/wildling_animation/12.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/jokers/wildling_animation/13.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/jokers/wildling_animation/14.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/jokers/wildling_animation/15.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/jokers/wildling_animation/16.png" id="17"]
+[ext_resource type="Texture2D" path="res://assets/jokers/wildling_animation/17.png" id="18"]
+
+[resource]
+frames = 59
+speed_scale = 1.0
+frame_0/texture = ExtResource("1")
+frame_0/duration = 0.150
+frame_1/texture = ExtResource("2")
+frame_1/duration = 0.150
+frame_2/texture = ExtResource("3")
+frame_2/duration = 0.150
+frame_3/texture = ExtResource("4")
+frame_3/duration = 0.150
+frame_4/texture = ExtResource("1")
+frame_4/duration = 0.150
+frame_5/texture = ExtResource("2")
+frame_5/duration = 0.150
+frame_6/texture = ExtResource("3")
+frame_6/duration = 0.150
+frame_7/texture = ExtResource("4")
+frame_7/duration = 0.150
+frame_8/texture = ExtResource("5")
+frame_8/duration = 0.150
+frame_9/texture = ExtResource("4")
+frame_9/duration = 0.150
+frame_10/texture = ExtResource("6")
+frame_10/duration = 0.150
+frame_11/texture = ExtResource("4")
+frame_11/duration = 0.150
+frame_12/texture = ExtResource("5")
+frame_12/duration = 0.150
+frame_13/texture = ExtResource("4")
+frame_13/duration = 0.150
+frame_14/texture = ExtResource("6")
+frame_14/duration = 0.150
+frame_15/texture = ExtResource("4")
+frame_15/duration = 0.150
+frame_16/texture = ExtResource("1")
+frame_16/duration = 0.150
+frame_17/texture = ExtResource("2")
+frame_17/duration = 0.150
+frame_18/texture = ExtResource("3")
+frame_18/duration = 0.150
+frame_19/texture = ExtResource("4")
+frame_19/duration = 0.150
+frame_20/texture = ExtResource("7")
+frame_20/duration = 0.150
+frame_21/texture = ExtResource("8")
+frame_21/duration = 0.150
+frame_22/texture = ExtResource("9")
+frame_22/duration = 0.150
+frame_23/texture = ExtResource("10")
+frame_23/duration = 0.150
+frame_24/texture = ExtResource("11")
+frame_24/duration = 0.150
+frame_25/texture = ExtResource("7")
+frame_25/duration = 0.150
+frame_26/texture = ExtResource("12")
+frame_26/duration = 0.150
+frame_27/texture = ExtResource("13")
+frame_27/duration = 0.150
+frame_28/texture = ExtResource("14")
+frame_28/duration = 0.150
+frame_29/texture = ExtResource("15")
+frame_29/duration = 0.150
+frame_30/texture = ExtResource("12")
+frame_30/duration = 0.150
+frame_31/texture = ExtResource("13")
+frame_31/duration = 0.150
+frame_32/texture = ExtResource("14")
+frame_32/duration = 0.150
+frame_33/texture = ExtResource("15")
+frame_33/duration = 0.150
+frame_34/texture = ExtResource("12")
+frame_34/duration = 0.150
+frame_35/texture = ExtResource("13")
+frame_35/duration = 0.150
+frame_36/texture = ExtResource("16")
+frame_36/duration = 0.150
+frame_37/texture = ExtResource("17")
+frame_37/duration = 0.150
+frame_38/texture = ExtResource("18")
+frame_38/duration = 0.150
+frame_39/texture = ExtResource("1")
+frame_39/duration = 0.150
+frame_40/texture = ExtResource("2")
+frame_40/duration = 0.150
+frame_41/texture = ExtResource("3")
+frame_41/duration = 0.150
+frame_42/texture = ExtResource("4")
+frame_42/duration = 0.150
+frame_43/texture = ExtResource("5")
+frame_43/duration = 0.150
+frame_44/texture = ExtResource("4")
+frame_44/duration = 0.150
+frame_45/texture = ExtResource("6")
+frame_45/duration = 0.150
+frame_46/texture = ExtResource("4")
+frame_46/duration = 0.150
+frame_47/texture = ExtResource("5")
+frame_47/duration = 0.150
+frame_48/texture = ExtResource("4")
+frame_48/duration = 0.150
+frame_49/texture = ExtResource("6")
+frame_49/duration = 0.150
+frame_50/texture = ExtResource("4")
+frame_50/duration = 0.150
+frame_51/texture = ExtResource("1")
+frame_51/duration = 0.150
+frame_52/texture = ExtResource("2")
+frame_52/duration = 0.150
+frame_53/texture = ExtResource("3")
+frame_53/duration = 0.150
+frame_54/texture = ExtResource("4")
+frame_54/duration = 0.150
+frame_55/texture = ExtResource("1")
+frame_55/duration = 0.150
+frame_56/texture = ExtResource("2")
+frame_56/duration = 0.150
+frame_57/texture = ExtResource("3")
+frame_57/duration = 0.150
+frame_58/texture = ExtResource("4")
+frame_58/duration = 0.150

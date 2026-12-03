@@ -1,0 +1,5 @@
+Ogre guide supplied by user: Meshy_AI_ogre_head_3d_20261202_image-to-3d-texture.glb (Downloads original left untouched).
+Runtime: ogre-guide.glb, 993,700 bytes vs 52,511,756 original (98.1% smaller).
+Meshoptimizer simplification: 1,359,124 -> 33,976 triangles, ratio 0.025, maximum error 0.002.
+Textures resized to maximum 1024x1024 JPEG quality 85. Unlit portrait material retained for consistent guide colors.
+Model auto-centered and fitted to the existing guide viewport; entrance, idle turns and tutorial nods unchanged.

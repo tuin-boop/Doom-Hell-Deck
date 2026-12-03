@@ -59,7 +59,7 @@ func _initialize() -> void:
 		if option.indices==[3,4]: pairs.spectre = option
 	assert(pairs.imp.value>pairs.spectre.value,"Prefer the equal-scoring pair that keeps Not Alone available")
 	m = fresh()
-	m.melds = [{"ids":[0,1,2,5,8],"kind":"rainbow","name":"APOCALYPSE","points":65}]
+	m.melds = [{"ids":[0,1,2,5,8],"kind":"rainbow","name":"GRAND ALLIANCE","points":65}]
 	m.hands[0] = [0,0]
 	var state: Dictionary = m.run.snapshot(m,m.run.MELD_KEYS)
 	var stats: Array = m.support.stats.duplicate(true)

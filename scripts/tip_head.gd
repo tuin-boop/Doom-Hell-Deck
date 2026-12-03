@@ -16,11 +16,14 @@ var tip_order: Array = []
 var coach_age := 0.0
 var coach_nod_age := 99.0
 var coach_step := ""
-const TIPS := ["Four different monsters of one rank make Equal Footing: 30 base points.", "Add a third Pinky to Pain Sandwich for Triple-Decker Pain: 50 base points.", "Last Draw keeps your final turn open so you can play one last combo.", "One Mastermind and two Arachnotrons form Mother's Brood.", "Select unwanted cards and use Discard to replace them without ending your turn.", "You and CPU each get two discard actions per round.", "Extensions earn half the base increase, with all bonuses at full strength.", "Your boss checklist and the CPU checklist are separate.", "Boss objectives need new combos on a clear table. Extensions only earn points.", "Each missing boss goal costs part of your round score, up to 30%.", "Two Masterminds and an Arachnotron form Spider Dominion.", "A Golden card adds 4 points when played.", "Amethyst cards reward starting a fresh combo.", "Prismatic cards can help complete a Flush.", "Hover a special card: its effect only changes that copy.", "A cursed card only loses part of the base score, not your Joker bonus.", "Leech-marked cards give your opponent 4 points when played.", "Special cards stay rare, even deep into a run.", "Sort by value to spot Marches.", "Sort by damage type to spot Flushes.", "Keep all table cards and add cards to make any stronger combo, even a different category.", "Draw/Pass refills to three when your hand is low.", "Hover a Joker to read its exact effect.", "Save chips for a pack or an upgrade.", "Check the table before starting a new combo.", "A small extension can keep your options open.", "The Field Guide shows combination examples.", "A good Joker can reward a modest play.", "Check the boss advice before you commit.", "Complete every boss objective before round end to protect your score.", "Try Value, Suit and Monster sorting when a hand looks awkward.", "Matching damage types can reveal a Flush.", "Consecutive values can reveal a March.", "Look for duplicate monsters as well as values.", "Named teams use particular monsters. Check the guide.", "Chips and scoring points are separate.", "Unused shop chips carry over.", "Rerolling gets more expensive within the same shop.", "Full Joker slots? A Joker pack can offer a trade.", "Trading a Joker loses its old progress.", "Repeat an edition to strengthen it up to level four.", "Repeat edition upgrades have diminishing returns.", "A different edition replaces the old one at level one.", "Preview a Joker upgrade before confirming it.", "Your Joker keeps its normal ability when upgraded.", "The CPU can strengthen its Jokers too.", "Hold Space to see your Jokers and hammer. Click the hammer to clear the table.", "Hover the CPU Jokers tab to inspect its build.", "Drawing clears the table for the next player.", "You may Draw/Pass even when you have a legal play.", "Draw/Pass still draws one card if you already have three.", "The refill can only draw cards left in the deck.", "An extra-draw Joker adds to the normal refill.", "Choose upgrades that fit the combos you play often.", "A versatile hand gives you more ways to extend.", "Sometimes a cheap combo is the right play.", "Watch the round score as well as your run score.", "Your last turn is marked in the sidebar.", "The shop has separate Jokers and Packs tabs.", "Each pack type can be purchased once per shop.", "Skipping a pack does not refund its price.", "You can return to pack choices before making a trade.", "Sort your cards before deciding the hand is hopeless.", "An extension only needs the cards you add to be legal together with the table.", "You do not need to match the opponent's exact monsters for every combo.", "Read your Joker's trigger: having it equipped is only the start.", "Balatro music plays automatically while you play.", "Soundtrack volume is separate from Master Volume."]
+var speech=preload("res://scripts/ogre_speech.gd").new()
+var visit_serial := 0
+const TIPS := ["Four different monsters of one rank make Equal Footing: 30 base points.", "Add a third Medusa to Stone Guard for Gorgon Court: 50 base points.", "Last Draw keeps your final turn open so you can play one last combo.", "Two Dryads and one Purple Worm form Roots and Ruin.", "Select unwanted cards and use Discard to replace them without ending your turn.", "You and CPU each get two discard actions per round.", "Extensions earn half the base increase, with all bonuses at full strength.", "Your boss checklist and the CPU checklist are separate.", "Boss objectives need new combos on a clear table. Extensions only earn points.", "Each missing boss goal costs part of your round score, up to 30%.", "Two Purple Worms and a Dryad form Deep Roots.", "A Golden card adds 4 points when played.", "Amethyst cards reward starting a fresh combo.", "Prismatic cards can help complete a Flush.", "Hover a special card: its effect only changes that copy.", "A cursed card only loses part of the base score, not your Joker bonus.", "Leech-marked cards give your opponent 4 points when played.", "Special cards stay rare, even deep into a run.", "Sort by value to spot Marches.", "Sort by monster family to spot Flushes.", "Keep all table cards and add cards to make any stronger combo, even a different category.", "Draw/Pass refills to three when your hand is low.", "Hover a Joker to read its exact effect.", "Save chips for a pack or an upgrade.", "Check the table before starting a new combo.", "A small extension can keep your options open.", "The Field Guide shows combination examples.", "A good Joker can reward a modest play.", "Check the boss advice before you commit.", "Complete every boss objective before round end to protect your score.", "Try Value, Suit and Monster sorting when a hand looks awkward.", "Matching monster families can reveal a Flush.", "Consecutive values can reveal a March.", "Look for duplicate monsters as well as values.", "Named teams use particular monsters. Check the guide.", "Chips and scoring points are separate.", "Unused shop chips carry over.", "Rerolling gets more expensive within the same shop.", "Full Joker slots? A Joker pack can offer a trade.", "Trading a Joker loses its old progress.", "Repeat an edition to strengthen it up to level four.", "Repeat edition upgrades have diminishing returns.", "A different edition replaces the old one at level one.", "Preview a Joker upgrade before confirming it.", "Your Joker keeps its normal ability when upgraded.", "The CPU can strengthen its Jokers too.", "Hold Space to see your Jokers and hammer. Click the hammer to clear the table.", "Hover the CPU Jokers tab to inspect its build.", "Drawing clears the table for the next player.", "You may Draw/Pass even when you have a legal play.", "Draw/Pass still draws one card if you already have three.", "The refill can only draw cards left in the deck.", "An extra-draw Joker adds to the normal refill.", "Choose upgrades that fit the combos you play often.", "A versatile hand gives you more ways to extend.", "Sometimes a cheap combo is the right play.", "Watch the round score as well as your run score.", "Your last turn is marked in the sidebar.", "The shop has separate Jokers and Packs tabs.", "Each pack type can be purchased once per shop.", "Skipping a pack does not refund its price.", "You can return to pack choices before making a trade.", "Sort your cards before deciding the hand is hopeless.", "An extension only needs the cards you add to be legal together with the table.", "You do not need to match the opponent's exact monsters for every combo.", "Read your Joker's trigger: having it equipped is only the start.", "Balatro music plays automatically while you play.", "Soundtrack volume is separate from Master Volume."]
 
 func _ready() -> void:
 	name="TipHead"
 	cosmetic_rng.randomize()
+	add_child(speech)
 	z_index=95
 	view=SubViewport.new()
 	view.size=Vector2i(192,192)
@@ -30,9 +33,13 @@ func _ready() -> void:
 	add_child(view)
 	pivot=Node3D.new()
 	view.add_child(pivot)
-	var model=load("res://assets/models/tuin-head.glb").instantiate()
+	var model=load("res://assets/models/ogre-guide.glb").instantiate()
 	pivot.add_child(model)
-	model.position.y=-1.45
+	# Fit the portrait around the rotation pivot so every entrance and nod stays centered.
+	var bounds:=model_bounds(model,Transform3D.IDENTITY)
+	var fit: float=3.0/maxf(bounds.size.x,maxf(bounds.size.y,bounds.size.z))
+	model.scale=Vector3.ONE*fit
+	model.position=-bounds.get_center()*fit
 	prepare_materials(model)
 	var camera:=Camera3D.new()
 	camera.position=Vector3(0,0,7)
@@ -67,6 +74,7 @@ func remind_selection() -> bool:
 	selection_visit=true
 	pack_visit=false
 	tip="Right-click to check your selected cards and see their points."
+	visit_serial+=1
 	view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 	queue_redraw()
 	return true
@@ -78,6 +86,7 @@ func remind_packs() -> void:
 	selection_visit=false
 	pack_visit=true
 	tip="Pick a tier above: Standard, Rare or Legendary. Then Buy & Open."
+	visit_serial+=1
 	view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 	queue_redraw()
 
@@ -90,6 +99,8 @@ func _process(delta: float) -> void:
 		coach_age+=delta
 		coach_nod_age+=delta
 		var course=game.guided_tutorial
+		var message: String=course.feedback if course.feedback!="" else course.LESSONS[course.index].body
+		speech.present(tutorial_key(course),message,delta,0.12)
 		var step: String=str([course.index,course.done])
 		if step!=coach_step:
 			coach_step=step
@@ -100,6 +111,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 		return
 	if not allowed():
+		speech.suspend()
 		view.render_target_update_mode=SubViewport.UPDATE_DISABLED
 		queue_redraw()
 		return
@@ -112,6 +124,7 @@ func _process(delta: float) -> void:
 			age=0
 			flyby=cosmetic_rng.randf()<0.35
 			if not flyby:
+				visit_serial+=1
 				if tip_order.is_empty():
 					tip_order=range(TIPS.size())
 					for i in range(tip_order.size()-1,0,-1):
@@ -128,7 +141,22 @@ func _process(delta: float) -> void:
 			showing=false
 			wait_time=cosmetic_rng.randf_range(28,44)
 			view.render_target_update_mode=SubViewport.UPDATE_DISABLED
+	if showing and not flyby:
+		speech.present("tip:"+str(visit_serial),tip,delta,0.65 if selection_visit else 0.35)
+	else: speech.suspend()
 	queue_redraw()
+
+func tutorial_key(course) -> String:
+	return "lesson:"+str(course.speech_revision)+("/feedback:"+course.feedback if course.feedback!="" else "/body")
+
+func draw_tutorial_text(g, value: String, position: Vector2, width: float, size: int, color: Color, feedback := false) -> void:
+	var course=game.guided_tutorial
+	var active_feedback: bool=course.feedback!=""
+	var count: int=speech.count_for(tutorial_key(course),value) if feedback==active_feedback else speech.canonical(value).length()
+	var lines: Array=speech.wrapped_lines(g.font,value,width,size)
+	for row in lines.size():
+		var line: Dictionary=lines[row]
+		preload("res://scripts/hellatro_ui.gd").text(g,position+Vector2(0,row*(size+6)),str(line.text).left(maxi(0,count-int(line.start))),size,color)
 
 func _draw() -> void:
 	if game.modal=="guided_tutorial":
@@ -158,21 +186,16 @@ func _draw() -> void:
 	# Borderless white captions float directly beneath the head.
 	var width: float=160.0 if not home else 260.0
 	var font_size: int=game.readable_size(18)
-	var lines: Array[String]=[]
-	var line:=""
-	for word in tip.split(" "):
-		var next: String=word if line=="" else line+" "+word
-		if game.font.get_string_size(next,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>width and line!="":
-			lines.append(line)
-			line=word
-		else: line=next
-	if line!="": lines.append(line)
+	var lines: Array=speech.wrapped_lines(game.font,tip,width,font_size)
+	var visible: int=speech.count_for("tip:"+str(visit_serial),tip)
 	var text_center: float=clampf(center.x,width/2+12,1440-width/2-12)
 	for row in lines.size():
-		var x: float=text_center-game.font.get_string_size(lines[row],HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x/2
+		var full: String=lines[row].text
+		var revealed: String=full.left(maxi(0,visible-int(lines[row].start)))
+		var x: float=text_center-game.font.get_string_size(full,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x/2
 		var origin:=Vector2(x,center.y+67+row*(font_size+4))
-		draw_string(game.font,origin+Vector2(1,2),lines[row],HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color(0,0,0,fade*0.7))
-		draw_string(game.font,origin,lines[row],HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color(1,1,1,fade))
+		draw_string(game.font,origin+Vector2(1,2),revealed,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color(0,0,0,fade*0.7))
+		draw_string(game.font,origin,revealed,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color(1,1,1,fade))
 
 func prepare_materials(node: Node) -> void:
 	if node is MeshInstance3D:
@@ -185,3 +208,13 @@ func prepare_materials(node: Node) -> void:
 				material.metallic=0.0
 				node.set_surface_override_material(surface,material)
 	for child in node.get_children(): prepare_materials(child)
+
+func model_bounds(node: Node, parent_transform: Transform3D) -> AABB:
+	var transform: Transform3D=parent_transform*node.transform if node is Node3D else parent_transform
+	var bounds:=AABB()
+	if node is MeshInstance3D: bounds=transform*node.get_aabb()
+	for child in node.get_children():
+		var child_bounds:=model_bounds(child,transform)
+		if child_bounds.size!=Vector3.ZERO:
+			bounds=child_bounds if bounds.size==Vector3.ZERO else bounds.merge(child_bounds)
+	return bounds

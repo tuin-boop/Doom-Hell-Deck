@@ -1,6 +1,6 @@
 extends RefCounted
 
-const HELLATRO_LOGO = preload("res://assets/presentation/hellatro-logo.png")
+const GAME_LOGO = preload("res://assets/presentation/ogre-and-odds-logo.png")
 const BETA_CHEAT := "johnromerobeta"
 const HOME_PLAY := Rect2(370,660,470,60)
 const HOME_TUTORIAL := Rect2(860,660,210,60)
@@ -24,7 +24,6 @@ var tutorial_page := 0
 var tutorial_disabled := false
 var tutorial_launch := true
 var tutorial_started_at := 0.0
-var cursor_textures := {"baron":preload("res://assets/cursors/baron.png"),"imp":preload("res://assets/cursors/imp.png")}
 
 func open(g) -> void:
 	if g.busy: return
@@ -146,12 +145,12 @@ func draw(g) -> void:
 		g.button(Rect2(140,815,505,45),"CRT SCREEN: "+("ON" if g.crt_enabled else "OFF"))
 		g.button(Rect2(140,685,505,50),"TEXT SIZE: "+("STANDARD" if g.ui_text_scale<1.2 else "LARGE" if g.ui_text_scale<1.4 else "EXTRA LARGE"))
 		g.button(Rect2(140,745,505,55),"BACK")
-		g.button(Rect2(700,705,505,60),"HELLATRO CARD BACKS")
-		g.button(Rect2(700,785,505,55),"CURSOR COLLECTION")
+		g.button(Rect2(700,705,505,60),"OGRE & ODDS CARD BACKS")
+		g.button(Rect2(700,785,505,55),"CURSOR PREVIEW")
 		g.button(Rect2(700,855,505,45),"SWIRLING TABLE: "+("ON" if g.table_swirl else "OFF"))
 	elif g.modal=="leave_match":
 		g.label_at(Vector2(140,370),"LEAVE THIS MATCH?",30,g.ORANGE)
-		g.label_at(Vector2(140,425),"Your Hellatro run will be saved. Resume it from the menu." if return_modal=="hell_meld" and g.hell_meld.run.enabled else "Leaving ends this match. You cannot resume it.",20,g.INK)
+		g.label_at(Vector2(140,425),"Your Ogre & Odds run will be saved. Resume it from the menu." if return_modal=="hell_meld" and g.hell_meld.run.enabled else "Leaving ends this match. You cannot resume it.",20,g.INK)
 		g.label_at(Vector2(140,455),"Your cards, chips, shop choices and current turn are kept." if return_modal=="hell_meld" and g.hell_meld.run.enabled else "No victory reward is awarded for leaving.",18,g.MUTED)
 		g.button(Rect2(140,500,505,60),"LEAVE / MAIN MENU")
 		g.button(Rect2(140,580,505,60),"KEEP PLAYING")
@@ -186,14 +185,14 @@ func draw(g) -> void:
 		draw_monster(g,"CYBR",Rect2(175,390,120,180))
 		draw_monster(g,"BOSS",Rect2(520,390,120,180))
 		for i in 3:
-			g.hell_meld.support.card(g,g.hell_meld,[43,41,44][i],Rect2(840+i*125,390+abs(i-1)*18,120,170),-1,false)
+			g.hell_meld.support.card(g,g.hell_meld,[28,40,19][i],Rect2(840+i*125,390+abs(i-1)*18,120,170),-1,false)
 		g.label_at(Vector2(170,615),"HELL DECK / ALPHA VERSION",28,Color("f5f2e9"))
 		g.label_at(Vector2(170,649),"Build a deck. Command four lanes.",18,Color("f5f2e9"))
 		g.button(Rect2(165,680,320,60),"PLAY HELL DECK")
 		g.button(Rect2(500,680,165,60),"HOW TO PLAY")
-		g.label_at(Vector2(780,615),"HELLATRO / BETA",28,Color("f5f2e9"))
+		g.label_at(Vector2(780,615),"OGRE & ODDS / BETA",28,Color("f5f2e9"))
 		g.label_at(Vector2(780,649),"Win best-of-five stages. Keep going until defeated.",18,Color("f5f2e9"))
-		g.button(Rect2(775,680,320,60),"RESUME HELLATRO" if g.hell_meld.run.available() else "PLAY HELLATRO")
+		g.button(Rect2(775,680,320,60),"RESUME OGRE & ODDS" if g.hell_meld.run.available() else "PLAY OGRE & ODDS")
 		g.hell_meld.profile.ensure_loaded()
 		g.label_at(Vector2(780,765),"BEST RUN %d / FURTHEST STAGE %d" % [g.hell_meld.profile.best_run,g.hell_meld.profile.highest_stage],15,Color("f5f2e9"))
 		g.button(Rect2(775,795,235,55),"NEW RUN")
@@ -206,12 +205,12 @@ func draw(g) -> void:
 		g.label_at(Vector2(870,675),g.Commanders.entry(g.chosen_commander).name,26,g.INK)
 		g.label_at(Vector2(870,725),"BUILT DECK",18,g.ORANGE)
 		g.label_at(Vector2(870,760),str(g.deck_book.entries[g.deck_book.active].name).left(24) if g.deck_book.active>=0 else "UAC Starter",24,g.INK)
-	if g.modal!="options": g.label_at(Vector2(140,875),"TACTICAL BATTLES OR AN ENDLESS DESCENT. CLAIM THE TABLE." if hell_deck_visible else "HELLATRO / BUILD YOUR HAND. CLAIM THE TABLE.",18,g.MUTED)
+	if g.modal!="options": g.label_at(Vector2(140,875),"TACTICAL BATTLES OR AN ENDLESS DESCENT. CLAIM THE TABLE." if hell_deck_visible else "OGRE & ODDS / BUILD YOUR HAND. CLAIM THE TABLE.",18,g.MUTED)
 
 func draw_logo(g,bounds: Rect2) -> void:
-	var size: Vector2=HELLATRO_LOGO.get_size()
+	var size: Vector2=GAME_LOGO.get_size()
 	size*=minf(bounds.size.x/size.x,bounds.size.y/size.y)
-	g.draw_texture_rect(HELLATRO_LOGO,Rect2(bounds.get_center()-size/2,size),false)
+	g.draw_texture_rect(GAME_LOGO,Rect2(bounds.get_center()-size/2,size),false)
 func draw_hellatro_home(g) -> void:
 	draw_logo(g,Rect2(280,25,880,295))
 	g.menu_frame(Rect2(340,345,760,430))
@@ -219,10 +218,10 @@ func draw_hellatro_home(g) -> void:
 	var accent:=Color("ad89e8")
 	g.draw_line(Vector2(355,585),Vector2(1085,585),accent,4)
 	for i in 3:
-		g.hell_meld.support.card(g,g.hell_meld,[43,41,44][i],Rect2(515+i*140,370+abs(i-1)*15,130,185),-1,false)
-	g.label_at(Vector2(370,615),"HELLATRO / BETA",28,Color("f5f2e9"))
+		g.hell_meld.support.card(g,g.hell_meld,[28,40,19][i],Rect2(515+i*140,370+abs(i-1)*15,130,185),-1,false)
+	g.label_at(Vector2(370,615),"OGRE & ODDS / BETA",28,Color("f5f2e9"))
 	g.label_at(Vector2(370,643),"Win best-of-five stages. Keep going until defeated.",19,Color("f5f2e9"))
-	g.button(HOME_PLAY,"RESUME HELLATRO" if g.hell_meld.run.available() else "PLAY HELLATRO")
+	g.button(HOME_PLAY,"RESUME OGRE & ODDS" if g.hell_meld.run.available() else "PLAY OGRE & ODDS")
 	g.button(HOME_TUTORIAL,"HOW TO PLAY")
 	g.hell_meld.profile.ensure_loaded()
 	g.label_at(Vector2(370,755),"BEST RUN %d / FURTHEST STAGE %d" % [g.hell_meld.profile.best_run,g.hell_meld.profile.highest_stage],17,Color("d3e3d6"))
@@ -243,9 +242,6 @@ func click(g,pos: Vector2) -> void:
 		return
 	if g.modal=="options" and cursors_open:
 		if Rect2(140,790,330,60).has_point(pos): cursors_open = false
-		for i in 4:
-			if Rect2(120+i*305,350,285,380).has_point(pos):
-				g.hell_meld.profile.equip_cursor(["default","baron","imp","doomguy"][i])
 		return
 	if g.hell_meld.profile.open: return
 	if g.modal=="mode_tutorial":
@@ -359,7 +355,7 @@ const LESSONS := [
 func draw_tutorial(g) -> void:
 	g.menu_frame(Rect2(140,310,1160,500))
 	var lesson: Array = LESSONS[tutorial_mode][tutorial_page]
-	g.label_at(Vector2(180,363),("HELL DECK" if tutorial_mode==0 else "HELLATRO")+" / QUICK START",24,g.ORANGE)
+	g.label_at(Vector2(180,363),("HELL DECK" if tutorial_mode==0 else "OGRE & ODDS")+" / QUICK START",24,g.ORANGE)
 	g.label_at(Vector2(180,405),"%d / %d   %s" % [tutorial_page+1,LESSONS[tutorial_mode].size(),lesson[0]],23,g.INK)
 	for i in 3:
 		var lines: Array[String] = []
@@ -497,7 +493,7 @@ func draw_tutorial_example(g) -> void:
 				caption = "NEW JOKER / JOKER BONUS / COMBO BONUS"
 			7:
 				var show_edition: int = 2 if t>2.5 else 0
-				g.hell_meld.support.card(g,g.hell_meld,53,Rect2(945,460,140,190),-1,false,show_edition)
+				g.hell_meld.support.card(g,g.hell_meld,61,Rect2(945,460,140,190),-1,false,show_edition)
 				caption = "NAMED VARIANT + OPTIONAL EDITION UPGRADE"
 			8:
 				for i in 3:
@@ -510,24 +506,18 @@ func draw_tutorial_example(g) -> void:
 	g.label_at(Vector2(818,665),caption,12,g.ORANGE)
 
 func draw_cursors(g) -> void:
-	var p = g.hell_meld.profile
+	var cursors=preload("res://scripts/pixel_cursors.gd")
 	g.menu_frame(Rect2(90,280,1270,600))
-	g.label_at(Vector2(140,325),"CURSOR COLLECTION",30,g.ORANGE)
-	for i in 4:
-		var id: String = ["default","baron","imp","doomguy"][i]
-		var box := Rect2(120+i*305,350,285,380)
-		var unlocked: bool = p.cursor_unlocked(id)
-		var selected: bool = p.cursor_selected==id
-		g.draw_rect(box,Color("101f22"))
-		g.draw_rect(box,g.ORANGE if selected else g.MUTED,false,3)
-		g.label_at(box.position+Vector2(24,44),id.to_upper(),24,g.INK)
-		if i>0:
-			g.draw_texture_rect(p.cursor_texture(id),Rect2(box.position+Vector2(62,70),Vector2(160,160)),false)
-		else:
-			g.label_at(box.position+Vector2(70,155),"SYSTEM",26,g.MUTED)
-		g.label_at(box.position+Vector2(24,270),"EQUIPPED" if selected else "CLICK TO EQUIP" if unlocked else "LOCKED",22,g.ORANGE)
-		g.label_at(box.position+Vector2(24,310),"Always available" if i in [0,3] else "Win a Hellatro stage" if i==1 else "Reach Hellatro stage 3",17,g.INK)
-		g.label_at(box.position+Vector2(24,344),"Cosmetic / both modes",15,g.MUTED)
+	g.label_at(Vector2(140,325),"YOUR NEW CURSORS",30,g.ORANGE)
+	var labels=["MOVE","CLICK","PRESS","DRAG","VALID DROP","INVALID DROP"]
+	var states=["normal","hover","pressed","drag","valid","invalid"]
+	for i in 6:
+		var box:=Rect2(140+(i%3)*390,365+(i/3)*180,355,150)
+		g.draw_rect(box,Color("172d30"))
+		g.draw_rect(box,Color("577773"),false,2)
+		g.draw_texture_rect(cursors.TEXTURES[states[i]],Rect2(box.position+Vector2(12,14),Vector2(112,112)),false)
+		g.label_at(box.position+Vector2(135,80),labels[i],20,g.INK)
+	g.label_at(Vector2(140,765),"Cursors change automatically as you play.",18,g.MUTED)
 	g.button(Rect2(140,790,330,60),"BACK TO OPTIONS")
 
 func show_scores(g) -> void:

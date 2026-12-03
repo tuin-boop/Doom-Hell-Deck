@@ -1,92 +1,11 @@
 [
   {
     "id": "hellatro",
-    "name": "HELLATRO",
+    "name": "WILDLING OGRE",
     "texture": "res://assets/cards/hellatro-back.png",
     "tint": "ffffff",
-    "accent": "e65a39",
+    "accent": "9ccf62",
     "unlock": "default",
-    "description": "Original Hellatro artwork."
-  },
-  {
-    "id": "scream_king",
-    "name": "SCREAM KING",
-    "texture": "res://assets/card_backs/scream-king.png",
-    "tint": "ffffff",
-    "accent": "ff394d",
-    "unlock": "win",
-    "description": "Win a Hellatro match."
-  },
-  {
-    "id": "sleepy_mancubus",
-    "name": "SLEEPY MANCUBUS",
-    "texture": "res://assets/card_backs/sleepy-mancubus.png",
-    "tint": "ffffff",
-    "accent": "97b5ff",
-    "unlock": "rest",
-    "description": "Finish a match with at least five draw/pass turns."
-  },
-  {
-    "id": "pirate_cacodemon",
-    "name": "PIRATE CACODEMON",
-    "texture": "res://assets/card_backs/pirate-cacodemon.png",
-    "tint": "ffffff",
-    "accent": "ffd569",
-    "unlock": "extensions",
-    "description": "Finish a match with at least ten extensions."
-  },
-  {
-    "id": "clown_carnival",
-    "name": "CLOWN CARNIVAL",
-    "texture": "res://assets/card_backs/clown-carnival.png",
-    "tint": "ffffff",
-    "accent": "ffd24b",
-    "unlock": "families",
-    "description": "Score five different combo families in one match."
-  },
-  {
-    "id": "lucky_imp",
-    "name": "LUCKY IMP",
-    "texture": "res://assets/card_backs/lucky-imp.png",
-    "tint": "ffffff",
-    "accent": "69ed65",
-    "unlock": "default",
-    "description": "Available from the start. A little luck from Hell."
-  },
-  {
-    "id": "helmet_doomguy",
-    "name": "HELMET DOOMGUY",
-    "texture": "res://assets/card_backs/helmet-doomguy.png",
-    "tint": "ffffff",
-    "accent": "df9b58",
-    "unlock": "default",
-    "description": "Available from the start. Armored Doomguy on an industrial steel back."
-  },
-  {
-    "id": "carmack_code",
-    "name": "CARMACK CODE",
-    "texture": "res://assets/card_backs/carmack-code.png",
-    "tint": "ffffff",
-    "accent": "9dcc61",
-    "unlock": "default",
-    "description": "Available from the start. John Carmack surrounded by code and wireframes."
-  },
-  {
-    "id": "frieren",
-    "name": "FRIEREN",
-    "texture": "res://assets/card_backs/frieren.png",
-    "tint": "ffffff",
-    "accent": "75d8ff",
-    "unlock": "default",
-    "description": "Available from the start."
-  },
-  {
-    "id": "carla",
-    "name": "CARLA",
-    "texture": "res://assets/card_backs/carla.png",
-    "tint": "ffffff",
-    "accent": "ed69dc",
-    "unlock": "default",
-    "description": "Available from the start."
+    "description": "The current standard card back, used by both players."
   }
 ]

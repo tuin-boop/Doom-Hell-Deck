@@ -7,7 +7,7 @@ static func cards(g,m,example: Dictionary,center: Vector2,small := false) -> voi
 		var choices := []
 		var bases := []
 		for id in m.support.VARIANT_TIER:
-			if m.support.VARIANT_TIER[id]!=4 or bases.has(m.support.base_id(id)): continue
+			if not m.support.is_active(id) or m.support.VARIANT_TIER[id]!=4 or bases.has(m.support.base_id(id)): continue
 			choices.append(id)
 			bases.append(m.support.base_id(id))
 			if choices.size()==3: break

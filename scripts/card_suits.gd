@@ -26,10 +26,10 @@ static func corners(g,rect: Rect2,damage: String,rank: int,paper: bool) -> void:
 	if paper:
 		var font_size:=clampi(roundi(rect.size.x*0.085),11,17)
 		var top:=rect.position+Vector2(11,45)
-		g.label_at(top-Vector2(3,0),str(rank),font_size,Color("202824"))
+		g.draw_string(preload("res://scripts/card_typography.gd").face(),top-Vector2(3,0),str(rank),HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color("202824"))
 		draw(g,damage,top+Vector2(2,size*0.8),size,color)
 		var bottom:=rect.end-Vector2(14,52)
-		g.label_at(bottom-Vector2(3,4),str(rank),font_size,Color("202824"))
+		g.draw_string(preload("res://scripts/card_typography.gd").face(),bottom-Vector2(3,4),str(rank),HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color("202824"))
 		draw(g,damage,bottom+Vector2(2,size*0.55),size,color)
 	else:
 		draw(g,damage,Vector2(rect.position.x+12,rect.position.y+42),size,color)

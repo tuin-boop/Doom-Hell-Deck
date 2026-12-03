@@ -6,13 +6,13 @@ func _initialize() -> void:
 func run() -> void:
 	var m = Meld.new()
 	m.support.slots = [[47],[]]
-	assert(m.Rules.special_pattern(m,0,[0,5,6],"run").name=="RIFT MARCH")
-	assert(m.Rules.special_pattern(m,1,[0,5,6],"run").is_empty())
+	assert(m.Rules.special_pattern(m,0,[0,2,17],"run").name=="RIFT MARCH")
+	assert(m.Rules.special_pattern(m,1,[0,2,17],"run").is_empty())
 	assert(m.Rules.special_pattern(m,0,[0,6,8],"run").is_empty())
 	m.support.slots = [[48],[]]
 	assert(m.Rules.special_pattern(m,0,[0,8,21],"team").points==35)
 	assert(m.Rules.special_pattern(m,1,[0,8,21],"team").is_empty())
-	assert(m.Rules.special_pattern(m,0,[0,0,8],"team").is_empty())
+	assert(m.Rules.special_pattern(m,0,[0,0,8],"team").get("rule_joker",-1)!=48,"Recruiter cannot replace two members; a normal Heavy Escort may still fit")
 	m.support.slots = [[49],[]]
 	assert(m.Rules.special_pattern(m,0,[0,7,3],"type").name=="PRISM GATHERING")
 	assert(m.Rules.special_pattern(m,1,[0,7,3],"type").is_empty())
@@ -40,7 +40,7 @@ func run() -> void:
 	m.support.chosen = m.support.offers[0]
 	m.support.finish_pick(m)
 	var shop = m.progression
-	assert(shop.active and shop.credits[0]==8 and m.scores==[0,0])
+	assert(shop.active and shop.credits[0]==shop.ROUND_CHIPS and m.scores==[0,0])
 	assert(not m.draw_one(m.side) and not m.play(m.side,[0,1],-1),"Shop blocks both sides")
 	assert(not shop.buy(m,0),"Full slot cannot be overwritten")
 	var cash: int = shop.credits[0]
@@ -88,15 +88,15 @@ func run() -> void:
 	m.progression.recap.draws[0] = 5
 	m.progression.recap.extensions[0] = 10
 	m.progression.finalize(m)
-	assert(m.profile.unlocked.has("scream_king") and m.profile.unlocked.has("sleepy_mancubus") and m.profile.unlocked.has("pirate_cacodemon"))
+	assert(m.profile.unlocked.has("hellatro") and m.progression.earned_backs.is_empty())
 	m.progression.finalize(m)
 	assert(m.profile.matches==1,"Finalize is idempotent")
-	m.profile.selected = "scream_king"
+	m.profile.selected = "hellatro"
 	m.profile.save()
 	var reload_profile = preload("res://scripts/hellatro_profile.gd").new()
 	reload_profile.path = m.profile.path
 	reload_profile.ensure_loaded()
-	assert(reload_profile.selected=="scream_king" and reload_profile.wins==1)
+	assert(reload_profile.selected=="hellatro" and reload_profile.wins==1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(m.profile.path))
 	print("PASS: rule Jokers, wild resolution, editions, boss penalties, shop economy, packs, recap and profile persistence")
 	quit()

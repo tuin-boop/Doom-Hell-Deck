@@ -12,7 +12,7 @@ func run() -> void:
 	m.support.slots = [[],[]]
 	m.run.stage = 4
 	var cases := [
-		{"ids":[5,20,1,8,4],"hand":[8],"want":"APOCALYPSE NEEDS ANOTHER SET OF FIVE"},
+		{"ids":[5,20,1,8,4],"hand":[8],"want":"GRAND ALLIANCE NEEDS ANOTHER SET OF FIVE"},
 		{"ids":[0,8,2,19],"hand":[0],"want":"ADD THE MISSING DAMAGE TYPE"},
 		{"ids":[0,7,18],"hand":[8],"want":"ADD A FIRE CARD"},
 		{"ids":[0,0],"hand":[16],"want":"ADD ANOTHER MATCHING MONSTER"},
@@ -33,5 +33,5 @@ func run() -> void:
 		assert(Guide.lines(g.font,warning.body,742,23).size()<=3,old.name+" body overlaps help")
 		assert(Guide.lines(g.font,warning.hint,742,20).size()<=2,old.name+" hint overflows")
 	m.run.enabled = false
-	print("PASS: plain warnings for Apocalypse, Arsenal, Flush, Set, Armies, Marches, fixed combos and named teams; all text fits")
+	print("PASS: plain warnings for Grand Alliance, Arsenal, Flush, Set, Armies, Marches, fixed combos and named teams; all text fits")
 	quit()

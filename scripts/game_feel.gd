@@ -30,6 +30,12 @@ func tick(g,delta: float) -> void:
   if flip.age>=2.2 or g.modal!="hell_meld": clear_flip()
  var m=g.hell_meld
  var p=m.progression
+ var warmth:=0.0
+ var flare:=0.0
+ if g.modal=="hell_meld" and not m.guide and not p.active and not m.support.library and not m.round_intro:
+  warmth=maxf(heat(m,0),heat(m,1))
+  flare=maxf(impact(m,0),impact(m,1))
+ g.audio.set_score_fire(warmth,flare,delta)
  var key:=str([g.modal,m.guide if g.modal=="hell_meld" else false,m.round_intro if g.modal=="hell_meld" else false,p.active if g.modal=="hell_meld" else false,p.pack_kind>=0 and p.pack_tier==2 if g.modal=="hell_meld" else false,g.learning_menu.view if g.modal=="learning" else ""])
  if initialized and key!=screen_key:
   transition_age=0

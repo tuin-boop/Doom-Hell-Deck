@@ -43,7 +43,7 @@ static func special_pattern(m, owner: int, ids: Array, required_kind: String, ca
 		if hopping: candidates.append({"rule_joker":280,"name":"BUNNY HOP","kind":"run","points":20+20*(ids.size()-3)})
 	if m.run.enabled:
 		if m.run.stage>=2 and ids.size()==4 and counts.size()==4 and types.size()==2 and types.values().min()==2:
-			candidates.append({"name":"DOUBLE CROSSFIRE","kind":"type","points":45})
+			candidates.append({"name":"TWIN ALLIANCE","kind":"type","points":45})
 		if m.run.stage>=3 and ids.size()==6 and copies.size()==2 and copies.values().min()==3:
 			candidates.append({"name":"TWIN TRINITY","kind":"pairs","points":90})
 		if m.run.stage>=4 and ids.size()>=4 and counts.size()==ids.size():

@@ -26,7 +26,7 @@ func run()->void:
  var terminator: Dictionary=shop.items(p)[1]
  assert(helmet.price==5 and terminator.price==10)
  assert(shop.buy(p,helmet) and p.coins==3)
- assert(p.skin_enabled(57) and not p.skin_enabled(290))
+ assert(not p.skin_enabled(57) and not p.skin_enabled(290))
  assert(not shop.buy(p,helmet) and not shop.buy(p,terminator) and p.coins==3)
  var reloaded=preload("res://scripts/hellatro_profile.gd").new()
  reloaded.path=p.path
@@ -35,30 +35,24 @@ func run()->void:
  assert(reloaded.credit_run("A",1200)==0,"Reopening an old save cannot repeat earnings")
  reloaded.credit_run("C",2000)
  shop.tab=1
- var back: Dictionary=shop.items(reloaded).filter(func(item):return item.id=="frieren")[0]
- assert(shop.buy(reloaded,back) and "frieren" in reloaded.unlocked)
- reloaded.selected="frieren"
+ var backs:Array=shop.items(reloaded)
+ assert(backs.size()==1 and backs[0].id=="hellatro" and backs[0].price==0)
+ assert(not shop.buy(reloaded,backs[0]),"The only current card back is already equipped and free")
+ reloaded.selected="hellatro"
  reloaded.save()
  reloaded.credit_run("D",10000)
  assert(shop.buy(reloaded,terminator))
  assert(reloaded.skin_enabled(290),"Buying the unlock enables its animation")
- var party: Dictionary=shop.items(reloaded)[2] if shop.tab==0 else {}
  shop.tab=0
- party=shop.items(reloaded)[2]
- assert(party.kind=="skin" and party.id==31 and party.price==8)
- assert(m.support.available(m,31),"Party Mastermind itself never needs the skin purchase")
- reloaded.credit_run("E",8000)
- assert(shop.buy(reloaded,party) and reloaded.skin_enabled(31))
- reloaded.set_skin_enabled(31,false)
+ assert(shop.items(reloaded).size()==2)
  reloaded.set_skin_enabled(290,false)
- assert(not reloaded.skin_enabled(31) and not reloaded.skin_enabled(290))
  var saved_skin_profile=preload("res://scripts/hellatro_profile.gd").new()
  saved_skin_profile.path=reloaded.path
  saved_skin_profile.ensure_loaded()
- assert(31 in saved_skin_profile.purchased_skins and not saved_skin_profile.skin_enabled(31))
- assert(290 in saved_skin_profile.purchased_jokers and not saved_skin_profile.skin_enabled(290),"Removing a skin keeps the paid Joker unlock")
- saved_skin_profile.set_skin_enabled(31,true)
- assert(saved_skin_profile.skin_enabled(31))
+ assert(290 in saved_skin_profile.purchased_jokers and not saved_skin_profile.skin_enabled(290))
+ saved_skin_profile.set_skin_enabled(290,true)
+ assert(saved_skin_profile.skin_enabled(290))
+ assert(not m.support.is_active(31))
  m.profile=reloaded
  assert(m.support.available(m,57) and m.support.available(m,290))
  m.run.enabled=true

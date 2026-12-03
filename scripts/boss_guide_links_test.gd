@@ -24,7 +24,7 @@ func run() -> void:
 	m.tools_reveal = 0
 	m.draw_flights.clear()
 	m.banner_age = 99
-	var titles := {"set":"IDENTICAL MONSTERS","pairs":"TWO ARMIES","type":"DAMAGE TYPE FLUSHES","run":"THE DEMON MARCH","team":"NAMED TEAMS"}
+	var titles := {"set":"IDENTICAL MONSTERS","pairs":"TWO ARMIES","type":"DAMAGE TYPE FLUSHES","run":"THE MONSTER MARCH","team":"NAMED TEAMS"}
 	for boss in 3:
 		m.boss = boss
 		for i in m.Rules.BOSSES[boss].goals.size():

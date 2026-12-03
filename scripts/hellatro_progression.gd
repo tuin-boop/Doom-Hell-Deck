@@ -31,14 +31,14 @@ var pack_tier := 0
 const TIER_NAMES := ["STANDARD","RARE","LEGENDARY"]
 const TIER_COLORS := [Color("45a66f"),Color("438ece"),Color("dfae38")]
 const PACK_ART := [
-	[preload("res://assets/packs/joker-standard.png"),preload("res://assets/packs/joker-rare.png"),preload("res://assets/packs/joker-legendary.png")],
-	[preload("res://assets/packs/upgrade-standard.png"),preload("res://assets/packs/upgrade-rare.png"),preload("res://assets/packs/upgrade-legendary.png")],
-	[preload("res://assets/packs/combo-standard.png"),preload("res://assets/packs/combo-rare.png"),preload("res://assets/packs/combo-legendary.png")]
+	[preload("res://assets/packs/joker-standard.tres"),preload("res://assets/packs/joker-rare.tres"),preload("res://assets/packs/joker-legendary.tres")],
+	[preload("res://assets/packs/upgrade-standard.tres"),preload("res://assets/packs/upgrade-rare.tres"),preload("res://assets/packs/upgrade-legendary.tres")],
+	[preload("res://assets/packs/combo-standard.tres"),preload("res://assets/packs/combo-rare.tres"),preload("res://assets/packs/combo-legendary.tres")]
 ]
 
-# Original art stays intact. A black inset makes the baked-in black edge
-# part of the display, while the rarity light belongs to the outer frame.
+# Match the frame to the wrapper, preserving the approved tall proportions.
 func draw_pack_art(g, rect: Rect2, kind: int, tier: int) -> void:
+	rect=preload("res://scripts/pack_art.gd").fit(PACK_ART[kind][tier],rect)
 	var color: Color = TIER_COLORS[tier]
 	var pulse := 0.65+sin(g.clock*3.0)*0.15
 	for layer in range(10,0,-1):
@@ -118,6 +118,9 @@ func reserve(m,index: int) -> bool:
 func make_offers(m, owner: int) -> Array:
 	var result: Array = []
 	var held: Dictionary=reservations[owner]
+	if not held.is_empty() and not m.support.is_active(held.id):
+		reservations[owner]={}
+		held={}
 	if not held.is_empty() and m.support.owned_family(owner,held.id):
 		reservations[owner]={}
 		held={}
@@ -206,6 +209,9 @@ func open_pack(m, kind: int, tier := 0) -> bool:
 		message = "Need %d chips for this pack." % cost
 		return false
 	if kind==1 and m.support.slots[0].is_empty(): return false
+	if kind==0 and m.support.candidate_ids(m,0,tier).is_empty():
+		message="You already own every available Joker in this tier."
+		return false
 	credits[0] -= cost
 	packs_bought.append(kind)
 	pack_kind = kind
@@ -290,7 +296,6 @@ func draw_recap(g,m) -> void:
 		for family in recap.families[owner]:
 			g.label_at(Vector2(x,550+row*24),m.FAMILY_NAMES[family]+" / %d" % recap.families[owner][family],14,g.MUTED)
 			row += 1
-	g.label_at(Vector2(150,725),"NEW BACKS: "+(", ".join(earned_backs) if not earned_backs.is_empty() else "None this run. See Card Backs for challenges."),16,g.ORANGE)
 	g.button(Rect2(350,780,300,50),"CARD BACKS")
 	g.button(Rect2(790,780,300,50),"BACK TO RESULTS")
 func tick(g, delta: float) -> void:
@@ -323,11 +328,12 @@ func pack_reason(m, kind: int, tier := 0) -> String:
 	if m.run.enabled and tier>0 and m.profile.highest_stage<[1,2,4][tier]: return "Reach stage %d to permanently unlock %s packs." % [[1,2,4][tier],TIER_NAMES[tier]]
 	if kind in packs_bought: return "Already purchased here. Available again in the next round's shop."
 	if kind==1 and m.support.slots[0].is_empty(): return "You need an owned Joker to receive an edition."
+	if kind==0 and m.support.candidate_ids(m,0,tier).is_empty(): return "You already own every available Joker in this tier."
 	var cost := pack_cost(kind,tier)
 	if credits[0]<cost: return "Need %d chips; you have %d." % [cost,credits[0]]
 	return ""
 func pack_description(kind: int) -> String:
-	return ["Reveal three random Jokers and keep ONE. If your slots are full, trade an owned Joker for your choice. The others are discarded. Your pick stays for this match.","Upgrade a Joker you already own. Choose one bonus effect, pick your Joker, then preview and confirm the change. Repeat the SAME edition to strengthen it: 100%, 150%, 175%, then 187.5% (four levels). A different edition replaces it at level 1. Keeps its normal ability and progress. No new slot.","Reveal three combo families and choose ONE. Every play or extension of that family earns +5 for the rest of this match. Stacks with your other family upgrades."][kind]+" One purchase per pack type per shop. Skipping an opened pack gives no refund."
+	return ["Reveal up to three random Jokers and keep ONE. If your slots are full, trade an owned Joker for your choice. The others are discarded. Your pick stays for this match.","Upgrade a Joker you already own. Choose one bonus effect, pick your Joker, then preview and confirm the change. Repeat the SAME edition to strengthen it: 100%, 150%, 175%, then 187.5% (four levels). A different edition replaces it at level 1. Keeps its normal ability and progress. No new slot.","Reveal three combo families and choose ONE. Every play or extension of that family earns +5 for the rest of this match. Stacks with your other family upgrades."][kind]+" One purchase per pack type per shop. Skipping an opened pack gives no refund."
 func draw_pack_preview(g,m) -> void:
 	g.draw_menu_backdrop()
 	g.ui_help.reset()
@@ -338,7 +344,7 @@ func draw_pack_preview(g,m) -> void:
 	var title: String = ["JOKER PACK","JOKER UPGRADE PACK","COMBO UPGRADE PACK"][kind]
 	g.label_at(Vector2(250,190),title+" / "+TIER_NAMES[preview_tier],28,TIER_COLORS[preview_tier])
 	var lines: Array = [
-		["Pay %d chips to reveal 3 random Jokers." % cost,"Choose ONE to keep for this match.",["Any rarity; common Jokers are more likely.","All offers are Uncommon or Rare.","Rare Jokers; occasional Legendary variants."][preview_tier],"Full slots? Trade an owned Joker for your pick.","Trading loses the old Joker's edition and progress."],
+		["Pay %d chips to reveal up to 3 random Jokers." % cost,"Choose ONE to keep for this match.",["Any rarity; common Jokers are more likely.","All offers are Uncommon or Rare.","Rare Jokers; occasional Legendary variants."][preview_tier],"Full slots? Trade an owned Joker for your pick.","Trading loses the old Joker's edition and progress."],
 		["Pay %d chips to reveal %d Joker upgrades." % [cost,[3,5,8][preview_tier]],"Choose a bonus, pick your Joker, preview and confirm.","That Joker keeps its normal ability.","Edition bonuses require this Joker to activate.","Repeat an edition to strengthen it, up to level 4."],
 		["Pay %d chips to reveal 3 combo families." % cost,"Choose ONE family to upgrade.","Each play or extension of that family gains +%d." % (5*(preview_tier+1)),"Lasts for this match and stacks with upgrades.","Example: a 40-point March becomes %d points." % (40+5*(preview_tier+1))]
 	][kind]
@@ -360,7 +366,7 @@ func draw(g,m) -> void:
 	g.ui_help.reset()
 	g.draw_rect(Rect2(0,0,1440,940),Color(0.025,0.025,0.03,0.18))
 	g.menu_frame(Rect2(65,45,1310,850))
-	g.label_at(Vector2(105,105),"DEMON SHOP / "+("STAGE %d / " % m.run.stage if m.run.enabled else "")+"ROUND %d" % m.round_number,27,Color("f5f2e9"))
+	g.label_at(Vector2(105,105),"TRADING POST / "+("STAGE %d / " % m.run.stage if m.run.enabled else "")+"ROUND %d" % m.round_number,27,Color("f5f2e9"))
 	g.label_at(Vector2(875,102),"YOU: %d CHIPS / CPU: %d CHIPS" % credits,22,Color("f5f2e9"))
 	if not (message.begins_with("5 chips each round") and g.game_feel.reward_age<2.4): g.label_at(Vector2(105,140),message,20,Color("f5f2e9"))
 	if pack_swap>=0:

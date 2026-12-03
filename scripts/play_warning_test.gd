@@ -19,9 +19,9 @@ func run() -> void:
 	m.modifier = -1
 	m.relic = -1
 	m.hands[0] = [6,19,7,2,6]
-	m.melds = [{"ids":[15,2],"name":"COVERING FIRE","kind":"team","points":10}]
-	assert(m.evaluate(0,[2,4]).name=="WALKING ARSENAL","Allow stronger cross-family combos")
-	assert(m.pattern([15,2,7,6]).name=="WALKING ARSENAL")
+	m.melds = [{"ids":[1,2,19],"name":"MONSTER MARCH","kind":"run","points":20}]
+	assert(m.evaluate(0,[2]).name=="FOUR REALMS","Allow stronger cross-family combos")
+	assert(m.pattern([15,2,7,6]).name=="FOUR REALMS")
 	var before: Array = [m.hands.duplicate(true),m.melds.duplicate(true),m.round_scores.duplicate(),m.turns.duplicate()]
 	m.selected = [0]
 	m.drag_cards = [0]
@@ -33,13 +33,13 @@ func run() -> void:
 	release.position = m.CENTER.get_center()
 	m.handle(g,release)
 	assert(m.play_warning.title=="THE WHOLE TABLE MUST MAKE A COMBO")
-	assert("COVERING FIRE" in m.play_warning.body)
+	assert("MONSTER MARCH" in m.play_warning.body)
 	assert(not m.dragging and m.play_warning_age==0)
 	assert(before==[m.hands,m.melds,m.round_scores,m.turns],"Failed drag must not consume cards, score or turns")
 	assert(Warning.describe(m,0,[3]).title=="THE WHOLE TABLE MUST MAKE A COMBO")
-	m.melds = [{"ids":[1,2,5],"kind":"run","name":"DEMON MARCH","points":20}]
+	m.melds = [{"ids":[1,2,19],"kind":"run","name":"MONSTER MARCH","points":20}]
 	m.hands[0] = [0,0]
-	assert(m.evaluate(0,[0]).name=="WALKING ARSENAL")
+	assert(m.evaluate(0,[0]).name=="FOUR REALMS")
 	m.melds.clear()
 	assert(Warning.describe(m,0,[]).title=="SELECT SOME CARDS FIRST")
 	assert(Warning.describe(m,0,[0]).title=="ONE CARD NEEDS COMPANY")
@@ -51,7 +51,7 @@ func run() -> void:
 	assert(not g.art.textures.get("SOUL",[]).is_empty() and not g.art.textures.get("PSTR",[]).is_empty(),"Use the actual DOOM relic pickup artwork")
 	if "--visual-warning" in OS.get_cmdline_user_args():
 		m.hands[0] = [6,19,7,2,6]
-		m.melds = [{"ids":[15,2],"name":"COVERING FIRE","kind":"team","points":10}]
+		m.melds = [{"ids":[1,2,19],"name":"MONSTER MARCH","kind":"run","points":20}]
 		m.flights.clear()
 		m.banner_age = 99
 		m.reject_play(g,[2,4])

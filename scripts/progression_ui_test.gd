@@ -61,7 +61,7 @@ func run() -> void:
 	await shot("card-back-equipped")
 	m.profile.open = false
 	m.progression.recap_open = true
-	m.progression.recap.best = [{"name":"HELL'S LADDER","gain":133},{"name":"RIFT MARCH","gain":98}]
+	m.progression.recap.best = [{"name":"FAMILY LADDER","gain":133},{"name":"RIFT MARCH","gain":98}]
 	m.progression.recap.jokers = [{0:35,47:0},{2:40}]
 	m.progression.earned_backs = ["SCREAM KING","SLEEPY MANCUBUS"]
 	await shot("progression-recap")

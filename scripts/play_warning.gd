@@ -12,7 +12,7 @@ static func describe(m, owner: int, indices: Array) -> Dictionary:
 		var resolved: Array = old.get("resolved_ids",m.base_ids(old.ids))
 		var candidate: Dictionary = m.card_pattern(owner,old.ids+ids,"",resolved+m.base_ids(ids),old.get("prism_type",""))
 		var hint := "Keep every table card. Any combo category is allowed if its base value increases."
-		if candidate.is_empty() and "CROSSFIRE" in old.name:
+		if candidate.is_empty() and (old.name.begins_with("TWIN ALLIANCE") or old.name.begins_with("TRIPLE ALLIANCE")):
 			var types := {}
 			for id in resolved+m.base_ids(ids):
 				var damage: String=m.card_data(id).type
@@ -21,7 +21,7 @@ static func describe(m, owner: int, indices: Array) -> Dictionary:
 			if types.size()==3 and types.values().all(func(cards): return cards.size()==2):
 				for damage in types:
 					if types[damage][0]==types[damage][1]:
-						return note("CROSSFIRE NEEDS DIFFERENT MONSTERS","You have two "+str(m.card_data(types[damage][0]).name).capitalize()+" cards. Triple Crossfire needs two DIFFERENT "+str(damage).capitalize()+" monsters, not two copies of the same monster.","Six different monsters total: two of each of three damage types. For Fire, try Imp + Arch-Vile, for example.")
+						return note("ALLIANCES NEED DIFFERENT MONSTERS","You have two "+str(m.card_data(types[damage][0]).name).capitalize()+" cards. Triple Alliance needs two DIFFERENT "+str(damage).capitalize()+" monsters, not two copies of the same monster.","Six different monsters total: two of each of three damage types. For Wildlings, try Goblin + Cyclops, for example.")
 		if not candidate.is_empty():
 			return note("THE NEW COMBO MUST BE WORTH MORE",candidate.name+" is worth %d base points. The table is already worth %d; you need more than that." % [candidate.points,old.points],hint)
 		var options: Array[String] = []

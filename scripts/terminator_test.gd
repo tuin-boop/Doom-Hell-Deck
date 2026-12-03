@@ -16,7 +16,7 @@ func run()->void:
  for frame in 12:
   assert(s.TERMINATOR_TEXTURE.get_frame_texture(frame).get_width()==192)
   assert(is_equal_approx(s.TERMINATOR_TEXTURE.get_frame_duration(frame),0.15))
- assert(s.DATA.size()==295 and s.BASE_IDS.size()==59 and 290 in s.BASE_IDS)
+ assert(s.DATA.size()==345 and s.BASE_IDS.size()==26 and 290 in s.BASE_IDS)
  for owner in 2:
   m.round_scores[owner]=0
   m.round_scores[1-owner]=100
@@ -37,7 +37,7 @@ func run()->void:
   assert(s.score(m,owner,[1,8,2,5],{"gain":35,"kind":"rainbow"},false,false).bonus==16)
   s.editions[owner]={}
   s.slots[owner]=[290,12]
-  assert(s.score(m,owner,[1,8,2,5],{"gain":35,"kind":"rainbow"},false,false).bonus==24,"Mime can copy its fixed bonus")
+  assert(s.score(m,owner,[1,8,2,5],{"gain":35,"kind":"rainbow"},false,false).bonus==12,"Retired Mime must not score")
   s.slots[owner]=[290]
   var valuation: float=preload("res://scripts/cpu_build.gd").value(m,owner)
   assert(valuation>0,"CPU build evaluation sees the bonus")

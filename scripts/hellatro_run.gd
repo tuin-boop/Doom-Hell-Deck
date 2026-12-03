@@ -28,8 +28,8 @@ func snapshot(obj, keys: Array) -> Dictionary:
 	return data.duplicate(true)
 func migrate_combo_names(value: Variant) -> Variant:
 	if value is String:
-		if value=="CROSSFIRE": return "FIRING LINE"
-		return value.replace("BALANCED CROSSFIRE","DOUBLE CROSSFIRE")
+		value=preload("res://scripts/monster_families.gd").migrate_combo(value)
+		return value
 	if value is Array:
 		var result: Array=[]
 		for entry in value: result.append(migrate_combo_names(entry))
@@ -47,7 +47,7 @@ func save_run(m) -> void:
 	if not enabled or not alive: return
 	if coin_run_id=="": coin_run_id=str(Time.get_unix_time_from_system())+"-"+str(Time.get_ticks_usec())
 	m.profile.credit_run(coin_run_id,score(m))
-	var data := {"version":1,"coin_run_id":coin_run_id,"stage":stage,"banked":banked,"rng":m.random.state,"special_cards":m.specials.snapshot(),"meld":snapshot(m,MELD_KEYS),"support":snapshot(m.support,SUPPORT_KEYS),"shop":snapshot(m.progression,SHOP_KEYS)}
+	var data := {"version":1,"roster_version":1,"coin_run_id":coin_run_id,"stage":stage,"banked":banked,"rng":m.random.state,"special_cards":m.specials.snapshot(),"meld":snapshot(m,MELD_KEYS),"support":snapshot(m.support,SUPPORT_KEYS),"shop":snapshot(m.progression,SHOP_KEYS)}
 	var signature := hash(data)
 	if signature==last_hash: return
 	var cfg := ConfigFile.new()
@@ -77,12 +77,31 @@ func resume(g,m) -> bool:
 	banked = int(data.banked)
 	restore(m,data.meld,MELD_KEYS)
 	restore(m.support,data.support,SUPPORT_KEYS)
+	m.support.prune_retired()
 	restore(m.progression,data.shop,SHOP_KEYS)
 	coin_run_id=str(data.get("coin_run_id",coin_run_id))
 	if not data.has("coin_run_id"): m.profile.credit_run(coin_run_id,score(m),true)
 	m.random.state = data.rng
 	if data.has("special_cards"): m.specials.restore(data.special_cards)
-	else: m.specials.personal=false # Finish the legacy shared-pool round; personal decks begin next round.
+	if int(data.get("roster_version",0))<1:
+		# Back up pre-family saves and complete both players' future decks equally.
+		var backup:=path+".before-families"
+		if not FileAccess.file_exists(backup):
+			var original:=FileAccess.get_file_as_bytes(path)
+			var file:=FileAccess.open(backup,FileAccess.WRITE)
+			if file!=null: file.store_buffer(original)
+		for owner in 2:
+			for added in [9,10,11]:
+				if not m.base_ids(m.specials.decks[owner]).has(added):
+					for copy in 4: m.specials.decks[owner].append(added)
+		# A legacy March may no longer fit the new ranks. Preserve scores and turns.
+		if not m.melds.is_empty():
+			var old: Dictionary=m.melds[0]
+			var combo: Dictionary=m.card_pattern(int(old.get("starter",0)),old.ids,"",old.get("resolved_ids",[]),old.get("prism_type",""))
+			if combo.is_empty(): m.discarded.append_array(old.ids); m.melds.clear()
+			else:
+				for key in ["name","kind","points"]: old[key]=combo[key]
+	if not data.has("special_cards"): m.specials.personal=false # Personal decks begin next round.
 	if m.round_intro and not data.meld.has("intro_cards"):
 		m.prepare_reminders()
 		if m.round_intro_age>=0 and m.intro_cards.is_empty(): m.round_intro_age = 6.6

@@ -3,12 +3,13 @@ const UI = preload("res://scripts/hellatro_ui.gd")
 const INK := Color("f5f1e6")
 const MUTED := Color("b6c9ca")
 const GOLD := Color("ffd477")
-const FAMILY_LABELS := {"set":"MONSTER SET","pairs":"ARMY","type":"TYPE COMBO","run":"MARCH","rainbow":"APOCALYPSE","team":"NAMED TEAM"}
+const FAMILY_LABELS := {"set":"MONSTER SET","pairs":"ARMY","type":"TYPE COMBO","run":"MARCH","rainbow":"ALLIANCE","team":"NAMED TEAM"}
 static func display_title(page: Dictionary) -> String:
 	var category: String = page.get("family_label",FAMILY_LABELS.get(page.get("family",""),""))
 	return page.title+(" ("+category+")" if not category.is_empty() else "")
 
 static func lines(font: Font, value: String, width: float, size: int) -> Array[String]:
+	value=preload("res://scripts/monster_families.gd").display_text(value)
 	var result: Array[String] = []
 	for paragraph in value.split("\n"):
 		var line := ""

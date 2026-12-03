@@ -2,11 +2,11 @@ extends RefCounted
 const UI = preload("res://scripts/hellatro_ui.gd")
 const NAMES := ["BASICS","COMBOS","NAMED TEAMS","JOKERS & SHOP","ROUND RULES","STAGE UNLOCKS"]
 const COLORS := ["64c9dc","ad8be3","ec8c9f","e8b65e","80d6b4","de9b63"]
-const DESCRIPTIONS := ["Turns, drawing, discards and extensions.","Monster sets, armies, Flushes and Marches.","Find the monsters for every special team.","Wild cards, rule breakers, packs and editions.","Boss objectives, round bonuses and relics.","See what's new at each stage of your run."]
+const DESCRIPTIONS := ["Turns, drawing, discards and extensions.","Monster sets, armies, Flushes and Marches.","Find the monsters for every special team.","Wild cards, Jokers, packs and editions.","Boss objectives, round bonuses and relics.","See what's new at each stage of your run."]
 static func stage_pages() -> Array:
 	var pages := []
 	var rewards := [
-		[2,"STRONGER DOUBLE CROSSFIRE","Double Crossfire rises from 40 to 45 base points: four different monsters, two of each of two damage types.","RARE FINDS","Rare packs unlock. Rare Joker variants can appear. Each personal deck gets 3 or 4 temporary traits. Bought special cards are added separately."],
+		[2,"STRONGER TWIN ALLIANCE","Twin Alliance rises from 40 to 45 base points: four different monsters, two of each of two damage types.","RARE FINDS","Rare packs unlock. Rare Joker variants can appear. Each personal deck gets 3 or 4 temporary traits. Bought special cards are added separately."],
 		[3,"TWIN TRINITY","Three copies of one monster + three of another now earn 90 base points, instead of Twin Legions' 65.","EPIC JOKER VARIANTS","Epic variants can now appear. Rare packs and special card copies remain available."],
 		[4,"CHAOS MARCH","Four or more different ranks with exactly one missing rank: 55 base points, then +20 per extra card. Example: 1 > 2 > 4 > 5.","LEGENDARY FINDS","Legendary packs unlock. Legendary Joker variants can now appear alongside earlier rarities."],
 		[5,"BUILD ON WHAT YOU HAVE","No new combo or pack tier unlocks at stage 5. All earlier stage rewards stay available; keep improving your build.","SAVE FOR YOUR NEXT UPGRADE","Your Jokers, chips and combo upgrades carry over. Each deck still gets only 3 or 4 temporary traits per round, plus any permanent special-card purchases."],
@@ -20,23 +20,23 @@ static func stage_pages() -> Array:
 			{"title":"THE PRESSURE RISES","body":"CPU pressure: +%d per scoring play. Both sides: +%d on extensions or plays of 4+ cards. These bonuses keep growing each stage." % [(stage-1)*3,(stage-1)*2],"color":"ffbf7b"}
 		]}
 		page.examples = [stage_example(stage)]
-		page.related = ["DOUBLE CROSSFIRE","TWIN TRINITY","CHAOS MARCH","FULL HOUSE","NAMED JOKER VARIANTS"][stage-2]
+		page.related = ["TWIN ALLIANCE","TWIN TRINITY","CHAOS MARCH","FULL HOUSE","NAMED JOKER VARIANTS"][stage-2]
 		pages.append(page)
 	return pages
 static func stage_example(stage: int) -> Dictionary:
 	match stage:
-		2: return {"name":"DOUBLE CROSSFIRE / 45 BASE","ids":[1,3,0,7],"recipe":"Zombieman + Shotgun Guy + Imp + Arch-Vile: 2 Bullet + 2 Fire. All four monsters are different."}
-		3: return {"name":"TWIN TRINITY / 90 BASE","ids":[0,0,0,2,2,2],"recipe":"3 Imps + 3 Pinkies. Three copies of each of two monsters; six cards altogether."}
-		4: return {"name":"CHAOS MARCH / 55 BASE","ids":[0,2,7,18],"ranks":[1,2,3,4,5],"skip":3,"recipe":"Imp (1) > Pinky (2) > skip 3 > Arch-Vile (4) > Mancubus (5). Exactly one gap."}
-		5: return {"name":"EARLIER COMBOS STILL WORK / FULL HOUSE","ids":[0,0,0,2,2],"recipe":"No new combo or pack tier at stage 5. Earlier example: 3 Imps + 2 Pinkies = Full House, 45 base."}
+		2: return {"name":"TWIN ALLIANCE / 45 BASE","ids":[1,3,0,7],"recipe":"Mummy + Djinn + Goblin + Orc: 2 Bullet + 2 Fire. All four monsters are different."}
+		3: return {"name":"TWIN TRINITY / 90 BASE","ids":[0,0,0,2,2,2],"recipe":"3 Goblins + 3 Medusas. Three copies of each of two monsters; six cards altogether."}
+		4: return {"name":"CHAOS MARCH / 55 BASE","ids":[0,2,17,6],"ranks":[1,2,3,4,5],"skip":3,"recipe":"Goblin (1) > Medusa (2) > skip 3 > Lich (4) > Owlbear (5). Exactly one gap."}
+		5: return {"name":"EARLIER COMBOS STILL WORK / FULL HOUSE","ids":[0,0,0,2,2],"recipe":"No new combo or pack tier at stage 5. Earlier example: 3 Goblins + 2 Medusas = Full House, 45 base."}
 	return {"name":"MYTHIC JOKERS / EXAMPLE FINDS","ids":[],"jokers":true,"recipe":"Examples of Mythic variants you might find. Choose a Joker to suit your build; these three are not a combo."}
 static func category(page: Dictionary) -> int:
 	if page.title.begins_with("SPECIAL CARD /") or page.title=="PERSONAL DECKS & STAGE CARD SHOP": return 3
 	if page.title.begins_with("STAGE "): return 5
 	if page.get("family","")=="team" or page.title=="NAMED TEAMS": return 2
 	if page.has("family") or page.title=="TRIPLE THREAT / DOUBLE MARCH": return 1
-	if page.title in ["DEMON SHOP & PACKS","JOKER EDITIONS","NAMED JOKER VARIANTS","RULE-BREAKING JOKERS","JOHN ROMERO / THE JOKER"]: return 3
-	if page.title in ["BOSS ROUNDS","OVERLAPPING BOSS OBJECTIVES","ROUND MODIFIERS","ROUND BONUSES","TEMPORARY DOOM RELICS"]: return 4
+	if page.title in ["TRADING POST & PACKS","JOKER EDITIONS","NAMED JOKER VARIANTS","RULE-BREAKING JOKERS","WILD CARD / THE JOKER"]: return 3
+	if page.title in ["BOSS ROUNDS","OVERLAPPING BOSS OBJECTIVES","ROUND MODIFIERS","ROUND BONUSES","ROUND CHARMS"]: return 4
 	return 0
 static func entries(pages: Array, chapter: int) -> Array:
 	var result := []
@@ -123,7 +123,7 @@ static func handle(g,m,event: InputEvent) -> void:
 			if current_page.examples.size()>1:
 				for i in current_page.examples.size():
 					if Rect2(165,267+i*147,1110,138).has_point(pos):
-						open_topic(m,pages,["DOUBLE CROSSFIRE","TWIN TRINITY","CHAOS MARCH"][i])
+						open_topic(m,pages,["TWIN ALLIANCE","TWIN TRINITY","CHAOS MARCH"][i])
 						return
 		var chapter_topics := entries(pages,category(pages[m.guide_page]))
 		var current := chapter_topics.find(m.guide_page)

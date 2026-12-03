@@ -36,7 +36,7 @@ func run()->void:
  AudioServer.set_bus_mute(0,true)
  var m=fixture(g,[0,2,19,8])
  m.stock=[1]
- assert(search(m).growable,"Unheld Bullet evolves Walking Arsenal to Apocalypse")
+ assert(search(m).growable,"Unheld Bullet evolves Four Realms to Grand Alliance")
  m.stock=[0]
  assert(not search(m).growable,"An extra Fire cannot upgrade this table")
  m.discarded=[1]
@@ -46,7 +46,7 @@ func run()->void:
  m=fixture(g,[19,16,14,0,18,4])
  m.stock=[1,3]
  m.cpu_stock=[17,8]
- assert(search(m).growable,"Multi-card, cross-deck evolution into Double Apocalypse")
+ assert(search(m).growable,"Multi-card, cross-deck evolution into Double Alliance")
  m=fixture(g,[19,19])
  m.stock=[0]
  m.support.slots[1]=[48]

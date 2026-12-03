@@ -43,7 +43,7 @@ func draw(g,m) -> void:
 	var ready := done(m)
 	if m.boss>=0 and not ready: m.draw_boss_reaction(g)
 	m.draw_result_frame(g,Rect2(460,65,930,820))
-	var title := "HELLATRO / FINAL RECKONING"
+	var title := "OGRE & ODDS / FINAL RECKONING"
 	if ready: title = ("STAGE CLEARED!" if m.result_winner==0 else ("RUN OVER!" if m.result_winner==1 else "STAGE DRAW")) if m.run.enabled else ("YOU WON!" if m.result_winner==0 else ("YOU LOST!" if m.result_winner==1 else "DRAW"))
 	m.centered_at(g,title,Vector2(925,130),52 if ready else 30,g.ORANGE)
 	m.centered_at(g,"ROUND WINS DECIDE THE STAGE / POINTS BREAK TIES" if m.run.enabled else "HIGHEST TOTAL POINTS WINS / EQUAL TOTALS DRAW",Vector2(925,160),14,g.MUTED)

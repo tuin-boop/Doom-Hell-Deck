@@ -33,7 +33,7 @@ func run() -> void:
 	m.hint_signature=""
 	m.tick(g,0.016)
 	assert(m.hint_cards==m.best_move(0).indices,"Only the exact recommended selection should wiggle")
-	assert(not m.hint_all.any(func(option): return option.text.begins_with("TRIPLE CROSSFIRE")))
+	assert(not m.hint_all.any(func(option): return option.text.begins_with("TRIPLE ALLIANCE")))
 	for index in m.hint_combos:
 		for option in m.hint_combos[index]: assert(option.indices.has(index),"Hover hints must not silently include an unused identical card")
 	m.hands[0]=[15,3,15,0,8]
@@ -62,10 +62,10 @@ func run() -> void:
 	var large: Dictionary=m.best_move(0)
 	assert(large.indices.size()==7,"Seven-card combos must be searched")
 	m.hands[0]=[1,8,14,16,7,1,8,14,16,7]
-	var apocalypse: Dictionary=m.best_move(0)
-	assert(apocalypse.indices.size()==10)
-	assert(m.evaluate(0,apocalypse.indices).name=="DOUBLE APOCALYPSE")
-	for index in m.hands[0].size(): assert(apocalypse.legal.has(index))
+	var grand alliance: Dictionary=m.best_move(0)
+	assert(grand alliance.indices.size()==10)
+	assert(m.evaluate(0,grand alliance.indices).name=="DOUBLE ALLIANCE")
+	for index in m.hands[0].size(): assert(grand alliance.legal.has(index))
 	m.support.slots[0]=[48]
 	for members in [[15,3,0],[15,15,0]]:
 		var recruited: Dictionary=m.Rules.special_pattern(m,0,members,"team")

@@ -26,17 +26,17 @@ func run()->void:
     assert(not q.reference_for(option).is_empty())
     assert(not "different group of cards" in text,"Every distractor needs a real recipe")
  q.ids=[2,2,20]
- q.correct="PAIN SANDWICH"
+ q.correct="STONE GUARD"
  q.chosen=0
- var help: String=body(q.option_help("HELL KNIGHT DUO"))
- assert("two Hell Knights" in help and "two Pinkies" in help and "one Pain Elemental" in help)
+ var help: String=body(q.option_help("SATYR DUO"))
+ assert("two Satyrs" in help and "two Medusas" in help and "one Ogre" in help)
  assert("There is a combo here" in body(q.option_help("NO COMBO")))
  q.ids=[0,0,0]
- q.correct="IMP PACK"
+ q.correct="GOBLIN PACK"
  q.explanation=q.explain(q.sandbox.card_pattern(0,q.ids,""))
- help=body(q.option_help("HELLFIRE SMALL FLUSH"))
+ help=body(q.option_help("WILDLINGS SMALL FLUSH"))
  assert("fits too" in help and "20" in help and "30" in help)
- assert("That's right" in body(q.option_help("IMP PACK")))
- assert(q.explanation.begins_with("Three Imps"))
+ assert("That's right" in body(q.option_help("GOBLIN PACK")))
+ assert(q.explanation.begins_with("Three Goblins"))
  print("PASS: all four choices across 500 questions have natural, specific post-answer help; no early spoilers or generic filler; exact monster requirements and lower-scoring overlaps explained")
  quit()

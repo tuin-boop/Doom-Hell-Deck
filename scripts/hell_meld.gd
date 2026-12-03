@@ -37,6 +37,7 @@ const Rules = preload("res://scripts/hellatro_rules.gd")
 var boss := -1
 var previous_boss := -1
 const Cards = preload("res://scripts/cards.gd")
+const Roster = preload("res://scripts/monster_families.gd")
 var effects = preload("res://scripts/meld_effects.gd").new()
 var round_award_owner := -1
 var round_history: Array = []
@@ -46,53 +47,53 @@ var finale = preload("res://scripts/match_finale.gd").new()
 var support = preload("res://scripts/support_jokers.gd").new()
 const CARD_BACK = preload("res://assets/cards/hellatro-back.png")
 # One identity per classic monster. No rarity variants, weapons or hero cards.
-const POOL := [0,1,2,3,4,5,6,7,8,14,15,16,17,18,19,20,21]
+const POOL := Roster.POOL
 const JOKER := -1
 var GUIDE_PAGES: int:
 	get: return guide_pages().size()
 const TEAMS := [
-	{"name":"NOT ALONE","ids":[14,15,14],"rule":"One Chaingunner + two Spectres: 35 points. His invisible bodyguards were here all along."},
-	{"name":"MOTHER'S BROOD","ids":[19,21,19],"rule":"Two Arachnotrons + one Spider Mastermind: 35 points."},
-	{"name":"DEAD MAN'S ESCORT","ids":[4,1,4],"rule":"Two Lost Souls + one Zombieman: 35 points."},
-	{"name":"TRIPLE-DECKER PAIN","ids":[2,20,2,2],"rule":"Three Pinkies + one Pain Elemental: 50 base points. The extra-meaty Pain Sandwich."},
-	{"name":"PAIN SANDWICH","ids":[2,20,2],"rule":"Two Pinkies + one Pain Elemental: 35 points."},
-	{"name":"SPIDER DOMINION","ids":[21,19,21],"rule":"Two Spider Masterminds + one Arachnotron: 35 points."},
-	{"name":"BOSS ALLIANCE","ids":[8,21,6]},
-	{"name":"HELL ROYALTY","ids":[6,16,7]},
-	{"name":"SKY TERROR","ids":[4,5,20]},
-	{"name":"IRON PATROL","ids":[1,15,17]},
-	{"name":"FURNACE GUARD","ids":[0,6,18]},
-	{"name":"SOUL COVEN","ids":[7,4,20]},
-	{"name":"HEAVY METAL","ids":[19,21,8]},
-	{"name":"FIRING SQUAD","ids":[1,3,15]},
-	{"name":"SUPPRESSION SQUAD","ids":[15,3,15],"rule":"Two Chaingunners + one Shotgun Guy: 35 points."},
-	{"name":"RESURRECTION CREW","ids":[7,17,4]},
-	{"name":"DEMON PACK","ids":[0,2,14]}
+	{"name":"SCALED ESCORT","ids":[14,15,14],"rule":"One Anubis Warrior + two Lizardfolk: 35 points. His invisible bodyguards were here all along."},
+	{"name":"ROOTS AND RUIN","ids":[19,21,19],"rule":"Two Dryads + one Purple Worm: 35 points."},
+	{"name":"BOG BURIAL","ids":[4,1,4],"rule":"Two Slimes + one Mummy: 35 points."},
+	{"name":"GORGON COURT","ids":[2,20,2,2],"rule":"Three Medusas + one Ogre: 50 base points. The extra-meaty STONE GUARD."},
+	{"name":"STONE GUARD","ids":[2,20,2],"rule":"Two Medusas + one Ogre: 35 points."},
+	{"name":"DEEP ROOTS","ids":[21,19,21],"rule":"Two Purple Worms + one Dryad: 35 points."},
+	{"name":"TITAN COUNCIL","ids":[8,21,6]},
+	{"name":"FEYBOUND PACT","ids":[6,16,7]},
+	{"name":"ODD COMPANY","ids":[4,5,20]},
+	{"name":"TOMB PATROL","ids":[1,15,17]},
+	{"name":"MONSTER MASH","ids":[0,6,18]},
+	{"name":"MUD BRIGADE","ids":[7,4,20]},
+	{"name":"GRAVE ROOTS","ids":[19,21,8]},
+	{"name":"DESERT COURT","ids":[1,3,15]},
+	{"name":"ROYAL ESCORT","ids":[15,3,15],"rule":"Two Anubis Warriors + one Djinn: 35 points."},
+	{"name":"DARK PACT","ids":[7,17,4]},
+	{"name":"SWAMP RAIDERS","ids":[0,2,14]}
 ]
 const MODIFIERS := [
-	{"name":"FIRESTORM","rule":"+5 per FIRE card you play"},
+	{"name":"WILD RALLY","rule":"+5 per FIRE card you play"},
 	{"name":"ESCALATION","rule":"+8 when you extend the combo on the table"},
 	{"name":"WAR BANDS","rule":"+10 when you play a named team"},
 	{"name":"HOT STREAK","rule":"+10 for changing your last combo family"},
-	{"name":"ARMS RACE","rule":"Extensions: +4, +8, +12... capped at +20"},
+	{"name":"RISING BANNERS","rule":"Extensions: +4, +8, +12... capped at +20"},
 	{"name":"FRESH BLOOD","rule":"+8 when starting a new combination"},
 	{"name":"PRECISION","rule":"+8 when playing exactly two cards"},
 	{"name":"HORDE","rule":"+12 when playing four or more cards"}
 ]
 const RELICS := [
-	{"name":"BERSERK","rule":"First extension: +15"},
-	{"name":"SOUL SPHERE","rule":"First play of 3+ cards: +12"},
-	{"name":"LUCKY SHELL","rule":"Draw, then your next play: +10"}
+	{"name":"BATTLE FURY","rule":"First extension: +15"},
+	{"name":"ANCIENT CHARM","rule":"First play of 3+ cards: +12"},
+	{"name":"LUCKY TOKEN","rule":"Draw, then your next play: +10"}
 ]
 const FAMILIES := ["set","pairs","type","run","rainbow","team"]
-const FAMILY_NAMES := {"set":"MONSTER & RANK SETS","pairs":"PAIRS / ARMIES","type":"TYPE GATHERINGS","run":"MARCHES","rainbow":"APOCALYPSE","team":"NAMED TEAMS"}
+const FAMILY_NAMES := {"set":"MONSTER & RANK SETS","pairs":"PAIRS / ARMIES","type":"TYPE GATHERINGS","run":"MARCHES","rainbow":"ALLIANCES","team":"NAMED TEAMS"}
 const FAMILY_HELP := {
 	"set":"2+ copies of one monster, or Equal Footing: 4+ different monsters with the same rank.",
 	"pairs":"Two or more different monster pairs, including larger armies.",
 	"type":"Flush: 3 or more cards sharing a damage type. Duplicate monsters count. Scores 20 / 40 / 60 for 3 / 4 / 5 cards, then +20 per card.",
 	"run":"3 or more consecutive ranks, such as ranks 1, 2 and 3.",
 	"rainbow":"Equal numbers of all five damage types: Bullet, Fire, Energy, Rocket and Melee.",
-	"team":"A named team from the field guide, such as Hell Royalty."
+	"team":"A specific team recipe from the field guide, such as FEYBOUND PACT (Owlbear + Satyr + Orc). Families may differ."
 }
 const PASSIVE_JOKERS := [
 	{"name":"FIRE AFFINITY","rule":"+4 per Fire card played"},
@@ -368,8 +369,8 @@ func draw_pile(owner: int) -> Array:
 static func card_data(id: int) -> Dictionary:
 	var raw: int=id
 	id = Traits.base(id)
-	if id==JOKER: return {"name":"JOHN ROMERO", "art":"ROMERO", "cost":0,"type":"WILD"}
-	var data: Dictionary=Cards.DATA[id]
+	if id==JOKER: return {"name":"WILD", "art":"FAMILY_WILD", "cost":0,"type":"WILD","family":"WILD"}
+	var data: Dictionary=Roster.DATA.get(id,Cards.DATA[id])
 	if preload("res://scripts/special_cards.gd").kind(raw)==27:
 		data=data.duplicate()
 		data.cost+=1
@@ -400,20 +401,18 @@ static func plain_pattern(ids: Array, required_kind := "", card_overrides: Array
 	var costs: Array = []
 	for i in ids.size():
 		var id: int=ids[i]
-		var data: Dictionary=Cards.DATA[id] if card_overrides.is_empty() else card_overrides[i]
+		var data: Dictionary=Roster.DATA.get(id,Cards.DATA[id]) if card_overrides.is_empty() else card_overrides[i]
 		counts[id] = counts.get(id,0)+1
 		types[data.type] = types.get(data.type,0)+1
 		costs.append(data.cost)
 	if ids.size()==2 and counts.has(19) and counts.has(21):
-		candidates.append({"kind":"team","name":"SPIDER NEST","points":16})
-	if ids.size()==2 and types.has("BULLET") and types.has("MELEE"):
-		candidates.append({"kind":"team","name":"COVERING FIRE","points":10})
+		candidates.append({"kind":"team","name":"ROOT AND SAND","points":16})
 	if ids.size()==4 and types.size()==4:
-		candidates.append({"kind":"rainbow","name":"WALKING ARSENAL","points":35})
+		candidates.append({"kind":"rainbow","name":"FOUR REALMS","points":35})
 	if ids.size()==3 and costs.filter(func(n): return n>=6).size()==1 and costs.filter(func(n): return n<=2).size()==2:
 		candidates.append({"kind":"team","name":"HEAVY ESCORT","points":24})
 	if ids.size()==3 and types.get("BULLET",0)==2 and types.get("FIRE",0)==1:
-		candidates.append({"kind":"type","name":"FIRING LINE","points":25})
+		candidates.append({"kind":"type","name":"WARBAND","points":25})
 	for team in TEAMS:
 		var required := {}
 		for id in team.ids: required[id]=int(required.get(id,0))+1
@@ -421,8 +420,8 @@ static func plain_pattern(ids: Array, required_kind := "", card_overrides: Array
 			candidates.append({"kind":"team","name":team.name+(" REINFORCED" if ids.size()>team.ids.size() else ""),"points":35+15*(ids.size()-3)})
 	if counts.size()==1:
 		var n := ids.size()
-		var name: String = Cards.DATA[ids[0]].name+" "+("DUO" if n==2 else ("PACK" if n==3 else "HORDE"))
-		if ids[0]==0: name = "IMP MISCHIEF" if n==2 else ("IMP PACK" if n==3 else "IMP INFERNO")
+		var name: String = card_data(ids[0]).name+" "+("DUO" if n==2 else ("PACK" if n==3 else "HORDE"))
+		if ids[0]==0: name = "GOBLIN MISCHIEF" if n==2 else ("GOBLIN PACK" if n==3 else "GOBLIN HORDE")
 		candidates.append({"kind":"set","name":name,"points":5*n*(n-1)})
 	if counts.size()==2:
 		var groups: Array = counts.values()
@@ -435,15 +434,15 @@ static func plain_pattern(ids: Array, required_kind := "", card_overrides: Array
 			candidates.append({"kind":"pairs","name":title,"points":25+20*(ids.size()-4)})
 	if types.size()==5 and types.values().all(func(n): return n==ids.size()/5):
 		var sets := ids.size()/5
-		candidates.append({"kind":"rainbow","name":"APOCALYPSE" if sets==1 else ("DOUBLE APOCALYPSE" if sets==2 else "APOCALYPSE x%d" % sets),"points":65+85*(sets-1)})
+		candidates.append({"kind":"rainbow","name":"GRAND ALLIANCE" if sets==1 else ("DOUBLE ALLIANCE" if sets==2 else "GRAND ALLIANCE x%d" % sets),"points":65+85*(sets-1)})
 	if counts.size()>=3 and counts.values().all(func(n): return n>=2):
 		var title: String="TRIPLE THREAT" if counts.size()==3 else "LEGION COUNCIL"
 		if ids.size()>counts.size()*2: title+=" REINFORCED"
 		candidates.append({"kind":"pairs","name":title,"points":25+20*(ids.size()-4)})
 	if ids.size()==4 and counts.size()==4 and types.size()==2 and types.values().all(func(n): return n==2):
-		candidates.append({"kind":"type","name":"DOUBLE CROSSFIRE","points":40})
+		candidates.append({"kind":"type","name":"TWIN ALLIANCE","points":40})
 	if ids.size()==6 and counts.size()==6 and types.size()==3 and types.values().all(func(n): return n==2):
-		candidates.append({"kind":"type","name":"TRIPLE CROSSFIRE","points":75})
+		candidates.append({"kind":"type","name":"TRIPLE ALLIANCE","points":75})
 	var ranks := {}
 	for cost in costs: ranks[cost] = ranks.get(cost,0)+1
 	if ids.size()>=4 and counts.size()==ids.size() and ranks.size()==1:
@@ -457,7 +456,7 @@ static func plain_pattern(ids: Array, required_kind := "", card_overrides: Array
 		if sequence: candidates.append({"kind":"run","name":"DOUBLE MARCH","points":70+30*(ordered.size()-3)})
 	# Flushes count cards, including duplicate monsters; marches still need distinct identities.
 	if ids.size()>=3 and types.size()==1:
-		var title: String = {"FIRE":"HELLFIRE","ENERGY":"PLASMA","BULLET":"GUNNER","ROCKET":"ROCKET","MELEE":"FANG"}[types.keys()[0]]
+		var title: String = Roster.display_type(types.keys()[0])
 		var tier := " SMALL FLUSH" if ids.size()==3 else (" FLUSH" if ids.size()==4 else " FULL FLUSH")
 		candidates.append({"kind":"type","name":title+tier,"points":20+20*(ids.size()-3)})
 	if ids.size()>=3 and counts.size()==ids.size():
@@ -466,8 +465,8 @@ static func plain_pattern(ids: Array, required_kind := "", card_overrides: Array
 		for i in range(1,costs.size()):
 			if costs[i]!=costs[i-1]+1: consecutive = false
 		if consecutive and ids.size()>=4 and types.size()==ids.size():
-			candidates.append({"kind":"run","name":"HELL'S LADDER","points":55+25*(ids.size()-4)})
-		if consecutive: candidates.append({"kind":"run","name":"DEMON MARCH" if ids.size()==3 else ("HELL PARADE" if ids.size()==4 else "DOOM PROCESSION"),"points":20+20*(ids.size()-3)})
+			candidates.append({"kind":"run","name":"FAMILY LADDER","points":55+25*(ids.size()-4)})
+		if consecutive: candidates.append({"kind":"run","name":"MONSTER MARCH" if ids.size()==3 else ("GRAND PARADE" if ids.size()==4 else "ROYAL PROCESSION"),"points":20+20*(ids.size()-3)})
 	var best := {}
 	for candidate in candidates:
 		if required_kind!="" and candidate.kind!=required_kind: continue
@@ -1108,6 +1107,7 @@ func hand_hit(pos: Vector2) -> int:
 func card_explanation(id: int,visual_owner := -1) -> String:
 	var data: Dictionary=card_data(id)
 	var detail: String="Rank %d, %s damage type. Combine matching monsters, damage types or consecutive ranks; see the field guide for teams." % [data.cost,data.type]
+	if data.cost>=6: detail+=" The gold skull stamp marks a HEAVY: rank 6 or higher. One Heavy with two rank 1–2 monsters can form Heavy Escort (24 base points)."
 	if preload("res://scripts/card_suits.gd").NAMES.has(data.type): detail+=" Suit: "+preload("res://scripts/card_suits.gd").NAMES[data.type]+". Three or more matching suits can make a Flush."
 	if id==JOKER: detail="Romero is a WILD monster card: replaces one missing monster, then keeps that identity while on the table. Support Jokers occupy separate slots."
 	if specials.is_card(id): detail+=" "+specials.label(id)+": "+specials.description(self,id)
@@ -1141,28 +1141,21 @@ func draw_card(g, id: int, center: Vector2, size: Vector2, tilt := 0.0, chosen :
 		g.card_finish.surface(g,rect.grow(-5),[0,1,2,3][mark],0.6)
 	var inactive: bool=visual_owner>=0 and enhancements.has(id) and support.drained[visual_owner].has(id)
 	g.ui_help.offer(Rect2(center-size/2,size),d.name,card_explanation(id,visual_owner))
-	var frames: Array = g.art.textures.get(d.art,[])
+	var family_texture: Texture2D=Roster.texture(id)
+	var frames: Array = [family_texture] if family_texture!=null else g.art.textures.get(d.art,[])
 	if not frames.is_empty():
 		var tex: Texture2D = frames[int(age*2)%frames.size()]
-		tex=g.card_finish.outline(tex)
+		if family_texture==null: tex=g.card_finish.outline(tex)
 		if inactive: tex=g.card_finish.portrait(tex,true)
 		var dimensions: Vector2 = tex.get_size()
 		dimensions *= minf(size.x*(0.74 if paper else 0.78)/dimensions.x,size.y*(0.52 if specials.is_card(id) or id==JOKER else 0.63)/dimensions.y)
-		var sprite_rect := Rect2(Vector2(-dimensions.x/2,-size.y*0.25),dimensions)
-		if id!=JOKER and Cards.base_id(Traits.base(id))==14:
-			# Spectre uses Pinky's silhouette, with a spectral shimmer instead of solid flesh.
-			for ghost in [-1,1]:
-				g.draw_texture_rect(tex,Rect2(sprite_rect.position+Vector2(ghost*(3+sin(age*4)*2),0),dimensions),false,Color(0.12,0.8,1,0.13))
-			g.draw_texture_rect(tex,sprite_rect,false,Color(0.12,0.85,1,0.52+sin(age*3)*0.08))
-			for row in range(0,int(dimensions.y),7):
-				var stripe := Rect2(sprite_rect.position+Vector2(sin(age*7+row)*2,row),Vector2(dimensions.x,minf(2,dimensions.y-row)))
-				var source := Rect2(0,row/dimensions.y*tex.get_height(),tex.get_width(),stripe.size.y/dimensions.y*tex.get_height())
-				g.draw_texture_rect_region(tex,stripe,source,Color(0.2,0.9,1,0.25))
-		else:
-			if specials.is_card(id):
-				for offset in [Vector2(-2,0),Vector2(2,0),Vector2(0,2)]:
-					g.draw_texture_rect(tex,Rect2(sprite_rect.position+offset,dimensions),false,Color(0,0,0,0.32))
-			g.draw_texture_rect(tex,sprite_rect,false)
+		var portrait_center_y: float=-size.y*0.25+dimensions.y/2
+		if family_texture!=null and id!=JOKER: dimensions*=Roster.PORTRAIT_SCALE
+		var sprite_rect := Rect2(Vector2(-dimensions.x/2,portrait_center_y-dimensions.y/2),dimensions)
+		if specials.is_card(id):
+			for offset in [Vector2(-2,0),Vector2(2,0),Vector2(0,2)]:
+				g.draw_texture_rect(tex,Rect2(sprite_rect.position+offset,dimensions),false,Color(0,0,0,0.32))
+		g.draw_texture_rect(tex,sprite_rect,false)
 	if inactive: g.card_finish.effect(g,rect.grow(-5),6,0.48)
 	if not paper:
 		print.shade(g,Rect2(rect.position+Vector2(4,4),Vector2(size.x-8,42)),print_bg)
@@ -1187,20 +1180,23 @@ func draw_card(g, id: int, center: Vector2, size: Vector2, tilt := 0.0, chosen :
 		print.text(g,Vector2(-size.x/2+8,size.y/2-35),Traits.NAMES[mark],12 if size.x>120 else 8,print.tint(Traits.COLORS[mark],print_bg))
 	if specials.is_card(id):
 		print.text(g,Vector2(-size.x/2+8,size.y/2-35),specials.label(id),12 if size.x>120 else 8,print.tint(specials.tint(id),print_bg))
+	var card_font: Font=preload("res://scripts/card_typography.gd").face()
 	var font_size: int = g.readable_size(17) if size.x>120 else 12
-	while font_size>8 and g.font.get_string_size(d.name,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>size.x-16: font_size -= 1
-	print.text(g,rect.position+Vector2(8,23),d.name,font_size,Color("202824") if paper else print.ink(print_bg))
-	var stat_size: int=g.readable_size(14) if size.x>120 else 11
+	while font_size>8 and card_font.get_string_size(d.name,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>size.x-16: font_size -= 1
+	print.text(g,rect.position+Vector2(8,23),d.name,font_size,Color("202824") if paper else print.ink(print_bg),not paper,card_font)
+	var stat_size: int=g.readable_size(15) if size.x>120 else 11
+	var stat_text: String="WILD" if id==JOKER else "%d / %s" % [d.cost,Roster.display_type(d.type)]
+	while stat_size>9 and card_font.get_string_size(stat_text,HORIZONTAL_ALIGNMENT_LEFT,-1,stat_size).x>size.x-16: stat_size-=1
+	var stat_point:=Vector2(-size.x/2+8,size.y/2-14)
 	if paper:
-		var point:=Vector2(-size.x/2+8,size.y/2-14)
-		var rank: String="%d / " % d.cost
-		g.label_at(point,rank,stat_size,Color("202824"))
-		g.label_at(point+Vector2(g.font.get_string_size(rank,HORIZONTAL_ALIGNMENT_LEFT,-1,stat_size).x,0),d.type,stat_size,preload("res://scripts/monster_card_surface.gd").TYPE_INK.get(d.type,Color("202824")))
-	else: print.text(g,Vector2(-size.x/2+8,size.y/2-14),("WILD" if id==JOKER else "%d / %s" % [d.cost,d.type]),stat_size,print.tint(g.TYPE_COLORS.get(d.type,Color("ffe594")),print_bg))
+		# Plain ink reads clearly at hand size; colored suit pips carry the family color.
+		print.text(g,stat_point,stat_text,stat_size,Color("202824"),false,card_font)
+	else: print.text(g,stat_point,stat_text,stat_size,print.tint(g.TYPE_COLORS.get(d.type,Color("ffe594")),print_bg),true,card_font)
 	if id==JOKER:
 		for suit in 5:
 			preload("res://scripts/card_suits.gd").draw(g,preload("res://scripts/card_suits.gd").ORDER[suit],Vector2((suit-2)*size.x*0.15,size.y/2-42),size.x*0.075,Color.from_hsv(suit/5.0,0.35,1))
 	preload("res://scripts/card_suits.gd").corners(g,rect,d.type,d.cost,paper)
+	preload("res://scripts/heavy_stamp.gd").draw(g,rect,d.cost)
 	if hovered: g.draw_line(rect.position+Vector2(5,3),rect.position+Vector2(size.x-5,3),Color(1,1,1,0.65),2)
 	if electric:
 		ExtraPowers.border(g,rect.grow(2),age+id)
@@ -1216,6 +1212,34 @@ func card_style(chosen: bool) -> StyleBoxFlat:
 	style.shadow_size = 7
 	style.shadow_offset = Vector2(3,5)
 	return style
+
+func combo_caption(combo: Dictionary) -> Dictionary:
+	var kind: String=combo.get("kind","")
+	var title: String=Roster.migrate_combo(combo.get("name","")).trim_suffix(" REINFORCED")
+	if kind=="team":
+		var recipe: Array=[]
+		for team in TEAMS:
+			if team.name==title: recipe=team.ids; break
+		if title=="ROOT AND SAND": recipe=[19,21]
+		if title=="HEAVY ESCORT": return {"label":"NAMED TEAM","recipe":"Recipe: one rank 6+ monster + two rank 1–2 monsters","detail":"This team follows ranks; monster families may differ."}
+		if recipe.is_empty(): return {}
+		var counts: Dictionary={}
+		for id in recipe: counts[id]=int(counts.get(id,0))+1
+		var parts: Array[String]=[]
+		for id in counts: parts.append((str(counts[id])+"× " if counts[id]>1 else "")+card_data(id).name.capitalize())
+		var extra: int=combo.get("ids",combo.get("resolved_ids",recipe)).size()-recipe.size()
+		var detail: String="Specific monsters form this team; their families may differ."
+		if extra>0: detail="REINFORCED: %d extra copies of these team members (+15 base each)." % extra
+		return {"label":"NAMED TEAM","recipe":"Recipe: "+" + ".join(parts),"detail":detail}
+	if kind in ["type","rainbow"]:
+		var families: Dictionary={}
+		for id in combo.get("resolved_ids",combo.get("ids",[])):
+			var family: String=combo.get("prism_type",card_data(id).type)
+			families[family]=int(families.get(family,0))+1
+		var parts: Array[String]=[]
+		for family in families: parts.append(str(families[family])+"× "+Roster.display_type(family).capitalize())
+		return {"label":"FAMILY COMBO","recipe":"Families: "+" + ".join(parts),"detail":"Match the family pattern; the individual monsters can vary."}
+	return {}
 
 func draw(g) -> void:
 	if specials.active():
@@ -1254,7 +1278,17 @@ func draw(g) -> void:
 			g.label_at(Vector2(510,410),"Extend what is left, or draw and pass.",18,g.MUTED)
 	else:
 		var meld: Dictionary = melds[0]
-		animated_combo_title(g,meld.name+" / "+str(meld.points)+" POINTS",Vector2(355,285),23,1.0,false)
+		var caption:=combo_caption(meld)
+		if caption.is_empty(): animated_combo_title(g,meld.name+" / "+str(meld.points)+" POINTS",Vector2(355,285),23,1.0,false)
+		else:
+			var tint:=Color("edb6c3") if caption.label=="NAMED TEAM" else Color("9acfe7")
+			var badge:=Rect2(350,261,116,22)
+			g.draw_rect(badge,Color(tint,0.12))
+			g.label_at(badge.position+Vector2(6,17),caption.label,16,tint)
+			animated_combo_title(g,meld.name+" / "+str(meld.points)+" POINTS",Vector2(480,279),23,1.0,false)
+			g.label_at(Vector2(355,301),caption.recipe,20,Color("e6decb"))
+			g.label_at(Vector2(355,540),caption.detail,16,tint)
+			g.ui_help.offer(Rect2(350,258,915,47),caption.label,caption.recipe+". "+caption.detail)
 		var table_hover_index: int=-1
 		for slot in range(meld.ids.size()-1,-1,-1):
 			var card_pose: Dictionary=celebration_pose(slot,meld.ids.size())
@@ -1717,7 +1751,7 @@ func draw_announcement(g) -> void:
 	g.draw_set_transform(Vector2.ZERO)
 
 func open_family_guide(g, family: String) -> bool:
-	var titles := {"set":"IDENTICAL MONSTERS","pairs":"TWO ARMIES","type":"DAMAGE TYPE FLUSHES","run":"THE DEMON MARCH","rainbow":"APOCALYPSE","team":"NAMED TEAMS"}
+	var titles := {"set":"IDENTICAL MONSTERS","pairs":"TWO ARMIES","type":"DAMAGE TYPE FLUSHES","run":"THE MONSTER MARCH","rainbow":"ALLIANCES","team":"NAMED TEAMS"}
 	if not titles.has(family): return false
 	var pages := guide_pages()
 	for i in pages.size():
@@ -1735,74 +1769,67 @@ func open_family_guide(g, family: String) -> bool:
 
 func guide_pages() -> Array:
 	var pages := [
-		{"title":"IDENTICAL MONSTERS", "ids":[0,0,0], "rule":"2+ copies of ONE monster. Add another copy to upgrade.", "path":"IMP MISCHIEF 10 > IMP PACK 30 > IMP INFERNO 60", "tip":"Adding one Imp earns 10 base points: half the 20-point increase."},
+		{"title":"IDENTICAL MONSTERS", "ids":[0,0,0], "rule":"2+ copies of ONE monster. Add another copy to upgrade.", "path":"GOBLIN MISCHIEF 10 > GOBLIN PACK 30 > GOBLIN INFERNO 60", "tip":"Adding one Goblin earns 10 base points: half the 20-point increase."},
 		{"title":"TWO ARMIES", "ids":[0,0,2,2,2], "rule":"Two monster identities, at least TWO copies of each.", "path":"DOUBLE TROUBLE 25 > FULL HOUSE 45 > TWIN LEGIONS 65", "tip":"A pair can become two pairs. Four copies in either army: WAR COUNCIL."},
 		{"title":"DAMAGE TYPE FLUSHES", "ids":[0,0,18], "rule":"3+ cards with the SAME damage type. Duplicate monsters count.", "path":"SMALL FLUSH 20 > FLUSH 40 > FULL FLUSH 60 / then +20 per card", "tip":"Uses Type upgrades. Keep every table card. Add cards to make any valid combo with a higher base value."},
-		{"title":"THE DEMON MARCH", "ids":[0,2,5,17], "rule":"3+ DIFFERENT monsters with consecutive printed costs.", "path":"DEMON MARCH 20 > HELL PARADE 40 > DOOM PROCESSION 60", "tip":"Add a cost at either end. Costs are ranks here, not energy payments."},
-		{"title":"APOCALYPSE", "ids":[0,1,2,5,8], "rule":"FIVE cards: one FIRE, BULLET, MELEE, ENERGY and ROCKET.", "path":"APOCALYPSE / 65 POINTS / A COMPLETE FIVE-CARD FINISH", "tip":"Extend with another complete set of five types for DOUBLE APOCALYPSE."},
-		{"title":"READ THE TABLE", "ids":[0,0,0,0], "rule":"Keep all table cards and add cards to make any stronger combo. Extensions earn HALF the base increase, rounded down. Bonuses stay full.", "path":"IMP PAIR: 10 > IMP PACK: 30 / extension earns +10 base", "tip":"Draw whenever you want: take at least one card, refill to three if low, clear the table and pass."}
+		{"title":"THE MONSTER MARCH", "ids":[0,2,19], "rule":"3+ DIFFERENT monsters with consecutive printed costs.", "path":"MONSTER MARCH 20 > GRAND PARADE 40 > ROYAL PROCESSION 60", "tip":"Add a cost at either end. Costs are ranks here, not energy payments."},
+		{"title":"GRAND ALLIANCE", "ids":[0,1,2,5,8], "rule":"FIVE cards: one FIRE, BULLET, MELEE, ENERGY and ROCKET.", "path":"GRAND ALLIANCE / 65 POINTS / A COMPLETE FIVE-CARD FINISH", "tip":"Extend with another complete set of five types for DOUBLE ALLIANCE."},
+		{"title":"READ THE TABLE", "ids":[0,0,0,0], "rule":"Keep all table cards and add cards to make any stronger combo. Extensions earn HALF the base increase, rounded down. Bonuses stay full.", "path":"GOBLIN PAIR: 10 > GOBLIN PACK: 30 / extension earns +10 base", "tip":"Draw whenever you want: take at least one card, refill to three if low, clear the table and pass."}
 	]
-	pages.append({"title":"EQUAL FOOTING","family":"set","ids":[20,7,19,17],"rule":"FOUR or more DIFFERENT monsters with the SAME printed rank. Damage types can differ. Duplicate monsters do not count.","path":"4 MONSTERS: 30 BASE / 5: 45 / then +15 per extra distinct monster","tip":"Uses Set upgrades and completes a Set boss goal on a fresh play. Add a different monster of the same rank to extend: +7 base points. The highest-scoring valid combo wins overlaps."})
+	pages.append({"title":"EQUAL FOOTING","family":"set","ids":[4,1,0,10],"rule":"FOUR or more DIFFERENT monsters with the SAME printed rank. Damage types can differ. Duplicate monsters do not count.","path":"4 MONSTERS: 30 BASE / 5: 45 / then +15 per extra distinct monster","tip":"Uses Set upgrades and completes a Set boss goal on a fresh play. Add a different monster of the same rank to extend: +7 base points. The highest-scoring valid combo wins overlaps."})
 	pages.append({"title":"COMBO COMPLETE / AUTOMATIC CLEAR","ids":[],"rule":"When no possible card additions can make a stronger combo, the table dissolves after scoring. Your points stay earned.","path":"NO TURN OR POWER COST / THE NEXT PLAYER CAN START A NEW COMBO","tip":"The check includes both decks, Wild cards, rule Jokers and recoverable discards. Having no extension in your current hand alone does not clear the table."})
-	pages.append({"title":"NAMED TEAMS","ids":[2,20,2],"rule":"A named team is a specific group of monsters. Match its pictured monsters, including any repeated copies.","path":"EXAMPLE: PAIN SANDWICH / two Pinkies + one Pain Elemental / 35 base points","tip":"The next pages show each team's recipe. Teams can need two, three or four cards. Romero can replace one missing monster."})
+	pages.append({"title":"NAMED TEAMS","ids":[6,16,7],"rule":"Named Teams follow a specific recipe. Feybound Pact needs Owlbear + Satyr + Orc. Their families do not have to match.","path":"NAMED TEAM: specific monsters / FAMILY COMBO: matching family pattern","tip":"Reinforced means extra copies of the listed team members (+15 base each). Heavy Escort uses a rank recipe instead. A Wild card can fill one missing monster."})
 	for team in TEAMS:
-		pages.append({"title":team.name,"family":"team","ids":team.ids,"rule":team.get("rule","Play all THREE named monsters together: 35 points."),"path":"Add copies of these members: +15 base points per extra card.","tip":"Only the listed monsters belong to this team. Required duplicate copies must be present. No substitutes."})
-	pages.append({"title":"ROUND MODIFIERS","ids":[0,7,18],"rule":"One random rule per round, shared by BOTH players.","path":"FIRESTORM: +5 per new Fire card / ESCALATION: +8 per extension", "tip":"WAR BANDS: +10 per named-team play. Bonuses do not inflate table combo value."})
-	pages.append({"title":"TEMPORARY DOOM RELICS","ids":[],"rule":"Both sides receive the same relic, with ONE use each per round.","path":"BERSERK: first extension +15 / SOUL SPHERE: first 3+ card play +12", "tip":"LUCKY SHELL: draw, then play for +10. Automatic trigger; resets next round."})
-	pages.append({"title":"DOUBLE APOCALYPSE","ids":[1,8,14,16,7],"rule":"Add a SECOND complete set: one card of EACH damage type.","path":"APOCALYPSE 65 > DOUBLE APOCALYPSE 150 > x3 235", "tip":"Play all five together. Each complete added set scores +85 base points."})
-	pages.append({"title":"TRIPLE THREAT","family":"pairs","ids":[7,7,6,6,8,8],"rule":"Two copies of each of THREE MONSTERS: 65 base points. Here: 2 Arch-Viles + 2 Barons + 2 Cyberdemons. Damage types don't matter.","path":"ARMY / THREE MATCHING MONSTER PAIRS","tip":"Triple CROSSFIRE is different: six different monsters, with 2 cards of each of 3 damage types. More monster pairs form Legion Council."})
-	pages.append({"title":"TRIPLE THREAT REINFORCED","family":"pairs","ids":[7,7,7,6,6,8,8],"rule":"Three matching monster pairs, plus extra copies of those same monsters. Here: 3 Arch-Viles + 2 Barons + 2 Cyberdemons.","path":"65 BASE + 20 PER EXTRA CARD / THIS EXAMPLE: 85 BASE","tip":"This is an Army, not Triple Crossfire. On an existing table, you earn half the base increase; bonuses are added normally."})
-	pages.append({"title":"DOUBLE MARCH","family":"run","ids":[0,0,2,2,5,5],"rule":"Two cards of each consecutive rank, with at least THREE ranks. Example: 1, 1, 2, 2, 3, 3.","path":"70 BASE / +30 PER EXTRA PAIRED RANK","tip":"You can double an existing March by adding its missing ranks together. Duplicate monsters can form the paired ranks."})
-	pages.append({"title":"JOHN ROMERO / THE JOKER","ids":[0,JOKER],"rule":"One Romero in the 69-card deck. Wild: fills ONE missing monster.","path":"The highest-scoring legal identity is chosen automatically when played.","tip":"His identity then locks for this pile. Wild cards earn no Firestorm bonus."})
-	pages.append({"title":"ROUND BONUSES","ids":[],"rule":"Each round has an automatic bonus and a one-use relic. The same rules apply to both players.","path":"HOT STREAK rewards a change of combo family. ARMS RACE rewards extensions: +4, +8, +12, up to +20.","tip":"No between-round upgrade choices. Buy a Combo Upgrade pack in the shop if you want a permanent family bonus."})
-	pages.append({"title":"DEMON SHOP & PACKS","ids":[],"rule":"Both players get 5 chips per round, plus up to 5 from combos. Base gain 10+: +1; 40+: +2; 75+: +3. Extensions use their reduced base gain.","path":"Standard / Rare / Legendary packs. Rare unlocks at stage 2; Legendary at stage 4. Preview packs before buying. Reserve one shop Joker for free; its edition and price stay through rerolls and later shops until bought or released.","tip":"Joker packs: 5/9/13 chips. Edition: 4/6/9 chips. Combo: 4/6/10 chips. Five green chips combine into one yellow; five yellow into one red. Stage Card Shop Supply stays separate."})
-	pages.append({"title":"JOKER EDITIONS","ids":[],"rule":"Editions activate only when their own Joker scores, grows or changes the rules. Golden adds 30% of its bonus (round up, max +6); utility triggers give +6.","path":"Bloodstained / Golden / Plasma / Holographic / Haunted / Infernal / Frozen / Void", "tip":"Plasma: +2 per NEW card (max +6) when its Joker activates. Draw effects ready the next scoring play that round. One edition per Joker; Mime never copies editions."})
+		pages.append({"title":team.name,"family":"team","ids":team.ids,"rule":team.get("rule","Play these named monsters together: 35 points. Their families may differ."),"path":"NAMED TEAM / Reinforced: extra copies of these members, +15 base each.","tip":"Match the pictured monsters, including required duplicates. Family matching belongs to family combos such as Flushes. A Wild card can fill one missing member."})
+	pages.append({"title":"ROUND MODIFIERS","ids":[0,7,18],"rule":"One random rule per round, shared by BOTH players.","path":"WILD RALLY: +5 per new Fire card / ESCALATION: +8 per extension", "tip":"WAR BANDS: +10 per named-team play. Bonuses do not inflate table combo value."})
+	pages.append({"title":"ROUND CHARMS","ids":[],"rule":"Both sides receive the same relic, with ONE use each per round.","path":"BATTLE FURY: first extension +15 / ANCIENT CHARM: first 3+ card play +12", "tip":"LUCKY TOKEN: draw, then play for +10. Automatic trigger; resets next round."})
+	pages.append({"title":"DOUBLE ALLIANCE","ids":[1,8,14,16,7],"rule":"Add a SECOND complete set: one card of EACH damage type.","path":"GRAND ALLIANCE 65 > DOUBLE ALLIANCE 150 > x3 235", "tip":"Play all five together. Each complete added set scores +85 base points."})
+	pages.append({"title":"TRIPLE THREAT","family":"pairs","ids":[7,7,6,6,8,8],"rule":"Two copies of each of THREE MONSTERS: 65 base points. Here: 2 Orcs + 2 Owlbears + 2 Death Knights. Damage types don't matter.","path":"ARMY / THREE MATCHING MONSTER PAIRS","tip":"Triple Alliance is different: six different monsters, with 2 cards of each of 3 damage types. More monster pairs form Legion Council."})
+	pages.append({"title":"TRIPLE THREAT REINFORCED","family":"pairs","ids":[7,7,7,6,6,8,8],"rule":"Three matching monster pairs, plus extra copies of those same monsters. Here: 3 Orcs + 2 Owlbears + 2 Death Knights.","path":"65 BASE + 20 PER EXTRA CARD / THIS EXAMPLE: 85 BASE","tip":"This is an Army, not Triple Alliance. On an existing table, you earn half the base increase; bonuses are added normally."})
+	pages.append({"title":"DOUBLE MARCH","family":"run","ids":[0,0,2,2,19,19],"rule":"Two cards of each consecutive rank, with at least THREE ranks. Example: 1, 1, 2, 2, 3, 3.","path":"70 BASE / +30 PER EXTRA PAIRED RANK","tip":"You can double an existing March by adding its missing ranks together. Duplicate monsters can form the paired ranks."})
+	pages.append({"title":"WILD CARD / THE JOKER","ids":[0,JOKER],"rule":"One Wild card in the 81-card deck. Wild: fills ONE missing monster.","path":"The highest-scoring legal identity is chosen automatically when played.","tip":"His identity then locks for this pile. Wild cards earn no Wild Rally bonus."})
+	pages.append({"title":"ROUND BONUSES","ids":[],"rule":"Each round has an automatic bonus and a one-use relic. The same rules apply to both players.","path":"HOT STREAK rewards a change of combo family. RISING BANNERS rewards extensions: +4, +8, +12, up to +20.","tip":"No between-round upgrade choices. Buy a Combo Upgrade pack in the shop if you want a permanent family bonus."})
+	pages.append({"title":"TRADING POST & PACKS","ids":[],"rule":"Both players get 5 chips per round, plus up to 5 from combos. Base gain 10+: +1; 40+: +2; 75+: +3. Extensions use their reduced base gain.","path":"Standard / Rare / Legendary packs. Rare unlocks at stage 2; Legendary at stage 4. Preview packs before buying. Reserve one shop Joker for free; its edition and price stay through rerolls and later shops until bought or released.","tip":"Joker packs: 5/9/13 chips. Edition: 4/6/9 chips. Combo: 4/6/10 chips. Five green chips combine into one yellow; five yellow into one red. Stage Card Shop Supply stays separate."})
+	pages.append({"title":"JOKER EDITIONS","ids":[],"rule":"Editions activate only when their own Joker scores, grows or changes the rules. Golden adds 30% of its bonus (round up, max +6); utility triggers give +6.","path":"Bloodstained / Golden / Plasma / Holographic / Haunted / Infernal / Frozen / Void", "tip":"Plasma: +2 per NEW card (max +6) when its Joker activates. Draw effects ready the next scoring play that round. One edition per Joker. Edition bonuses require their host to activate."})
 	pages.append({"title":"NAMED JOKER VARIANTS","ids":[],"rule":"Every base Joker has four hidden variants. Find them in run offers and packs; the collection shows only base Jokers.","path":"Rare / Epic / Legendary / Mythic unlock at stages 2 / 3 / 4 / 6. Discovery odds rise with stage depth.","tip":"Variants keep their own ability and can also receive an edition. One Joker from each base family may be held at a time."})
-	pages.append({"title":"ENDLESS RUNS","ids":[],"rule":"Win best-of-five stages to keep your build. First to 3 round wins advances. At round 5: round wins decide, then points; exact draws replay the stage.","path":"Stage 2: stronger Double Crossfire + Rare packs. Stage 3: Twin Trinity. Stage 4: Chaos March + Legendary packs.","tip":"CPU gains +3 per scoring play per stage after the first. Both sides gain +2 per extra stage on extensions or 4+ cards. Saves automatically. Run score is cumulative; losing ends the run."})
+	pages.append({"title":"ENDLESS RUNS","ids":[],"rule":"Win best-of-five stages to keep your build. First to 3 round wins advances. At round 5: round wins decide, then points; exact draws replay the stage.","path":"Stage 2: stronger Twin Alliance + Rare packs. Stage 3: Twin Trinity. Stage 4: Chaos March + Legendary packs.","tip":"CPU gains +3 per scoring play per stage after the first. Both sides gain +2 per extra stage on extensions or 4+ cards. Saves automatically. Run score is cumulative; losing ends the run."})
 	pages.append({"title":"BOSS ROUNDS","ids":[],"rule":"Rounds 3 and 5: complete your own checklist before both players finish their 10 turns. Start new combos; extensions do not count. The CPU has the same goals.","sections":[
 		{"title":"THE TAX COLLECTOR / TWO OBJECTIVES","body":"Score a Monster Set AND a March during this round. A pair or Equal Footing counts as a Set. Start both on a clear table; extensions do not count.","color":"ffbf7b"},
-		{"title":"THE GATEKEEPER / TWO OBJECTIVES","body":"Score a Type Combo AND a Named Team. A Flush counts as a Type Combo; Spider Nest is an easy two-card team.","color":"8ce2d4"},
+		{"title":"THE GATEKEEPER / TWO OBJECTIVES","body":"Score a Type Combo AND a Named Team. A Flush counts as a Type Combo; ROOT AND SAND is an easy two-card team.","color":"8ce2d4"},
 		{"title":"THE GLUTTON / THREE OBJECTIVES","body":"Score a Monster Set, an Army AND a Type Combo. Two pairs or a Full House count as an Army.","color":"d0abef"}
 	]})
-	pages.append({"title":"RULE-BREAKING JOKERS","ids":[],"rule":"These abilities work only while you own that Joker. The CPU needs its own copy.","sections":[
-		{"title":"RIFT WALKER / LEAVE ONE GAP","body":"A March may skip exactly one rank: for example, 1 > 2 > 4. You still need 3 or more different monsters.","color":"c9a3f1"},
-		{"title":"HELL RECRUITER / BRING AN IMP","body":"An Imp can replace one missing member of a named three-monster team. The other required members must be present.","color":"ffbf7b"},
-		{"title":"PRISM CORE / ONE CARD CAN BE DIFFERENT","body":"Combine 3 or more different monsters: all but one must share a damage type. That one off-type card is allowed.","color":"8ce2d4"}
-	]})
 	pages.append({"title":"STAGE COMBO REWARDS","ids":[],"rule":"These rewards open as you progress through an endless run. You do not need a special Joker.","sections":[
-		{"title":"STAGE 2 / STRONGER DOUBLE CROSSFIRE","body":"Four different monsters, two of each damage type: 45 base points. The same pattern earns 40 before stage 2.","color":"8ce2d4"},
+		{"title":"STAGE 2 / STRONGER TWIN ALLIANCE","body":"Four different monsters, two of each damage type: 45 base points. The same pattern earns 40 before stage 2.","color":"8ce2d4"},
 		{"title":"STAGE 3 / TWIN TRINITY","body":"Three of one monster + three of another: 90 base points. Look for its own illustrated page in this guide.","color":"ffbf7b"},
 		{"title":"STAGE 4 / CHAOS MARCH","body":"Four or more ranks with exactly one gap: 55 base points, then +20 per extra card. See the next pages for examples.","color":"c9a3f1"}
 	]})
 	pages.append({"title":"TWIN TRINITY","ids":[0,0,0,2,2,2],"unlock":3,"rule":"Play THREE copies of one monster and THREE copies of another. Six cards in total.","path":"90 BASE POINTS / uses Pairs & Armies upgrades","tip":"Before stage 3, these same cards form Twin Legions for 65 base points. Twin Trinity itself is exactly six cards."})
-	pages.append({"title":"CHAOS MARCH","ids":[0,2,7,18],"unlock":4,"rank_row":[1,2,3,4,5],"missing_rank":3,"rule":"Play 4 or more different ranks in order, leaving exactly ONE rank out. Damage types can be mixed.","path":"55 BASE POINTS for 4 cards / +20 per extra card / uses March upgrades","tip":"Example: 1 > 2 > skip 3 > 4 > 5. No repeated ranks or second gap. Unlocks at stage 4."})
+	pages.append({"title":"CHAOS MARCH","ids":[0,2,17,6],"unlock":4,"rank_row":[1,2,3,4,5],"missing_rank":3,"rule":"Play 4 or more different ranks in order, leaving exactly ONE rank out. Damage types can be mixed.","path":"55 BASE POINTS for 4 cards / +20 per extra card / uses March upgrades","tip":"Example: 1 > 2 > skip 3 > 4 > 5. No repeated ranks or second gap. Unlocks at stage 4."})
 	pages.append({"title":"FULL HOUSE","ids":[0,0,0,2,2],"rule":"Exactly three of one monster and two of another. Uses Army upgrades.","path":"FULL HOUSE 45 > TWIN LEGIONS 65 (3+3) / WAR COUNCIL 65 (4+2)", "tip":"Counts as the Pairs / Armies family for Jokers and upgrades."})
-	pages.append({"title":"DOUBLE CROSSFIRE","ids":[1,3,0,7],"rule":"Four DIFFERENT monsters: two of one damage type and two of another.","path":"40 BASE POINTS / 45 from stage 2 in endless runs / uses Type Gathering upgrades", "tip":"Add two different monsters of a third damage type to make Triple Crossfire: 75 base. Extending 45 > 75 earns +15 base."})
-	pages.append({"title":"TRIPLE CROSSFIRE","ids":[18,20,6,16,8,17],"rule":"Six DIFFERENT monsters: two of each of THREE damage types. Any three damage types work.","path":"75 BASE POINTS / TYPE COMBO / uses Type Gathering upgrades","tip":"Example: 2 Fire + 2 Energy + 2 Rocket. Add a third type to Double Crossfire; keep all four cards already on the table."})
-	pages.append({"title":"HELL'S LADDER","ids":[1,2,5,7],"rule":"A March of 4+ cards with no repeated damage type.","path":"HELL'S LADDER 55 / +25 per added rank / uses March upgrades", "tip":"An ordinary March can become a Ladder. Highest base score wins overlaps."})
-	pages.append({"title":"SPIDER NEST","ids":[21,19],"rule":"Spider Mastermind + Arachnotron. Exactly two cards.","path":"16 BASE POINTS / Named Teams upgrades","tip":"A compact team. Use a break to lead it when the table is blocked."})
-	pages.append({"title":"COVERING FIRE","ids":[15,2],"rule":"One Bullet monster + one Melee monster. Exactly two cards.","path":"10 BASE POINTS / Named Teams upgrades","tip":"Add two new damage types to turn this into Walking Arsenal: 10 > 35 base, earning +12 base."})
-	pages.append({"title":"WALKING ARSENAL","ids":[0,8,2,19],"rule":"Exactly four cards with four different damage types.","path":"35 BASE POINTS / Apocalypse upgrades","tip":"Can grow from Covering Fire. Add the missing fifth type to reach Apocalypse."})
-	pages.append({"title":"HEAVY ESCORT","ids":[8,0,15],"rule":"One strength 6+ monster and two strength 1-2 monsters.","path":"24 BASE POINTS / Named Teams upgrades","tip":"Exactly three cards. Check the number at the bottom of each card."})
-	pages.append({"title":"FIRING LINE","ids":[21,15,0],"rule":"Exactly two Bullet monsters + one Fire monster.","path":"25 BASE POINTS / Type Gathering upgrades","tip":"Add a different Fire monster for Double Crossfire: two Bullet + two Fire, all four monsters different."})
+	pages.append({"title":"TWIN ALLIANCE","ids":[1,3,0,7],"rule":"Four DIFFERENT monsters: two of one damage type and two of another.","path":"40 BASE POINTS / 45 from stage 2 in endless runs / uses Type Gathering upgrades", "tip":"Add two different monsters of a third damage type to make Triple Alliance: 75 base. Extending 45 > 75 earns +15 base."})
+	pages.append({"title":"TRIPLE ALLIANCE","ids":[18,20,6,16,8,17],"rule":"Six DIFFERENT monsters: two of each of THREE damage types. Any three damage types work.","path":"75 BASE POINTS / TYPE COMBO / uses Type Gathering upgrades","tip":"Example: 2 Fire + 2 Energy + 2 Rocket. Add a third type to Twin Alliance; keep all four cards already on the table."})
+	pages.append({"title":"FAMILY LADDER","ids":[4,3,19,17],"rule":"A March of 4+ cards with no repeated damage type.","path":"FAMILY LADDER 55 / +25 per added rank / uses March upgrades", "tip":"An ordinary March can become a Ladder. Highest base score wins overlaps."})
+	pages.append({"title":"ROOT AND SAND","ids":[21,19],"rule":"Purple Worm + Dryad. Exactly two cards.","path":"16 BASE POINTS / Named Teams upgrades","tip":"A compact team. Use a break to lead it when the table is blocked."})
+	pages.append({"title":"FOUR REALMS","ids":[0,8,2,19],"rule":"Exactly four cards, each from a different monster family.","path":"35 BASE POINTS / Grand Alliance upgrades","tip":"Add the missing fifth family to form Grand Alliance."})
+	pages.append({"title":"HEAVY ESCORT","ids":[8,0,7],"rule":"One Heavy (rank 6+) and two rank 1–2 monsters. Exactly three cards.","path":"24 BASE POINTS / Named Teams upgrades","tip":"The gold skull stamp marks Heavy monsters. Rank 6 counts too; a rank upgrade can turn a rank-5 monster into a Heavy."})
+	pages.append({"title":"WARBAND","ids":[21,15,0],"rule":"Exactly two Bullet monsters + one Fire monster.","path":"25 BASE POINTS / Type Gathering upgrades","tip":"Add a different Fire monster for Twin Alliance: two Bullet + two Fire, all four monsters different."})
 	pages.append({"title":"BREAK THE TABLE","ids":[],"rule":"Hold Space to reveal your Jokers and hammer. Click the hammer to smash the table cards and keep your turn.","path":"Once per round for each player. Costs 10 round points, or your remaining round points if fewer.","tip":"Then play a fresh combo. No cards are drawn. The CPU has the same ability and 3D hammer strike."})
 	pages.append({"title":"OVERCHARGE","ids":[0,0,0,0],"rule":"Hold Space and click the lightning bolt. It charges ONLY the cards in your hand right now. Cards drawn or replaced afterwards stay ordinary, even if they're the same monster.","path":"Next NEW combo only. Each charged card adds 50% of its equal share of the base score. All 4 charged in a 60-base combo: +30. Only 2 charged: +15. Round down once; no cap.","tip":"Costs 8 round points, once per round for each player. Extensions get no boost and keep the remaining charge. Your next new combo ends the charge. Other bonuses aren't multiplied."})
 	pages.append({"title":"RELOAD","ids":[],"rule":"Need more options? Hold Space and click Reload to draw two cards. You keep your turn, and the current combo stays on the table.","path":"Costs 8 round points. Once per round for you and once for the CPU. Needs at least two cards left in the stock.","tip":"Reload isn't Draw / Pass: it doesn't clear the table or activate draw-triggered bonuses. You can still play or take another action afterwards."})
 	pages.append({"title":"CHECK YOUR SELECTED CARDS","ids":[0,0,0],"rule":"Click the cards you want to play, then RIGHT-CLICK to check them. You'll see their combo, group and expected points, or why they don't fit the table.","path":"This checks only the cards you selected. Nothing is played, spent or revealed. The game waits while you read; click or press Esc to close.","tip":"With cards already on the table, the check tests an extension. Chance Jokers use averages. Overcharge, card effects and current bonuses are included; end-of-round boss penalties settle later."})
-	pages.append({"title":"OVERLAPPING BOSS OBJECTIVES","ids":[19,19,19],"rule":"Three Arachnotrons are a Monster Set AND an Energy Flush. A new play counts toward both matching boss objectives, even though the higher-scoring Set supplies its name and base points.","path":"Points are awarded once. Boss progress checks the actual played cards, including Romero's chosen identity. The same rule applies to you and the CPU.","tip":"Only a new combo on an empty table completes objectives. Extensions never count. Right-click your selected cards to see which boss goals they satisfy."})
+	pages.append({"title":"OVERLAPPING BOSS OBJECTIVES","ids":[19,19,19],"rule":"Three Dryads are a Monster Set AND an Energy Flush. A new play counts toward both matching boss objectives, even though the higher-scoring Set supplies its name and base points.","path":"Points are awarded once. Boss progress checks the actual played cards, including Romero's chosen identity. The same rule applies to you and the CPU.","tip":"Only a new combo on an empty table completes objectives. Extensions never count. Right-click your selected cards to see which boss goals they satisfy."})
 	pages.append({"title":"SUITS & MATCHING CARDS","family":"type","ids":[0,7,18],"rule":"Suits are the five damage types. Three or more matching suits qualify for a Flush; a higher-scoring Monster Set or Named Team can supply the displayed name instead.","path":"Hearts = Fire / Diamonds = Rocket / Spades = Bullet / Clubs = Melee / Stars = Energy","tip":"Sort by suit to group matching symbols. These three Hearts make a Fire Flush. Prismatic cards can fill a suit for a Flush; their printed symbol stays visible. Rules and points are unchanged for you and the CPU."})
-	pages.append({"title":"BUNNY HOP / MARINE DAISY","ids":[],"rule":"With Marine Daisy: 3+ monsters whose values jump by TWO each step.","path":"1 / 3 / 5 or 2 / 4 / 6 / 20 points, then +20 per extra card", "tip":"Uses March upgrades. Extend at either end by two. Only the player holding Daisy can use this rule."})
-	pages.append({"title":"RARE CARD COPIES / STAGE 2+","ids":[],"rule":"Just 3 or 4 cards in each 69-card round deck have a special effect. Most cards stay ordinary.","path":"Golden: +4 played / Amethyst: +8 on a NEW combo / Prismatic: wild damage type for Flushes", "tip":"One effect per copy. The shared deck gives both players the same odds. Hover a marked card before playing."})
+	pages.append({"title":"RARE CARD COPIES / STAGE 2+","ids":[],"rule":"Just 3 or 4 cards in each 81-card round deck have a special effect. Most cards stay ordinary.","path":"Golden: +4 played / Amethyst: +8 on a NEW combo / Prismatic: wild damage type for Flushes", "tip":"One effect per copy. The shared deck gives both players the same odds. Hover a marked card before playing."})
 	pages.append({"title":"CURSES & LEECH MARKS","ids":[],"rule":"Cursed: lose half that card's equal share of this play's base gain, rounded up. Your Joker bonuses are safe.","path":"Leech-marked: your opponent gains 4 points when you play the card. Same rule for CPU.", "tip":"Only newly played cards trigger. No repeated curse or leech charge for cards already on the table. Bad effects are 15% of specials."})
 	pages.append({"title":"DISCARD / DRAW REPLACEMENTS","ids":[],"rule":"Select unwanted cards, then press Discard. Every selected card is replaced by one new card from the deck. Cursed and Leech-marked cards cannot be discarded.","path":"Two discard actions per round, for BOTH players. Discarding three cards uses one action and draws three cards.","tip":"Keeps your turn and the table. This is separate from Draw / Pass and does not trigger its bonuses. The deck must contain enough replacements."})
 	pages.append({"title":"FINAL PLAY / LAST DRAW","ids":[],"rule":"Your tenth turn is your Final Play. Last Draw refills your hand once and clears the table WITHOUT ending this turn.","path":"After Last Draw, play one final combo, use remaining discards, or choose Finish Turn. Finishing is your choice, even if cards could be played.","tip":"Finish Turn doesn't draw again or play any cards. It is available once the draw animation ends. The round ends after both players finish. Right-click selected cards if you want to check them."})
 	var categories := {
 		"IDENTICAL MONSTERS":"set", "TWO ARMIES":"pairs", "DAMAGE TYPE FLUSHES":"type",
-		"THE DEMON MARCH":"run", "APOCALYPSE":"rainbow", "DOUBLE APOCALYPSE":"rainbow",
+		"THE MONSTER MARCH":"run", "GRAND ALLIANCE":"rainbow", "DOUBLE ALLIANCE":"rainbow",
 		"TWIN TRINITY":"pairs", "CHAOS MARCH":"run", "FULL HOUSE":"pairs",
-		"DOUBLE CROSSFIRE":"type", "TRIPLE CROSSFIRE":"type", "HELL'S LADDER":"run", "SPIDER NEST":"team",
-		"COVERING FIRE":"team", "WALKING ARSENAL":"rainbow", "HEAVY ESCORT":"team",
-		"FIRING LINE":"type", "BUNNY HOP / MARINE DAISY":"run"
+		"TWIN ALLIANCE":"type", "TRIPLE ALLIANCE":"type", "FAMILY LADDER":"run", "ROOT AND SAND":"team",
+		"FOUR REALMS":"rainbow", "HEAVY ESCORT":"team",
+		"WARBAND":"type", "BUNNY HOP / MARINE DAISY":"run"
 	}
 	for page in pages:
 		if page.title=="STAGE COMBO REWARDS":
@@ -1813,8 +1840,8 @@ func guide_pages() -> Array:
 				example.name = "STAGE %d / " % stage+example.name
 				page.examples.append(example)
 		if categories.has(page.title): page.family = categories[page.title]
-	pages.append({"title":"SPECTATE / JOHNROMEROAI","ids":[],"rule":"Type JOHNROMEROAI during Hellatro to let the AI play your side against the opponent. Type it again to take control.","path":"Both sides use the CPU play policy. The player AI chooses drafts, buys upgrades, uses powers and discards, and advances rounds and stage-card shops.","tip":"Guide and inspection screens pause it. Animations keep playing normally. Automation stops when your run loses; it never starts a replacement run or enters a high-score name."})
-	pages.append({"title":"PERSONAL DECKS & STAGE CARD SHOP","ids":[],"rule":"You and your opponent start with identical 69-card decks. Each draws from their own deck. Purchases are added to their buyer's deck for every future round.","path":"After clearing a stage: six shared offers, 12 Supply each, up to two purchases each. Prices are identical, copies are separate, and unused Supply expires. Standard costs 4, Rare 6, Legendary 8.","tip":"29 effect types combine with 17 monsters and three strengths: 1,479 possible offers. Thief is excluded. Pickpocket only swaps ordinary cards temporarily; purchases are never stolen. Both players still receive ten turns."})
+	pages.append({"title":"SPECTATE / JOHNROMEROAI","ids":[],"rule":"Type JOHNROMEROAI during Ogre & Odds to let the AI play your side against the opponent. Type it again to take control.","path":"Both sides use the CPU play policy. The player AI chooses drafts, buys upgrades, uses powers and discards, and advances rounds and stage-card shops.","tip":"Guide and inspection screens pause it. Animations keep playing normally. Automation stops when your run loses; it never starts a replacement run or enters a high-score name."})
+	pages.append({"title":"PERSONAL DECKS & STAGE CARD SHOP","ids":[],"rule":"You and your opponent start with identical 81-card decks. Each draws from their own deck. Purchases are added to their buyer's deck for every future round.","path":"After clearing a stage: six shared offers, 12 Supply each, up to two purchases each. Prices are identical, copies are separate, and unused Supply expires. Standard costs 4, Rare 6, Legendary 8.","tip":"29 effect types combine with 20 monsters and three strengths: 1,740 possible offers. Thief is excluded. Pickpocket only swaps ordinary cards temporarily; purchases are never stolen. Both players still receive ten turns."})
 	for effect in specials.NAMES.size():
 		var example: int=specials.token(0,effect,0,effect+1)
 		pages.append({"title":"SPECIAL CARD / "+specials.NAMES[effect],"ids":[example,0],"rule":specials.description(self,example),"path":"Keep the monster's normal identity. Unless this effect says otherwise, its rank and damage type stay unchanged. Bonus effects apply only to the newly played cards, including extensions.","tip":"Special effects belong to individual copies. Hover a card for its exact strength. Right-click a selection for its expected points. God hints and CPU choices include special-card effects; chance effects use averages until played."})
@@ -2116,7 +2143,7 @@ func draw_round_intro(g) -> void:
 	g.draw_menu_backdrop()
 	g.menu_frame(Rect2(100,75,1240,800))
 	if round_intro_age>=6.6:
-		centered_at(g,"ROUND %d / YOUR BONUS + RELIC" % round_number,Vector2(720,150),32,g.ORANGE)
+		centered_at(g,"ROUND %d / YOUR BONUS + CHARM" % round_number,Vector2(720,150),32,g.ORANGE)
 		centered_at(g,"Automatic effects / same for both players / no choices needed",Vector2(720,197),23,g.INK)
 		draw_round_power_reveal(g)
 		return

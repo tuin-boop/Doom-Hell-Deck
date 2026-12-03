@@ -23,5 +23,5 @@ func run() -> void:
  g.guided_tutorial.finish(g)
  assert(g.modal=="home")
  DirAccess.remove_absolute(ProjectSettings.globalize_path(g.guided_tutorial.progress_path))
- print("PASS: Hell Deck quick-start and every guided Hellatro chapter renders; manual completion returns home")
+ print("PASS: Hell Deck quick-start and every guided Ogre & Odds chapter renders; manual completion returns home")
  quit()

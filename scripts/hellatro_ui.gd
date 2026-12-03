@@ -14,6 +14,7 @@ static func panel(g, rect: Rect2, color := Color("1c3034"), border := Color("516
   var sweep: float=fposmod(g.clock*32+rect.position.y,rect.size.x-30)
   g.draw_line(rect.position+Vector2(15+sweep,2),rect.position+Vector2(minf(rect.size.x-12,40+sweep),2),Color(border.lightened(0.3),0.7),2)
 static func text(g, pos: Vector2, value: String, size: int, color: Color) -> void:
+ value=preload("res://scripts/monster_families.gd").display_text(value)
  var x: float=pos.x
  for i in value.length():
   var letter:=value.substr(i,1)
@@ -96,6 +97,7 @@ static func utility(g,m) -> void:
   g.ui_help.offer(box,data.name,data.rule)
  text(g,Vector2(48,899),"HOLD SPACE / RUN DETAILS",16,Color("b5cbbb"))
 static func wrap_text(g, value: String, pos: Vector2, width: float, size: int, color: Color) -> void:
+ value=preload("res://scripts/monster_families.gd").display_text(value)
  var line := ""
  var row:=0
  for word in value.split(" "):

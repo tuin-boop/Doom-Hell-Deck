@@ -37,7 +37,7 @@ func ensure_loaded() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(path)==OK:
 		selected = str(cfg.get_value("profile","selected","hellatro"))
-		cursor_selected = str(cfg.get_value("profile","cursor_selected","default"))
+		cursor_selected = "default"
 		unlocked = cfg.get_value("profile","unlocked",["hellatro","obsidian"])
 		high_scores = cfg.get_value("profile","high_scores",[])
 		score_name = str(cfg.get_value("profile","score_name",""))
@@ -65,7 +65,7 @@ func ensure_loaded() -> void:
 			unlocked.erase(old)
 	for entry in entries:
 		if entry.id=="hellatro" and not entry.id in unlocked: unlocked.append(entry.id)
-	if not selected in unlocked: selected = "hellatro"
+	selected = "hellatro"
 func save() -> void:
 	var cfg := ConfigFile.new()
 	for key in ["purchased_skins","disabled_joker_skins","coins","coin_points","coin_runs","purchased_jokers","high_scores","score_name","pending_score","cursor_selected","best_run","highest_stage","last_run_score","last_run_stage","selected","unlocked","best_total","best_play","matches","wins","last_run"]: cfg.set_value("profile",key,get(key))
@@ -87,12 +87,13 @@ func credit_run(run_id: String,total: int,seed_only:=false) -> int:
 
 func skin_enabled(id: int)->bool:
 	ensure_loaded()
-	if id in [57,290] and not id in purchased_jokers: return false
-	if id==31 and not id in purchased_skins: return false
+	if id!=290: return false
+	if not id in purchased_jokers: return false
 	return not id in disabled_joker_skins
 
 func set_skin_enabled(id: int,enabled: bool)->void:
 	ensure_loaded()
+	if id!=290: return
 	if enabled: disabled_joker_skins.erase(id)
 	elif not id in disabled_joker_skins: disabled_joker_skins.append(id)
 	save()
@@ -130,14 +131,16 @@ func draw_back(g, bounds: Rect2, id := "") -> void:
 		g.draw_rect(Rect2(bounds.get_center()-size/2,size).grow(-3),accent,false,2)
 func draw(g) -> void:
 	ensure_loaded()
+	page = clampi(page,0,maxi(0,ceili(entries.size()/5.0)-1))
 	g.ui_help.reset()
 	g.draw_rect(Rect2(0,0,1440,940),Color("080e12"))
 	g.menu_frame(Rect2(80,70,1280,800))
-	g.label_at(Vector2(120,130),"HELLATRO / CARD BACKS",30,g.ORANGE)
-	g.label_at(Vector2(120,165),"Cosmetic only. Your choice never changes scores or card odds.",18,g.INK)
+	g.label_at(Vector2(120,130),"OGRE & ODDS / CARD BACKS",30,g.ORANGE)
+	g.label_at(Vector2(120,165),"The current standard card back, used by both players.",18,g.INK)
+	var start_x: float=(1440-(mini(5,entries.size())*245-35))/2.0
 	for i in mini(5,entries.size()-page*5):
 		var entry: Dictionary = entries[page*5+i]
-		var rect := Rect2(125+i*245,225,210,315)
+		var rect := Rect2(start_x+i*245,225,210,315)
 		if selected==entry.id:
 			var accent := Color(entry.accent)
 			var pulse := 0.5+0.5*sin(g.clock*3.5)
@@ -157,10 +160,11 @@ func draw(g) -> void:
 		g.label_at(Vector2(rect.position.x,615),"SELECTED" if selected==entry.id else ("SELECT" if available else "LOCKED"),16,g.ORANGE)
 		g.ui_help.offer(rect,entry.name,entry.description if available or entry.unlock!="default" else "Buy this card back in the Coin Shop, then equip it here or in the shop.")
 	g.label_at(Vector2(125,690),"Wins: %d   /   Matches: %d   /   Best total: %d   /   Best play: %d" % [wins,matches,best_total,best_play],18,g.INK)
-	g.label_at(Vector2(125,730),"EQUIPPED: "+str(entry_for(selected).name)+"  /  Hover a back for its unlock condition.",16,g.ORANGE)
+	g.label_at(Vector2(125,730),"EQUIPPED: "+str(entry_for(selected).name),16,g.ORANGE)
 	g.button(Rect2(570,785,300,50),"BACK")
-	g.button(Rect2(130,785,250,50),"PREVIOUS")
-	g.button(Rect2(1040,785,250,50),"NEXT")
+	if entries.size()>5:
+		g.button(Rect2(130,785,250,50),"PREVIOUS")
+		g.button(Rect2(1040,785,250,50),"NEXT")
 	var age := selection_age()
 	if age>=0 and age<3.0:
 		var entry := entry_for(selected)
@@ -181,44 +185,25 @@ func handle(event: InputEvent) -> void:
 	if Rect2(130,785,250,50).has_point(event.position): page = posmod(page-1,ceili(entries.size()/5.0))
 	if Rect2(1040,785,250,50).has_point(event.position): page = (page+1)%ceili(entries.size()/5.0)
 	for i in mini(5,entries.size()-page*5):
-		if Rect2(125+i*245,225,210,410).has_point(event.position) and entries[page*5+i].id in unlocked:
+		var start_x: float=(1440-(mini(5,entries.size())*245-35))/2.0
+		if Rect2(start_x+i*245,225,210,410).has_point(event.position) and entries[page*5+i].id in unlocked:
 			selected = entries[page*5+i].id
 			selection_started = Time.get_ticks_msec()/1000.0
 			save()
 
+# Legacy cursor selections migrate to the new standard set without touching unlocks or coins.
 func cursor_unlocked(id: String) -> bool:
-	ensure_loaded()
-	return id in ["default","doomguy"] or (id=="baron" and wins>=1) or (id=="imp" and highest_stage>=3)
+	return id=="default"
 func equip_cursor(id: String) -> bool:
-	if not cursor_unlocked(id): return false
-	cursor_selected = id
+	if id!="default": return false
+	cursor_selected="default"
 	save()
 	apply_cursor()
 	return true
-var cursor_cache := {}
-func cursor_texture(id: String) -> Texture2D:
-	if cursor_cache.has(id): return cursor_cache[id]
-	var source: Texture2D = load("res://assets/cursors/"+id+".png")
-	var src := source.get_image()
-	if src.is_compressed(): src.decompress()
-	var rotated := Image.create(80,80,false,Image.FORMAT_RGBA8)
-	for y in 80:
-		for x in 80:
-			var sample := (Vector2(x,y)-Vector2(40,40)).rotated(deg_to_rad(15))+Vector2(32,32)
-			var sx := roundi(sample.x)
-			var sy := roundi(sample.y)
-			if sx>=0 and sy>=0 and sx<src.get_width() and sy<src.get_height(): rotated.set_pixel(x,y,src.get_pixel(sx,sy))
-	cursor_cache[id] = ImageTexture.create_from_image(rotated)
-	return cursor_cache[id]
 func apply_cursor() -> void:
 	ensure_loaded()
-	if not cursor_unlocked(cursor_selected): cursor_selected = "default"
-	if DisplayServer.get_name()=="headless": return
-	var cursor: Texture2D = null
-	if cursor_selected!="default": cursor = cursor_texture(cursor_selected)
-	# Native 64px sprite; the raised fingertip is the actual click point.
-	Input.set_custom_mouse_cursor(cursor,Input.CURSOR_ARROW,Vector2(27,16) if cursor!=null else Vector2.ZERO)
-	Input.set_custom_mouse_cursor(cursor,Input.CURSOR_POINTING_HAND,Vector2(27,16) if cursor!=null else Vector2.ZERO)
+	cursor_selected="default"
+	preload("res://scripts/pixel_cursors.gd").install()
 
 func submit_score(player_name: String) -> void:
 	ensure_loaded()

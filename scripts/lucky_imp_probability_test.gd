@@ -25,6 +25,6 @@ func _initialize() -> void:
 		var rate: float=hits/20000.0
 		assert(absf(rate-0.25)<0.015)
 		results.append("%s: %d/20000 = %.2f%%" % ["YOU" if owner==0 else "CPU",hits,rate*100])
-	print("PASS: 25% independent Lucky Imp rolls, exactly one per scoring play, previews do not change RNG")
+	print("PASS: 25% independent Lucky Ogre rolls, exactly one per scoring play, previews do not change RNG")
 	for result in results: print(result)
 	quit()

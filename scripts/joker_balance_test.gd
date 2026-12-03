@@ -1,7 +1,7 @@
 extends SceneTree
 const Meld = preload("res://scripts/hell_meld.gd")
 const BUILDS = [[0,20,25],[1,4,10],[2,12,29],[3,8,18],[5,19,28],[6,15,24],[7,21,22],[9,14,17],[11,16,26],[13,23,27],[5,30,19],[26,31,25],[32,13,27],[33,21,0],[34,23,22]]
-const NAMES = ["Steady points","Enhancements","Bullet business","Draw and luck","Combo variety","Wild apocalypse","Extensions","Boss finish","Fire growth","Pairs contract","Banjo marches","Party feast","Propeller pairs","Carmack optimization","Keen comeback"]
+const NAMES = ["Steady points","Enhancements","Bullet business","Draw and luck","Combo variety","Wild grand alliance","Extensions","Boss finish","Fire growth","Pairs contract","Banjo marches","Party feast","Propeller pairs","Carmack optimization","Keen comeback"]
 func _initialize() -> void:
 	run.call_deferred()
 func run() -> void:

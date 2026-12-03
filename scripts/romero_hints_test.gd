@@ -7,7 +7,7 @@ func _initialize() -> void:
 	m.round_number = 5
 	m.turns = [9,9]
 	var checked := 0
-	for table in [[0,0],[1,3,15],[19,21,8],[0,2,5],[1,8,14,16,7],[0,7,18],[21,19],[15,2]]:
+	for table in [[0,0],[1,3,15],[19,21,8],[0,2,19],[1,8,14,16,7],[0,7,18],[21,19]]]:
 		var combo = Meld.pattern(table)
 		combo.ids = table
 		m.melds = [combo]

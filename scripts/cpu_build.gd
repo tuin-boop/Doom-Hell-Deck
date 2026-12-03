@@ -2,12 +2,14 @@ extends RefCounted
 # Shop estimates use public rules and this owner's history/build, never the rival's hand or stock order.
 const Editions = preload("res://scripts/joker_editions.gd")
 const SAMPLES := [
+	["set",[0],10,true],["type",[1],20,true],
 	["rainbow",[1,8,2,5],35],
-	["set",[20,7,19,17],30],["set",[20,7,19,17,6],45],
+	["set",[4,1,0,10],30],["set",[4,1,0,10,5],45],
 	["set",[0,0],10],["set",[1,1,1],30],["set",[2,2],10],
 	["pairs",[0,0,2,2],25],["pairs",[1,1,1,6,6],45],
 	["type",[0,7,18],20],["type",[1,3,15],20],["type",[5,6,19],20],
-	["run",[0,2,5],20],["run",[1,3,16,17],40],
+	["type",[4,2,14],20],["type",[10,11,17],20],
+	["run",[0,2,5],20],["run",[1,3,19,17],40],
 	["rainbow",[0,1,2,5],35],["rainbow",[0,1,2,5,8],65]]
 static func samples(m) -> Array:
 	var result: Array=SAMPLES.duplicate(true)
@@ -23,6 +25,7 @@ static func value(m,owner: int) -> float:
 		# Normalize numerous named recipes so they don't outweigh whole other families by count.
 		if family=="team": weight/=maxi(1,m.TEAMS.size())/2.0
 		for extension in [false,true]:
+			if sample.size()>3 and sample[3] and not extension: continue
 			for final_turn in [false,true]:
 				m.turns[owner]=9 if final_turn else 3
 				var w: float=weight*(0.1 if final_turn else 0.9)*(0.35 if extension else 0.65)
@@ -33,7 +36,17 @@ static func value(m,owner: int) -> float:
 	m.turns[owner]=old_turn
 	var result: float=total/maxf(1,weights)
 	for id in m.support.slots[owner]:
+		if not m.support.is_active(id): continue
 		match m.support.effect_id(id):
+			310:
+				# Three +15 wishes across an estimated five scoring plays next round.
+				if int(m.support.stats[owner].get("round_plays",0))>=3: result+=9.0
+			340:
+				# A future third-play reward still has shop value before it is ready.
+				if int(m.support.stats[owner].get("round_plays",0))!=2: result+=2.0
+			320:
+				# Allow for a future draw/new-combo cycle when Torch is unlit.
+				if not m.support.stats[owner].get("torch_ready",false): result+=6.0
 			23:
 				var plays: float=m.progression.recap.plays[owner]
 				var draws: float=m.progression.recap.draws[owner]
@@ -164,6 +177,7 @@ static func combo_potential(m,owner: int,tier_id: int) -> float:
 static func joker_pack(m,owner: int) -> void:
 	var p=m.progression
 	var chosen_tier := tier(m,0,p.credits[owner])
+	while chosen_tier>=0 and m.support.candidate_ids(m,owner,chosen_tier).is_empty(): chosen_tier-=1
 	if chosen_tier<0: return
 	p.credits[owner]-=p.pack_cost(0,chosen_tier)
 	var choices: Array=m.support.draft_offers(m,owner,chosen_tier)

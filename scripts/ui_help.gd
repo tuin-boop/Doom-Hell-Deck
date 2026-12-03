@@ -1,7 +1,7 @@
 extends Node2D
 const ACTION_HELP := {
 	"COIN SHOP":"Open the permanent unlock shop. Earn one coin per 1,000 run points, then unlock Jokers and card backs for future runs.",
-	"HIGH SCORES":"See the ten best Hellatro runs saved on this computer, including their scores, stages and player names.",
+	"HIGH SCORES":"See the ten best Ogre & Odds runs saved on this computer, including their scores, stages and player names.",
 	"SAVE SCORE":"Save this finished run to the local high-score board using the name you typed.",
 	"START NEW RUN":"Replace the unfinished saved run and start again at stage 1. Your records and unlocked artwork stay.",
 	"KEEP SAVED RUN":"Cancel the restart and keep your unfinished run.",
@@ -28,9 +28,9 @@ const ACTION_HELP := {
 	"PURCHASED":"You already bought this pack type here. It becomes available again in the next round's shop.",
 	"RESERVE":"Keep this Joker, its edition and its price through rerolls and later shops. One reservation is free; reserving another replaces it.",
 	"RELEASE RESERVATION":"Stop holding this Joker. It stays in the current offers until the next shop refresh.",
-	"CARD BACKS":"Browse your card-back collection and choose the artwork used on your cards.",
-	"HELLATRO CARD BACKS":"Open the card-back collection. Choose an unlocked design for your hand and draw stack.",
-	"CURSOR COLLECTION":"Preview the available mouse cursors and equip an unlocked one.",
+	"CARD BACKS":"View the current standard card back.",
+	"OGRE & ODDS CARD BACKS":"View the current ogre card back used by both players.",
+	"CURSOR PREVIEW":"See the new mouse cursors and what each color means. They change automatically as you play.",
 	"BACK TO RESULTS":"Close the collection or recap and return to the stage results.",
 	"RUN INFO":"Read the current stage, round, turn, run score and recent combo without leaving the table.",
 	"TOOLS / HOVER":"Open the table tools. Click to keep the menu open.",
@@ -46,7 +46,7 @@ const ACTION_HELP := {
 	"BACK TO OPTIONS":"Return to the game settings.",
 	"CONTINUE / ENTER":"Close this boss introduction and continue to the round.",
 	"CONTINUE RUN":"Advance to the next stage with your Jokers, chips, editions and upgrades.",
-	"RESUME HELLATRO":"Load your unfinished run with its current cards, Jokers, chips, shop choices and turn.",
+	"RESUME OGRE & ODDS":"Load your unfinished run with its current cards, Jokers, chips, shop choices and turn.",
 	"NEW RUN":"Start again at stage 1. If an unfinished run exists, you'll be asked before replacing it. Records and unlocked artwork stay.",
 	"SKIP COUNT":"Jump to the finished score tally without changing any points.",
 	"SKIP":"Skip the remaining quick-start pages and continue.",
@@ -137,14 +137,15 @@ func reset() -> void:
 func offer(rect: Rect2, heading: String, explanation: String) -> void:
 	if rect.has_point(game.get_global_mouse_position()):
 		sections.clear()
-		title = heading
-		body = explanation
+		title = preload("res://scripts/monster_families.gd").display_text(heading)
+		body = preload("res://scripts/monster_families.gd").display_text(explanation)
 		key = str(rect)+heading
 func offer_sections(rect: Rect2, heading: String, content: Array) -> void:
 	if rect.has_point(game.get_global_mouse_position()):
-		title = heading
+		title = preload("res://scripts/monster_families.gd").display_text(heading)
 		body = "rich"
-		sections = content
+		sections = content.duplicate(true)
+		for section in sections: section.text=preload("res://scripts/monster_families.gd").display_text(section.text)
 		key = str(rect)+heading
 func _process(delta: float) -> void:
 	if key!=last_key:
@@ -213,13 +214,13 @@ func button_help(text: String) -> String:
 		if tutorial_help.has(text): return tutorial_help[text]
 	var lookup := {
 	"HELL DECK":"Tactical battles with heroes, weapons and squads. Choose a built deck or random cards next.",
-	"HOW TO PLAY":"Choose the guided tutorial or a random combo quiz for Hellatro. Hell Deck has its own quick start.",
+	"HOW TO PLAY":"Choose the guided tutorial or a random combo quiz for Ogre & Odds. Hell Deck has its own quick start.",
 	"EXIT TRAINING":"Return to the main menu.",
 	"NEXT LESSON":"Continue after completing this practice goal.",
 	"RETRY":"Reset the current practice lesson.",
 	"SKIP LESSON":"Move on without completing the current practice goal.",
 	"SHOW ME":"Select the cards that meet this practice goal. You still choose when to play them.",
-	"HELLATRO":"An endless saved run of best-of-five stages. Win stages to continue with your build and unlock higher pack tiers. Lose a stage and the run ends. Points build your high score.",
+	"OGRE & ODDS":"An endless saved run of best-of-five stages. Win stages to continue with your build and unlock higher pack tiers. Lose a stage and the run ends. Points build your high score.",
 	"JOKER COLLECTION":"Browse all support Jokers. Hover each card for its exact effect. Your personal Jokers stay active throughout the match.",
 	"MATCH POWERS":"Inspect the shared Match Bonus, enhanced cards, your hand upgrades, and your personal Joker effects.",
 	"COMBINATIONS":"Illustrated examples of every combination. This guide does not solve your hand.",
@@ -237,16 +238,16 @@ func button_help(text: String) -> String:
 	"DECK BUILDER":"Create or edit a 20-card deck within its points budget.",
 	"CHOOSE HERO":"Choose your hero and their special ability.",
 	"MAIN MENU":"Return to the game-mode menu. An unfinished match asks for confirmation before ending.",
-	"LEAVE / MAIN MENU":"Return to the main menu. Hellatro saves your run for resuming; Hell Deck ends the current battle.",
+	"LEAVE / MAIN MENU":"Return to the main menu. Ogre & Odds saves your run for resuming; Hell Deck ends the current battle.",
 	"KEEP PLAYING":"Close the warning and continue your current match.",
 	"PLAY AGAIN":"Begin a fresh run. Run upgrades and powers reset.",
-	"RESUME HELLATRO":"Resume your saved run with the same cards, Jokers, chips, pack choices and current turn.",
-	"PLAY HELLATRO":"Start an endless run. Win best-of-five stages; defeat ends the run. Saves automatically.",
+	"RESUME OGRE & ODDS":"Resume your saved run with the same cards, Jokers, chips, pack choices and current turn.",
+	"PLAY OGRE & ODDS":"Start an endless run. Win best-of-five stages; defeat ends the run. Saves automatically.",
 	"CONTINUE RUN":"Advance to the next stage. Keep Jokers, editions, chips and upgrades. Stage scores reset; run score continues.",
 	"REPLAY STAGE":"An exactly tied stage can be replayed with your build intact.",
 	"NEW RUN":"Start again from stage 1. Your high score, unlocked card backs and pack tiers are kept.",
 	"BACK TO SHOP":"Close the preview without buying anything.",
-	"RUN RECAP":"See your build performance, strongest play and newly unlocked card backs.",
+	"RUN RECAP":"See your build performance and strongest play.",
 	"PACK PURCHASED":"Already purchased in this shop. Each type may be bought once per round, across all tiers.",
 	"PAUSE":"Pause the music without changing the current song.",
 	"PLAY":"Start the round when you are ready.",
@@ -284,7 +285,7 @@ func specific_button_help(text: String) -> String:
 	if game.modal=="guided_tutorial":
 		var training: Dictionary={
 			"PLAY SELECTION":"Play the selected practice cards to try this lesson's combo.",
-			"ROLL 8 PRACTICE PLAYS":"Run eight Lucky Imp attempts and see how often its bonus triggers.",
+			"ROLL 8 PRACTICE PLAYS":"Run eight Lucky Ogre attempts and see how often its bonus triggers.",
 			"UPGRADE GOLDEN":"Apply the Golden edition in this practice example and see how its bonus changes.",
 			"KEEP SELECTED":"Keep the Joker you selected from this practice pack.",
 			"TRADE THE BARREL":"Swap the Barrel for the chosen practice Joker. This doesn't change your real build.",

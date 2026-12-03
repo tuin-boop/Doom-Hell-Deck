@@ -4,6 +4,7 @@ const Weapons = preload("res://scripts/weapons.gd")
 const Commanders = preload("res://scripts/commanders.gd")
 const COMMANDER_BUTTON := Rect2(53,125,150,160)
 var button_sound_regions: Array = []
+var pixel_cursors=preload("res://scripts/pixel_cursors.gd").new()
 var commander_rng := RandomNumberGenerator.new()
 var chosen_commander := Commanders.DEFAULT
 var player_commander := Commanders.DEFAULT
@@ -184,6 +185,9 @@ const DrawDirector = preload("res://scripts/draw_director.gd")
 var player_director = DrawDirector.new()
 var cpu_director = DrawDirector.new()
 
+func _exit_tree() -> void:
+	preload("res://scripts/pixel_cursors.gd").uninstall()
+
 func _ready() -> void:
 	game_feel.game=self
 	game_feel.z_index=80
@@ -352,6 +356,7 @@ func panel(rect: Rect2, color: Color, border: Color = Color("384140")) -> void:
 	draw_rect(rect, border, false, 1.0)
 
 func label_at(pos: Vector2, text: String, size := 16, color := INK) -> void:
+	text=preload("res://scripts/monster_families.gd").display_text(text)
 	if size>=24 and size<60 and text==text.to_upper() and text.length()<=70:
 		preload("res://scripts/hellatro_ui.gd").text(self,pos,text,size,color)
 		return
@@ -395,6 +400,7 @@ func button(rect: Rect2, text: String, active := true) -> void:
 	ui.action_button(self,rect,text,color,label.ends_with(" *"),active,primary)
 
 func _process(delta: float) -> void:
+	pixel_cursors.tick(self)
 	hell_meld.reconcile_drag(modal=="hell_meld",Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
 	if modal=="learning": learning_menu.tick(delta)
 	if modal=="guided_tutorial": guided_tutorial.tick(delta,self)

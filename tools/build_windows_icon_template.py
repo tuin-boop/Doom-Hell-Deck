@@ -7,8 +7,8 @@ import struct
 
 root = Path(__file__).resolve().parents[1]
 source = root / '.tools/windows_release_x86_64.exe'
-target = root / '.tools/windows_hellatro_release_x86_64.exe'
-icon = (root / 'assets/presentation/hellatro-icon.ico').read_bytes()
+target = root / '.tools/windows_ogre_and_odds_release_x86_64.exe'
+icon = (root / 'assets/presentation/ogre-and-odds-icon.ico').read_bytes()
 reserved, kind, count = struct.unpack_from('<HHH', icon)
 assert (reserved, kind) == (0, 1) and count > 0
 kernel = ctypes.WinDLL('kernel32', use_last_error=True)

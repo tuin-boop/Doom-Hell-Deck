@@ -17,7 +17,7 @@ func fresh(owner: int):
 	m.banner_age = 99
 	m.hands[owner] = [0]
 	m.stock = [8,0]
-	m.melds = [{"ids":[1,2,5],"kind":"run","name":"DEMON MARCH","points":20}]
+	m.melds = [{"ids":[1,2,5],"kind":"run","name":"MONSTER MARCH","points":20}]
 	return m
 func _initialize() -> void:
 	assert(Meld.pattern([19,19,21]).name=="MOTHER'S BROOD")

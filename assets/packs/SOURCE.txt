@@ -1,0 +1,8 @@
+Ogre & Odds medieval pack covers, approved December 2026.
+Joker: original generated ogre-jester cover set.
+Upgrade: approved v3 enchanted spellbook design (hammer versions are unused).
+Combo: approved monster-card heraldic cover set.
+Standard = green; Rare = blue; Legendary = gold.
+Three original sheets are retained unchanged; nine AtlasTexture resources select each cover.
+Generated with built-in imagegen. Prompts and source concepts are preserved under art/originals/pack-cover-concepts, excluded from game exports.
+Previous game covers are archived under art/originals/packs-before-medieval.

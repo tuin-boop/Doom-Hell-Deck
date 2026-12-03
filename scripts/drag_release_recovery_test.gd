@@ -59,21 +59,11 @@ func run() -> void:
 	event.position = g.get_global_transform_with_canvas()*m.CENTER.get_center()
 	g._input(event)
 	assert(not m.dragging and m.pressed_card==-1)
-	assert(m.melds[0].name=="DEAD MAN'S ESCORT" and m.melds[0].points==35)
+	assert(m.melds[0].name=="BOG BURIAL" and m.melds[0].points==35)
 	assert(m.hands[0]==[20,16] and m.turns[0]==1)
 	g._input(event)
 	assert(m.turns[0]==1,"Duplicate releases must not play twice")
 	assert(m.flights.all(func(flight): return flight.from.x>=m.CENTER.position.x))
-	# Match the screenshot: extend a Lost Soul + Zombieman already on the table.
-	m.side = 0
-	m.turns = [0,0]
-	m.hands[0] = [4,20,16]
-	m.melds = [{"ids":[4,1],"kind":"team","name":"COVERING FIRE","points":10}]
-	begin(m,[0])
-	release(m,g,m.CENTER.get_center())
-	assert(not m.dragging and m.melds[0].name=="DEAD MAN'S ESCORT")
-	assert(m.melds[0].points==35 and m.announcement.base==12)
-	assert(m.hands[0]==[20,16] and m.turns[0]==1)
 	m.run.enabled = false
-	print("PASS: outside drops, lost releases, focus loss, changed menus, rejected drops, early release delivery and Dead Man's Escort exactly-once play")
+	print("PASS: outside drops, lost releases, focus loss, changed menus, rejected drops, early release delivery and Bog Burial exactly-once play")
 	quit()

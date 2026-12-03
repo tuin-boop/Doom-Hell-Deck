@@ -20,6 +20,8 @@ func _ready() -> void:
 	for kind in [5,6,8,9,10,11,12]: effect_textures[kind]=make_surface(kind,Vector2i(192,192) if kind>=10 else Vector2i(128,192))
 
 func make_surface(kind: int,size: Vector2i,source: Texture2D=null,smooth_source:=false) -> Texture2D:
+	# Shader samplers need the underlying image/animation, not a CanvasTexture wrapper.
+	while source is CanvasTexture: source=(source as CanvasTexture).diffuse_texture
 	var viewport := SubViewport.new()
 	viewport.size=size
 	viewport.disable_3d=true

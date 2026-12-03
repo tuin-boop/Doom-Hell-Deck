@@ -1,0 +1,4 @@
+Pixelify Sans by Stefie Just.
+Source: https://github.com/google/fonts/tree/main/ofl/pixelifysans
+Downloaded from Google Fonts; unmodified variable TrueType file.
+License: SIL Open Font License 1.1; see PixelifySans-OFL.txt.

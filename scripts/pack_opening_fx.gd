@@ -37,7 +37,7 @@ static func draw(g, texture: Texture2D, tier: int, t: float, color: Color) -> vo
 		var shake := Vector2(sin(t*63),cos(t*47))*anticipation*3.0 if t<RUPTURE else Vector2.ZERO
 		var tilt := sin(t*20)*0.025*anticipation if t<RUPTURE else sin(rupture*5)*0.10
 		g.draw_set_transform(center+shake,tilt,Vector2.ONE*scale_factor)
-		var rect := Rect2(-120,-180,240,360)
+		var rect := preload("res://scripts/pack_art.gd").fit(texture,Rect2(-120,-180,240,360))
 		if t<RUPTURE:
 			g.draw_texture_rect(texture,rect,false)
 			# A quick travelling foil highlight before the wrapper bursts.
@@ -55,7 +55,7 @@ static func draw(g, texture: Texture2D, tier: int, t: float, color: Color) -> vo
 					if polygon.size()<3: continue
 					var positions := PackedVector2Array()
 					for point in polygon: positions.append(rect.position+point*rect.size)
-					g.draw_polygon(positions,PackedColorArray([Color.WHITE]),polygon,texture)
+					preload("res://scripts/pack_art.gd").draw_piece(g,texture,positions,polygon)
 					# The surviving side of each ragged hole burns bright white.
 					var edge := PackedVector2Array()
 					for i in 4:

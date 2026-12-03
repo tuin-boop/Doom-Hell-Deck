@@ -105,7 +105,7 @@ func explain(combo: Dictionary) -> String:
   _:
    for monster in facts.monsters: parts.append(monster_phrase(monster,facts.monsters[monster]))
  var summary:=natural_list(parts)
- return summary.left(1).to_upper()+summary.substr(1)+". That's "+str(combo.name).capitalize()+", worth %d base points."%combo.points
+ return summary.left(1).to_upper()+summary.substr(1)+". That's "+str(combo.name).capitalize()+", worth %d base points."%combo.points+(" Named Teams follow their recipe; families may differ." if combo.kind=="team" else "")
 
 func hand_facts(cards: Array) -> Dictionary:
  var result: Dictionary={"monsters":{},"types":{},"ranks":[]}
@@ -126,7 +126,7 @@ func natural_list(items: Array) -> String:
 func monster_phrase(monster: String,amount: int) -> String:
  var title:=monster.capitalize()
  if amount==1: return "one "+title
- var plural: String={"PINKY":"Pinkies","ZOMBIEMAN":"Zombiemen","MANCUBUS":"Mancubuses","BARON OF HELL":"Barons of Hell"}.get(monster,title+"s")
+ var plural: String={"LICH":"Liches","PIXIE":"Pixies","DJINN":"Djinn","LIZARDFOLK":"Lizardfolk","MEDUSA":"Medusas","MUMMY":"Mummies","CYCLOPS":"Cyclopes","OWLBEAR":"Owlbears"}.get(monster,title+"s")
  var number: String={2:"two",3:"three",4:"four",5:"five",6:"six",7:"seven",8:"eight"}.get(amount,str(amount))
  return number+" "+plural
 
@@ -148,9 +148,9 @@ func recipe_for(label: String) -> String:
  if combo.kind=="set":
   var monster: String=facts.monsters.keys()[0]
   return str(label).capitalize()+" needs "+monster_phrase(monster,entry.ids.size())+(" or more, with no other monsters mixed in." if entry.ids.size()>=4 else ", with no other monsters mixed in.")
- if label=="FIRING LINE": return "Firing Line needs two Bullet cards and one Fire card."
- if label=="DOUBLE CROSSFIRE": return "Double Crossfire needs four different monsters: two cards of one damage type and two of another."
- if label=="TRIPLE CROSSFIRE": return "Triple Crossfire needs six different monsters: two cards of each of three damage types."
+ if label=="WARBAND": return "Warband needs two Bullet cards and one Fire card."
+ if label=="TWIN ALLIANCE": return "Twin Alliance needs four different monsters: two cards of one damage type and two of another."
+ if label=="TRIPLE ALLIANCE": return "Triple Alliance needs six different monsters: two cards of each of three damage types."
  if "FLUSH" in label:
   var type: String=str(facts.types.keys()[0]).capitalize()
   return str(label).capitalize()+" needs "+str(entry.ids.size())+(" or more" if "FULL FLUSH" in label else "")+" "+type+" cards. Every card must share that damage type."
@@ -165,14 +165,14 @@ func recipe_for(label: String) -> String:
    _: return str(label).capitalize()+" needs "+str(facts.monsters.size())+" different monsters, with at least two copies of each."+(" Extra copies make it Reinforced." if "REINFORCED" in label else "")
  if combo.kind=="run":
   if label=="DOUBLE MARCH": return "Double March needs at least three ranks in a row, with exactly two cards of each rank."
-  if label=="HELL'S LADDER": return "Hell's Ladder needs at least four ranks in a row, with a different damage type on every card."
+  if label=="FAMILY LADDER": return "Family Ladder needs at least four ranks in a row, with a different damage type on every card."
   return str(label).capitalize()+" needs "+str(entry.ids.size())+(" or more" if entry.ids.size()>=5 else "")+" ranks in a row, with no repeated rank."
- if combo.kind=="rainbow": return str(label).capitalize()+" needs "+("two cards" if label=="DOUBLE APOCALYPSE" else "one card")+" of every damage type: Bullet, Fire, Energy, Rocket and Melee."
- if label=="COVERING FIRE": return "Covering Fire needs one Bullet card and one Melee card."
+ if label=="FOUR REALMS": return "Four Realms needs exactly four cards, each from a different monster family."
+ if combo.kind=="rainbow": return str(label).capitalize()+" needs "+("two cards" if label=="DOUBLE ALLIANCE" else "one card")+" of every damage type: Bullet, Fire, Energy, Rocket and Melee."
  if label=="HEAVY ESCORT": return "Heavy Escort needs one monster ranked 6 or higher, plus two monsters ranked 1 or 2."
  var parts: Array[String]=[]
  for monster in facts.monsters: parts.append(monster_phrase(monster,facts.monsters[monster]))
- return str(label).capitalize()+" needs "+natural_list(parts)+"."
+ return str(label).capitalize()+" needs "+natural_list(parts)+". Their families do not have to match."
 
 func option_help(label: String) -> Array:
  if chosen<0: return [{"text":"Take your best guess. After answering, hover any choice to see why it fits or doesn't.","color":Color("e5ebdf")}]
@@ -189,7 +189,7 @@ func option_help(label: String) -> Array:
    return result
   var facts:=hand_facts(ids)
   var parts: Array[String]=[]
-  if target.kind in ["type","rainbow"] or label=="COVERING FIRE":
+  if target.kind in ["type","rainbow"]:
    for type in facts.types: parts.append(type_phrase(type,facts.types[type]))
    result.append({"text":"Here you've got "+natural_list(parts)+", across %d different monsters."%facts.monsters.size(),"color":Color("e5ebdf")})
   elif target.kind=="run": result.append({"text":"Your ranks are "+natural_list(facts.ranks.map(func(rank):return str(rank)))+".","color":Color("e5ebdf")})
