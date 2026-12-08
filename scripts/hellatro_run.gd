@@ -1,6 +1,6 @@
 extends RefCounted
 # Explicit Variant-only snapshots; no scenes, resources or executable objects in saves.
-const MELD_KEYS := ["cpu_stock","cpu_name","cpu_portrait","overcharge_cards","overcharge_used","overcharge_ready","reload_used","last_play","last_draw_used","discard_uses","boss_progress","boss_losses","boss_settled","seen_reminders","intro_cards","break_used","cpu_card_back","boss","previous_boss","round_award_owner","round_history","round_start_scores","match_powers","upgrades","family_plays","passive_joker","enhancements","power_panel","extension_chain","mutation_last","modifier","relic","relic_used","drew_this_round","hands","stock","melds","scores","rounds","turns","round_number","side","discarded","discovered","round_over","result_winner","finished","message","round_message","round_scores","round_intro","round_intro_age"]
+const MELD_KEYS := ["cpu_stock","cpu_name","cpu_portrait","cpu_portrait_index","overcharge_cards","overcharge_used","overcharge_ready","reload_used","last_play","last_draw_used","discard_uses","boss_progress","boss_losses","boss_settled","seen_reminders","intro_cards","break_used","cpu_card_back","boss","previous_boss","round_award_owner","round_history","round_start_scores","match_powers","upgrades","family_plays","passive_joker","enhancements","power_panel","extension_chain","mutation_last","modifier","relic","relic_used","drew_this_round","hands","stock","melds","scores","rounds","turns","round_number","side","discarded","discovered","round_over","result_winner","finished","message","round_message","round_scores","round_intro","round_intro_age"]
 const SUPPORT_KEYS := ["slots","stats","drained","pending","offers","chosen","swap_slot","edition_levels","editions","offer_editions","last_table_family"]
 const SHOP_KEYS := ["reservations","combo_chips","enabled","active","credits","funded_round","offers","rerolls","packs_bought","pack_kind","pack_choices","pack_swap","pack_tier","apply_edition","upgrade_target","message","recorded","earned_backs","new_record","recap"]
 var path := "user://hellatro_run.cfg"
@@ -76,6 +76,7 @@ func resume(g,m) -> bool:
 	stage = int(data.stage)
 	banked = int(data.banked)
 	restore(m,data.meld,MELD_KEYS)
+	if not data.meld.has("cpu_portrait_index"):m.cpu_portrait_index=-1
 	restore(m.support,data.support,SUPPORT_KEYS)
 	m.support.prune_retired()
 	restore(m.progression,data.shop,SHOP_KEYS)
@@ -152,7 +153,9 @@ func continue_stage(g,m) -> void:
 		save_run(m)
 		return
 	banked += int(m.scores[0])
-	if m.result_winner==0: stage += 1
+	if m.result_winner==0:
+		stage += 1
+		m.cpu_mugshot.new_identity(m)
 	m.scores = [0,0]
 	m.rounds = [0,0]
 	m.round_number = 1

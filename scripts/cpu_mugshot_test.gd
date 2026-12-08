@@ -1,71 +1,41 @@
 extends SceneTree
-const Mugshot = preload("res://scripts/cpu_mugshot.gd")
-func _initialize() -> void: run.call_deferred()
+const Mugshot=preload("res://scripts/cpu_mugshot.gd")
+const Art=preload("res://scripts/poker_rival_portrait.gd")
+const NPC=preload("res://scripts/fantasy_opponents.gd")
+func _initialize() -> void:run.call_deferred()
 func run() -> void:
-	var g=load("res://scripts/main.gd").new()
-	root.add_child(g)
-	g.set_process(false)
-	AudioServer.set_bus_mute(0,true)
-	var m=g.hell_meld
-	m.run.path="user://cpu-mugshot-test.cfg"
-	m.start(g)
-	m.support.pending=false
-	m.progression.active=false
-	m.round_intro=false
-	m.round_over=false
-	m.guide=false
-	var rng: int=m.random.state
-	var seen: Dictionary={}
-	var portraits_seen: Dictionary={}
-	m.cpu_mugshot.cosmetic_rng.seed=5027
-	for i in 300:
-		var previous: String=m.cpu_name
-		m.cpu_mugshot.new_identity(m)
-		assert(m.cpu_name.length()<=5)
-		if m.cpu_portrait=="baron":
-			assert(m.cpu_name!=previous)
-			seen[m.cpu_name]=true
-		elif m.cpu_portrait=="tuin": assert(m.cpu_name=="TUIN" and Mugshot.display_name(m)=="TUIN")
-		else: assert(m.cpu_name=="IMP" and Mugshot.display_name(m)=="IMP")
-		assert(Mugshot.PORTRAITS.has(m.cpu_portrait))
-		portraits_seen[m.cpu_portrait]=true
-	assert(seen.size()==10 and portraits_seen.size()==3 and m.random.state==rng,"All three opponents and all Baron names appear without consuming card/gameplay RNG")
-	var looks: Dictionary={}
-	for i in 30:
-		m.cpu_mugshot.frame=0
-		m.cpu_mugshot.timer=0
-		m.cpu_mugshot.tick(m,0.01)
-		assert(m.cpu_mugshot.frame in [1,2])
-		looks[m.cpu_mugshot.frame]=true
-		m.cpu_mugshot.tick(m,2)
-		assert(m.cpu_mugshot.frame==0 and m.cpu_mugshot.timer>0)
-	assert(looks.size()==2)
-	var name: String=m.cpu_name
-	var portrait: String=m.cpu_portrait
-	m.next_round()
-	assert(m.cpu_name==name and m.cpu_portrait==portrait,"Rounds preserve the opponent")
-	m.run.save_run(m)
-	m.cpu_name="OTHER"
-	assert(m.run.resume(g,m) and m.cpu_name==name and m.cpu_portrait==portrait,"Resume restores the saved opponent")
-	if "--mugshot-capture" in OS.get_cmdline_user_args():
-		g.modal="hell_meld"
-		m.support.pending=false
-		m.progression.active=false
-		m.round_intro=false
-		m.draw_flights.clear()
-		m.banner_age=99
-		for identity in Mugshot.PORTRAITS:
-			m.cpu_portrait=identity
-			m.cpu_name="GORE" if identity=="baron" else identity.to_upper()
-			for frame in 3:
-				m.cpu_mugshot.frame=frame
-				g.queue_redraw()
-				for wait_frame in 2:
-					await process_frame
-					await RenderingServer.frame_post_draw
-				root.get_texture().get_image().save_png("res://captures/cpu-%s-look-%d.png" % [identity,frame])
-	m.run.enabled=false
-	for path in [m.run.path,m.run.path+".tmp"]:
-		if FileAccess.file_exists(path): DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	print("PASS: ten short random names, cosmetic RNG isolation, three mugshot frames, occasional glances, round persistence and saved-run identity")
-	quit()
+    var g=load("res://scripts/main.gd").new();root.add_child(g);g.set_process(false);AudioServer.set_bus_mute(0,true)
+    var m=g.hell_meld;m.run.path="user://combo-rival-test.cfg";m.start(g)
+    m.support.pending=false;m.progression.active=false;m.round_intro=false;m.round_over=false;m.guide=false
+    var rng=m.random.state;var counts={"GOBLIN":0,"ORC":0,"OGRE":0,"DUELIST":0};var guests={}
+    m.cpu_mugshot.cosmetic_rng.seed=5027
+    for i in 2000:
+        m.cpu_mugshot.new_identity(m)
+        var kind=Mugshot.species(m);counts[kind]+=1
+        var index=Mugshot.portrait_index(m)
+        if kind=="DUELIST":guests[m.cpu_name]=true
+        var texture=Art.texture(kind,index)
+        assert(texture!=null and texture.get_image().get_used_rect().has_area())
+        assert(Mugshot.display_name(m).ends_with(" THE "+kind))
+    assert(counts.DUELIST>50 and counts.DUELIST<150 and guests.size()>15)
+    for kind in ["GOBLIN","ORC","OGRE"]:assert(counts[kind]>400)
+    assert(m.random.state==rng)
+    m.cpu_portrait="duelist";m.cpu_name="KAREN";m.cpu_portrait_index=22
+    var name=Mugshot.display_name(m);var index=Mugshot.portrait_index(m)
+    m.next_round();assert(Mugshot.display_name(m)==name and Mugshot.portrait_index(m)==index)
+    m.run.save_run(m);m.cpu_name="OTHER";m.cpu_portrait_index=2
+    assert(m.run.resume(g,m) and Mugshot.display_name(m)==name and Mugshot.portrait_index(m)==22)
+    var cfg=ConfigFile.new();assert(cfg.load(m.run.path)==OK)
+    var state=cfg.get_value("run","state");state.meld.erase("cpu_portrait_index");state.meld.cpu_portrait="imp";state.meld.cpu_name="NIBS";cfg.set_value("run","state",state);cfg.save(m.run.path)
+    assert(m.run.resume(g,m) and m.cpu_portrait_index==-1 and Mugshot.species(m)=="GOBLIN")
+    var old=Mugshot.portrait_index(m);m.next_round();assert(Mugshot.portrait_index(m)==old)
+    for legacy in ["baron","ogre","imp","tuin"]:
+        m.cpu_portrait=legacy;assert(Mugshot.species(m) in NPC.RACES)
+    m.cpu_portrait="duelist";m.cpu_name="KAREN";m.cpu_portrait_index=22
+    m.finished=true;m.result_winner=0;m.specials.shop.completed_stage=m.run.stage
+    var stage=m.run.stage;m.run.continue_stage(g,m)
+    assert(m.run.stage==stage+1 and Mugshot.display_name(m)!="KAREN THE DUELIST")
+    assert(not Mugshot.BOX.intersects(m.support.drawer_tab(1)))
+    assert(Mugshot.BOX.end.y<=250 and Mugshot.BOX.end.x<=1440)
+    print("PASS: shared portraits, rare Karen and guests, cosmetic-only selection, stable round/save identity, legacy save migration, next-stage refresh and clear panel layout / ",counts)
+    quit()

@@ -2,7 +2,7 @@
   {
     "id": "hellatro",
     "name": "WILDLING OGRE",
-    "texture": "res://assets/cards/hellatro-back.png",
+    "texture": "res://assets/cards/ogre-back.png",
     "tint": "ffffff",
     "accent": "9ccf62",
     "unlock": "default",

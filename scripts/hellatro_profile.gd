@@ -57,7 +57,7 @@ func ensure_loaded() -> void:
 		matches = int(cfg.get_value("profile","matches",0))
 		wins = int(cfg.get_value("profile","wins",0))
 		last_run = cfg.get_value("profile","last_run",{})
-	var aliases := {"obsidian":"hellatro","gold":"hellatro","prism":"hellatro","abyssal_pirate":"pirate_cacodemon","sovereign":"scream_king"}
+	var aliases := {"obsidian":"hellatro","gold":"hellatro","prism":"hellatro","abyssal_pirate":"swashbuckler","sovereign":"scream_king"}
 	selected = aliases.get(selected,selected)
 	for old in aliases:
 		if old in unlocked:
@@ -117,13 +117,13 @@ func finish(m, recap: Dictionary) -> Array:
 	last_run = {"scores":m.scores.duplicate(),"best":recap.best[0].duplicate(),"winner":m.result_winner}
 	save()
 	return earned
-func draw_back(g, bounds: Rect2, id := "") -> void:
+func draw_back(g, bounds: Rect2, id := "", stretch := false) -> void:
 	var entry := entry_for(selected if id=="" else id)
 	var art_path: String = entry.texture
-	if not textures.has(art_path): textures[art_path] = load(art_path) if ResourceLoader.exists(art_path) else load("res://assets/cards/hellatro-back.png")
+	if not textures.has(art_path): textures[art_path] = load(art_path) if ResourceLoader.exists(art_path) else load("res://assets/cards/ogre-back.png")
 	var texture: Texture2D = textures[art_path]
 	var size := texture.get_size()
-	size *= minf(bounds.size.x/size.x,bounds.size.y/size.y)
+	size = bounds.size if stretch else size*minf(bounds.size.x/size.x,bounds.size.y/size.y)
 	g.draw_texture_rect(texture,Rect2(bounds.get_center()-size/2,size),false,Color(entry.tint))
 	if entry.id!="hellatro":
 		var accent := Color(entry.accent)

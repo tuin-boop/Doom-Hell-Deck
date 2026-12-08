@@ -1,113 +1,113 @@
 [
   {
-    "id": "joker_imp",
-    "name": "WILDLING",
+    "id": "wildling_jester",
+    "name": "JESTER",
     "effect": "+5 points on every scoring play.",
-    "art": "joker_imp.png",
+    "art": "wildling_jester.png",
     "art_available": true,
     "rarity": "common"
   },
   {
-    "id": "vampire_imp",
+    "id": "vampire",
     "name": "VAMPIRE",
     "effect": "After scoring, drain one played monster species' enhancement for your side this round. Gain +3 on future plays per drain, for this match.",
-    "art": "vampire_imp.png",
+    "art": "vampire.png",
     "art_available": true,
     "rarity": "uncommon"
   },
   {
-    "id": "cowboy_doomguy",
+    "id": "cowboy",
     "name": "COWBOY",
     "effect": "+4 per DESERTIC monster you play.",
-    "art": "cowboy_doomguy.png",
+    "art": "cowboy.png",
     "art_available": true,
     "rarity": "common"
   },
   {
-    "id": "lucky_imp",
-    "name": "LUCKY OGRE",
+    "id": "lucky_ogre",
+    "name": "LUCKY",
     "effect": "25% chance of +20 on each scoring play.",
-    "art": "lucky_imp.png",
+    "art": "lucky_ogre.png",
     "art_available": true,
     "rarity": "common"
   },
   {
-    "id": "greedy_pinky",
-    "name": "GREEDY JOKER",
+    "id": "greedy_ogre",
+    "name": "GREEDY",
     "effect": "+6 extra per Gilded monster you play.",
-    "art": "greedy_pinky.png",
+    "art": "greedy_ogre.png",
     "art_available": true,
     "rarity": "common"
   },
   {
-    "id": "professor_revenant",
+    "id": "professor",
     "name": "PROFESSOR",
     "effect": "Every third March you play upgrades your March bonus by +5 for this match.",
-    "art": "professor_revenant.png",
+    "art": "professor.png",
     "art_available": true,
     "rarity": "uncommon"
   },
   {
-    "id": "pirate_cacodemon",
+    "id": "swashbuckler",
     "name": "SWASHBUCKLER",
     "effect": "Add cards to a combo on the table originally started by your opponent to earn +12 extra points. Automatic; no activation needed.",
-    "art": "pirate_cacodemon.png",
+    "art": "swashbuckler.png",
     "art_available": true,
     "rarity": "uncommon"
   },
   {
-    "id": "rockstar_imp",
-    "name": "ROCKSTAR OGRE",
+    "id": "rockstar_ogre",
+    "name": "ROCKSTAR",
     "effect": "+10 when your combo family differs from your previous scoring play this round. No bonus on your first play.",
-    "art": "rockstar_imp.png",
+    "art": "rockstar_ogre.png",
     "art_available": true,
     "rarity": "uncommon"
   },
   {
-    "id": "uac_coffee",
+    "id": "beer_mug",
     "name": "MUG OF BEER",
     "effect": "Your first scoring play each round gains +10.",
-    "art": "uac_coffee.png",
+    "art": "beer_mug.png",
     "art_available": true,
     "rarity": "common"
   },
   {
-    "id": "blue_keycard",
+    "id": "golden_key",
     "name": "GOLDEN KEY",
     "effect": "+10 when you extend the combo on the table by playing exactly one card.",
-    "art": "blue_keycard.png",
+    "art": "golden_key.png",
     "art_available": true,
     "rarity": "uncommon"
   },
   {
-    "id": "ammo_box",
+    "id": "treasure_chest",
     "name": "AMMO CHEST",
     "effect": "+2 points for each card you add to a valid combo.",
-    "art": "ammo_box.png",
+    "art": "treasure_chest.png",
     "art_available": true,
     "rarity": "common"
   },
   {
-    "id": "clown_doomguy",
+    "id": "clown_gnome",
     "name": "CLOWN GNOME",
     "effect": "+12 when you play exactly three cards with three different monster families.",
-    "art": "clown_doomguy.png",
+    "art": "clown_gnome.png",
     "art_available": true,
     "rarity": "uncommon"
   },
   {
-    "id": "glitch_jester_imp",
-    "name": "GLITCH OGRE",
+    "id": "glitch_ogre",
+    "name": "GLITCH",
     "effect": "+10 every second scoring play while held. Progress resets each round.",
-    "art": "glitch_jester_imp.png",
+    "art": "glitch_ogre.png",
     "art_available": true,
     "rarity": "rare"
   },
   {
-    "id": "tennis_pinky",
+    "id": "tennis_ogre",
     "name": "TENNIS OGRE",
     "effect": "Return Serve: +10 when you extend a combo originally started by your opponent with exactly one card. No bonus for starting a combo or extending your own.",
-    "art": "tennis_pinky.png",
+    "art": "tennis_ogre.png",
     "art_available": true,
     "rarity": "common"
   },
@@ -204,6 +204,142 @@
     "name": "CAKE",
     "effect": "Birthday Treat: +10 on your third scoring play each round. Draw/pass does not advance it.",
     "art": "cake.png",
+    "art_available": true,
+    "rarity": "common"
+  },
+  {
+    "id": "black_cat",
+    "name": "BLACK CAT",
+    "effect": "Nine Lives: +9 Mult on your first play each round.",
+    "art": "black_cat.png",
+    "art_available": true,
+    "rarity": "common"
+  },
+  {
+    "id": "crystal_ball",
+    "name": "CRYSTAL BALL",
+    "effect": "Foresight: +3 Mult per scoring Ace.",
+    "art": "crystal_ball.png",
+    "art_available": true,
+    "rarity": "uncommon"
+  },
+  {
+    "id": "phoenix_feather",
+    "name": "PHOENIX FEATHER",
+    "effect": "Rekindle: ×1.5 Mult when no discards remain.",
+    "art": "phoenix_feather.png",
+    "art_available": true,
+    "rarity": "rare"
+  },
+  {
+    "id": "ancient_spellbook",
+    "name": "ANCIENT SPELLBOOK",
+    "effect": "Study: +1 Mult per level above 1 of the hand played, capped at +12.",
+    "art": "ancient_spellbook.png",
+    "art_available": true,
+    "rarity": "uncommon"
+  },
+  {
+    "id": "poison_apple",
+    "name": "POISON APPLE",
+    "effect": "Poisoned Gift: +30 Chips when a 2 or 3 scores. Once per hand.",
+    "art": "poison_apple.png",
+    "art_available": true,
+    "rarity": "common"
+  },
+  {
+    "id": "haunted_candle",
+    "name": "HAUNTED CANDLE",
+    "effect": "Last Light: +4 Mult per play already used this round, capped at +12.",
+    "art": "haunted_candle.png",
+    "art_available": true,
+    "rarity": "uncommon"
+  },
+  {
+    "id": "raven_with_coin",
+    "name": "RAVEN WITH COIN",
+    "effect": "Finder’s Fee: earn $1 when a King scores. Once per hand.",
+    "art": "raven_with_coin.png",
+    "art_available": true,
+    "rarity": "common"
+  },
+  {
+    "id": "golden_bell",
+    "name": "GOLDEN BELL",
+    "effect": "Perfect Chime: +6 Mult when exactly five cards score.",
+    "art": "golden_bell.png",
+    "art_available": true,
+    "rarity": "uncommon"
+  },
+  {
+    "id": "rabbits_foot",
+    "name": "RABBIT’S FOOT",
+    "effect": "Lucky Escape: +20 Chips per discard remaining, capped at +80.",
+    "art": "rabbits_foot.png",
+    "art_available": true,
+    "rarity": "common"
+  },
+  {
+    "id": "rusty_anchor",
+    "name": "RUSTY ANCHOR",
+    "effect": "Hold Fast: +30 Chips if at least three cards remain in your hand after playing.",
+    "art": "rusty_anchor.png",
+    "art_available": true,
+    "rarity": "common"
+  },
+  {
+    "id": "treasure_map",
+    "name": "TREASURE MAP",
+    "effect": "X Marks the Spot: earn $2 on a Straight or Straight Flush.",
+    "art": "treasure_map.png",
+    "art_available": true,
+    "rarity": "uncommon"
+  },
+  {
+    "id": "dragon_claw",
+    "name": "DRAGON CLAW",
+    "effect": "Royal Grasp: +15 Chips per scoring face card.",
+    "art": "dragon_claw.png",
+    "art_available": true,
+    "rarity": "uncommon"
+  },
+  {
+    "id": "storm_cloud",
+    "name": "STORM CLOUD",
+    "effect": "Thunderclap: +8 Mult on a Flush or Straight Flush.",
+    "art": "storm_cloud.png",
+    "art_available": true,
+    "rarity": "uncommon"
+  },
+  {
+    "id": "ice_crystal",
+    "name": "ICE CRYSTAL",
+    "effect": "Cold Precision: +6 Mult on Three of a Kind or Four of a Kind.",
+    "art": "ice_crystal.png",
+    "art_available": true,
+    "rarity": "common"
+  },
+  {
+    "id": "broken_chain",
+    "name": "BROKEN CHAIN",
+    "effect": "Break Free: ×1.5 Mult on a Straight or Straight Flush.",
+    "art": "broken_chain.png",
+    "art_available": true,
+    "rarity": "rare"
+  },
+  {
+    "id": "meteor",
+    "name": "METEOR",
+    "effect": "Impact: +60 Chips on a Full House or Four of a Kind.",
+    "art": "meteor.png",
+    "art_available": true,
+    "rarity": "uncommon"
+  },
+  {
+    "id": "four_leaf_clover",
+    "name": "FOUR-LEAF CLOVER",
+    "effect": "Lucky Four: +4 Mult per scoring 4.",
+    "art": "four_leaf_clover.png",
     "art_available": true,
     "rarity": "common"
   }

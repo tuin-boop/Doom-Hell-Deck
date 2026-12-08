@@ -1,7 +1,16 @@
 extends Node2D
 const ACTION_HELP := {
+	"POKER":"Start or resume your separate Poker run. Take turns against the rival, score Chips × Mult, buy poker-specific Jokers and beat boss rounds.",
+	"RESUME POKER":"Resume your saved Poker run. Your Monster Combos run stays separate.",
+	"MONSTER COMBOS":"Start or resume Monster Combos, with sets, Flushes, Marches and named teams. Your Poker run stays separate.",
+	"RESUME MONSTER COMBOS":"Resume your saved Monster Combos run. Your Poker run stays separate.",
+	"POKER RULES":"Read Poker hands, scoring, Joker order, shops and boss rules.",
+	"POKER RULES / SPACE":"Read Poker hands, scoring, Joker order, shops and boss rules. Space opens this screen too.",
+	"PLAY HAND / ENTER":"Play the selected one to five cards. Poker hands match the printed ranks, not the monster pictures. Select all five cards for a Full House. Cards and Jokers count before your rival's turn.",
+
 	"COIN SHOP":"Open the permanent unlock shop. Earn one coin per 1,000 run points, then unlock Jokers and card backs for future runs.",
 	"HIGH SCORES":"See the ten best Ogre & Odds runs saved on this computer, including their scores, stages and player names.",
+	"POKER HIGH SCORES":"Open the separate Poker top ten. Name and save your finished run, or browse earlier Poker records.",
 	"SAVE SCORE":"Save this finished run to the local high-score board using the name you typed.",
 	"START NEW RUN":"Replace the unfinished saved run and start again at stage 1. Your records and unlocked artwork stay.",
 	"KEEP SAVED RUN":"Cancel the restart and keep your unfinished run.",
@@ -29,6 +38,10 @@ const ACTION_HELP := {
 	"RESERVE":"Keep this Joker, its edition and its price through rerolls and later shops. One reservation is free; reserving another replaces it.",
 	"RELEASE RESERVATION":"Stop holding this Joker. It stays in the current offers until the next shop refresh.",
 	"CARD BACKS":"View the current standard card back.",
+	"CARD SKINS":"Open the skin gallery. Preview all seven card styles, choose matching backs, or switch Aspecs between light and dark.",
+	"BACK TO POKER":"Close this screen and return to the Poker menu.",
+	"BACK TO MONSTERS":"Close this screen and return to the Monster Combos menu.",
+	"BACK TO MODES":"Return to the game selector. Both modes keep their own saved runs.",
 	"OGRE & ODDS CARD BACKS":"View the current ogre card back used by both players.",
 	"CURSOR PREVIEW":"See the new mouse cursors and what each color means. They change automatically as you play.",
 	"BACK TO RESULTS":"Close the collection or recap and return to the stage results.",
@@ -120,6 +133,9 @@ var age := 0.0
 var last_key := ""
 var scroll_line := 0
 var scroll_max := 0
+var above_card := false
+var anchor_rect := Rect2()
+var pinned_top := false
 func _input(event: InputEvent) -> void:
 	if body=="" or age<0.4 or scroll_max==0: return
 	if event is InputEventMouseButton and event.pressed:
@@ -131,22 +147,49 @@ func _ready() -> void:
 	z_index = 100
 func reset() -> void:
 	sections.clear()
+	pinned_top = false
+	above_card = false
 	title = ""
 	body = ""
 	key = ""
-func offer(rect: Rect2, heading: String, explanation: String) -> void:
+func offer(rect: Rect2, heading: String, explanation: String, above := false) -> void:
 	if rect.has_point(game.get_global_mouse_position()):
+		pinned_top = false
 		sections.clear()
+		above_card = above
+		anchor_rect = rect
 		title = preload("res://scripts/monster_families.gd").display_text(heading)
 		body = preload("res://scripts/monster_families.gd").display_text(explanation)
 		key = str(rect)+heading
 func offer_sections(rect: Rect2, heading: String, content: Array) -> void:
 	if rect.has_point(game.get_global_mouse_position()):
+		pinned_top = false
+		above_card = false
 		title = preload("res://scripts/monster_families.gd").display_text(heading)
 		body = "rich"
 		sections = content.duplicate(true)
 		for section in sections: section.text=preload("res://scripts/monster_families.gd").display_text(section.text)
 		key = str(rect)+heading
+func offer_bonus(rect: Rect2, heading: String, explanation: String, bonus: String, above := true) -> void:
+	offer(rect,heading,explanation,above)
+	if rect.has_point(game.get_global_mouse_position()) and not bonus.is_empty():
+		sections = [{"text":bonus,"color":Color.WHITE,"rainbow":true},{"text":body,"color":Color("e5ebdf")}]
+
+func pin_card_info(info: Dictionary) -> void:
+	pinned_top = true
+	above_card = false
+	title = info.heading
+	body = info.body
+	key = "poker-card/"+title+body+info.bonus
+	sections.clear()
+	if not info.bonus.is_empty():
+		sections=[{"text":info.bonus,"color":Color.WHITE,"rainbow":true},{"text":body,"color":Color("e5ebdf")}]
+
+func tooltip_position(width: float,height: float,mouse: Vector2) -> Vector2:
+	if pinned_top:return Vector2((1440-width)/2.0,28)
+	if above_card and anchor_rect.position.y>150:
+		return Vector2(clampf(anchor_rect.get_center().x-width/2.0,10,1440-width-10),maxf(10,anchor_rect.position.y-height-18))
+	return Vector2(clampf(mouse.x+20,10,1440-width-10),clampf(mouse.y+24,10,930-height))
 func _process(delta: float) -> void:
 	if key!=last_key:
 		age = 0
@@ -160,6 +203,9 @@ func _draw() -> void:
 	var line_height := body_size+7
 	var tooltip_width := 535
 	var max_lines := mini(24,int(790.0/line_height))
+	if pinned_top:max_lines=mini(max_lines,12)
+	if above_card and anchor_rect.position.y>150:
+		max_lines = mini(max_lines,maxi(1,int((anchor_rect.position.y-110)/line_height)))
 	var lines: Array = []
 	var content: Array = sections if not sections.is_empty() else [{"text":body,"color":Color("e5ebdf")}]
 	for section in content:
@@ -178,7 +224,7 @@ func _draw() -> void:
 	var visible_lines: Array = lines.slice(scroll_line,scroll_line+max_lines)
 	var height := 62+visible_lines.size()*line_height+(25 if scroll_max>0 else 0)
 	var mouse: Vector2 = game.get_global_mouse_position()
-	var pos := Vector2(clampf(mouse.x+20,10,1440-tooltip_width-10),clampf(mouse.y+24,10,930-height))
+	var pos := tooltip_position(tooltip_width,height,mouse)
 	draw_rect(Rect2(pos+Vector2(4,5),Vector2(tooltip_width,height)),Color(0,0,0,0.6))
 	draw_rect(Rect2(pos,Vector2(tooltip_width,height)),Color("101e22"))
 	draw_rect(Rect2(pos,Vector2(tooltip_width,height)),Color("edb665"),false,2)
@@ -278,6 +324,18 @@ func button_help(text: String) -> String:
 func specific_button_help(text: String) -> String:
 	var label:=text.strip_edges().trim_prefix("* ").trim_suffix(" *")
 	if label.is_empty(): return ""
+	if game.modal=="poker":
+		if label.begins_with("DISCARD"):return "Replace up to five selected cards without spending a scoring play. Each discard action uses one of your remaining discards."
+		if label.begins_with("SORT /"):return "Switch your hand between rank order and suit order."
+		if label.begins_with("REROLL /"):return "Refresh only your six shop offers. Pay the displayed money; your two-purchase limit stays the same."
+		if label=="START ROUND":return "Finish shopping. The rival buys from their own matching offers, then both decks are shuffled for the next round."
+		if label=="NEXT STAGE":return "Advance to a fresh best-of-five stage. Keep your deck, hand levels, Jokers and money."
+		if label=="NEXT ROUND / SHOP":return "Visit the shared shop before the next round."
+		if label=="MENU / ESC":return "Pause Poker. Resume, read the rules, start a new Poker run or save and return to the main menu."
+		if label=="SAVE / MAIN MENU" or label=="MAIN MENU":return "Save this Poker run and return to mode selection."
+		if label=="NEW POKER RUN":return "Start again at stage one after confirming. Only your Poker run is replaced."
+		if label=="GOT IT / CONTINUE":return "Close these Poker rules and return to the game or menu."
+		if label=="KEEP THIS RUN":return "Cancel the restart and return to your current Poker run."
 	if game.modal=="learning":
 		if label=="PLAY AGAIN": return "Try another ten-question quiz with fresh hands and shuffled answers. Your score starts at zero."
 		if label=="HOW TO PLAY": return "Return to the learning menu to choose the tutorial or another quiz."
@@ -308,8 +366,10 @@ func specific_button_help(text: String) -> String:
 	var settings: Dictionary={
 		"JOKER REMINDERS:":"Turn helpful reminders about your Jokers on or off.",
 		"SCREEN SHAKE:":"Turn impact shakes on or off. Scoring and damage stay the same.",
-		"FLYING GIBS:":"Show or hide flying gore particles during effects.",
+		"GEM PARTICLES:":"Show or hide the spinning gemstone particles during scoring effects.",
 		"MODE TUTORIALS:":"Show or skip the quick start when launching Hell Deck. How to Play stays available from the menu.",
+		"CARD ART:":"Choose Monsters, Classic, Tuin Edition, Crisp, PixelCards or Aspecs. Crisp uses the supplied pixel cards with sharp nearest-neighbour rendering and three matching backs. Your choice is remembered.",
+		"BACK:":"Cycle the Crisp deck's Red, Lattice and Blue backs. Changes every Poker card back, including dealing and shuffling. Your choice is remembered.",
 		"CRT SCREEN:":"Turn the scanlines and retro screen treatment on or off.",
 		"SWIRLING TABLE:":"Switch the animated swirling background on or off.",
 		"TEXT SIZE:":"Cycle through Standard, Large and Extra Large text.",
@@ -347,6 +407,14 @@ func specific_button_help(text: String) -> String:
 
 func disabled_reason(text: String) -> String:
 	var label:=text.strip_edges().trim_suffix(" *")
+	if game.modal=="poker":
+		var p=game.poker
+		if label.begins_with("REROLL"):return "You need enough shop money and at least one purchase left."
+		if p.phase=="counting":return "Let the current hand finish counting. Hold left-click to speed it up."
+		if p.side!=0 or p.autoplay:return "Wait for your turn, or turn off AI vs AI to take control."
+		if p.selected.is_empty():return "Select one to five cards first."
+		if label.begins_with("DISCARD") and p.discards[0]<=0:return "No discards remain this round. Play a hand instead."
+		return "This action is unavailable right now."
 	if game.busy: return "Wait for the current battle animation to finish."
 	if game.modal=="learning": return "Wait for the cards to finish dealing."
 	if game.modal=="guided_tutorial":

@@ -1,21 +1,30 @@
 extends RefCounted
 
 const GAME_LOGO = preload("res://assets/presentation/ogre-and-odds-logo.png")
-const BETA_CHEAT := "johnromerobeta"
-const HOME_PLAY := Rect2(370,660,470,60)
-const HOME_TUTORIAL := Rect2(860,660,210,60)
-const HOME_NEW := Rect2(370,790,220,50)
-const HOME_SCORES := Rect2(610,790,220,50)
-const HOME_SHOP := Rect2(850,790,220,50)
-const HOME_OPTIONS := Rect2(370,860,335,45)
-const HOME_QUIT := Rect2(725,860,345,45)
+const HOME_PLAY := Rect2(260,585,425,65)
+const HOME_POKER := Rect2(755,585,425,65)
+const HOME_TUTORIAL := Rect2(340,714,240,50)
+const HOME_NEW := Rect2(600,714,240,50)
+const HOME_SCORES := Rect2(860,714,240,50)
+const HOME_SHOP := Rect2(340,782,240,50)
+const HOME_OPTIONS := Rect2(430,770,270,55)
+const HOME_QUIT := Rect2(740,770,270,55)
+const Modes=preload("res://scripts/mode_menus.gd")
+var hub=""
 var hell_deck_visible := false
 var beta_buffer := ""
 var beta_changed_at := -99.0
 var scores_open := false
 var restart_confirm := false
+var new_mode_menu := false
+var poker_restart_confirm := false
 var leaderboard = preload("res://scripts/high_scores.gd").new()
 var cursors_open := false
+var skins_open := false
+var saves_open := false
+var settings=preload("res://scripts/settings_menu.gd").new()
+var save_tools=preload("res://scripts/save_management.gd").new()
+var skins=preload("res://scripts/card_skins.gd").new()
 var at_home := false
 var started := false
 var return_modal := ""
@@ -26,6 +35,7 @@ var tutorial_launch := true
 var tutorial_started_at := 0.0
 
 func open(g) -> void:
+	if g.modal=="hell_meld":hub="monster"
 	if g.busy: return
 	g.cancel_drag()
 	g.hero_power.armed = false
@@ -45,28 +55,22 @@ func finish_leaving(g) -> void:
 	return_modal = ""
 	g.modal = "home"
 
-func choose_match(g) -> void:
-	started = false
-	at_home = true
-	g.modal = "new_match"
-
-func start(g) -> void:
-	if not g.commander_selected:
-		g.initial_commander_choice = true
-		g.open_commanders()
-	else:
-		g.new_battle()
+# Retired mode entry points return safely to the Ogre & Odds menu.
+func choose_match(g) -> void: finish_leaving(g)
+func start(g) -> void: finish_leaving(g)
 
 func handle(g,event: InputEvent) -> bool:
-	if g.modal=="home" and not scores_open and not restart_confirm and not g.hell_meld.profile.open and event is InputEventKey and event.pressed and not event.echo and event.unicode>=32:
-		beta_buffer=(beta_buffer+String.chr(event.unicode).to_lower()).right(BETA_CHEAT.length())
-		if beta_buffer==BETA_CHEAT:
-			beta_buffer=""
-			hell_deck_visible=not hell_deck_visible
-			beta_changed_at=g.clock
-			g.ui_help.reset()
-			g.audio.play("DSGETPOW" if hell_deck_visible else "BL_cancel",-16)
-			return true
+	if g.modal=="options" and saves_open:
+		save_tools.handle(g,event)
+		return true
+	if g.modal in ["options","home"] and skins_open:
+		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:skins_open=false
+		elif event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:skins.click(g,event.position)
+		return true
+	if (new_mode_menu or poker_restart_confirm) and event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
+		new_mode_menu=false
+		poker_restart_confirm=false
+		return true
 	if scores_open:
 		leaderboard.handle(g,event)
 		return true
@@ -83,13 +87,18 @@ func handle(g,event: InputEvent) -> bool:
 		if g.modal=="options" and cursors_open:
 			cursors_open = false
 			return true
-		if g.modal in ["options","new_match"]:
+		if g.modal=="options":
+			settings.back(g)
+			return true
+		if g.modal=="new_match":
 			g.modal = "home"
 			return true
 		if g.modal=="leave_match":
 			g.modal = return_modal
 			return true
-		if g.modal=="home": return true
+		if g.modal=="home":
+			hub=""
+			return true
 		if g.modal in ["","reward","defeat","draw","mulligan"]:
 			open(g)
 			return true
@@ -100,6 +109,21 @@ func handle(g,event: InputEvent) -> bool:
 	return false
 
 func draw(g) -> void:
+	if g.modal=="options" and saves_open:
+		save_tools.draw(g)
+		return
+	if g.modal in ["options","home"] and skins_open:
+		skins.draw(g)
+		return
+	if new_mode_menu or poker_restart_confirm:
+		g.draw_rect(Rect2(0,0,1440,940),Color(0,0,0,0.82))
+		g.menu_frame(Rect2(300,270,840,380))
+		g.label_at(Vector2(345,335),"REPLACE YOUR POKER RUN?" if poker_restart_confirm else "CHOOSE YOUR NEW RUN",33,g.ORANGE)
+		g.label_at(Vector2(345,395),"The other mode's run stays saved. Permanent unlocks stay too.",21,g.INK)
+		g.button(Rect2(345,440,340,65),"START NEW POKER" if poker_restart_confirm else "MONSTER COMBOS")
+		g.button(Rect2(715,440,340,65),"KEEP SAVED RUN" if poker_restart_confirm else "POKER")
+		g.button(Rect2(550,555,340,55),"BACK")
+		return
 	if scores_open:
 		leaderboard.draw(g)
 		return
@@ -129,25 +153,7 @@ func draw(g) -> void:
 		draw_cursors(g)
 		return
 	if g.modal=="options":
-		g.label_at(Vector2(140,355),"OPTIONS",34,g.ORANGE)
-		g.label_at(Vector2(140,425),"MASTER VOLUME   %d%%" % roundi(g.master_volume*100),24,g.INK)
-		g.button(Rect2(500,387,65,52),"-")
-		g.button(Rect2(580,387,65,52),"+")
-		g.label_at(Vector2(700,425),"SOUNDTRACK   %d%%" % roundi(g.music.volume*100),22,g.INK)
-		g.button(Rect2(1060,387,65,52),"-")
-		g.button(Rect2(1140,387,65,52),"+")
-		g.button(Rect2(140,465,505,60),"BATTLE VIEW: "+("ON" if g.cinematic_enabled else "OFF"))
-		g.button(Rect2(140,545,505,60),"FULLSCREEN: "+("ON" if g.fullscreen else "OFF"))
-		g.button(Rect2(140,625,505,55),"JOKER REMINDERS: "+("ON" if g.joker_reminders else "OFF"))
-		g.button(Rect2(700,465,505,60),"SCREEN SHAKE: "+("ON" if g.screen_shake else "OFF"))
-		g.button(Rect2(700,545,505,60),"FLYING GIBS: "+("ON" if g.gibs_enabled else "OFF"))
-		g.button(Rect2(700,625,505,55),"MODE TUTORIALS: "+("ON" if g.mode_tutorials else "OFF"))
-		g.button(Rect2(140,815,505,45),"CRT SCREEN: "+("ON" if g.crt_enabled else "OFF"))
-		g.button(Rect2(140,685,505,50),"TEXT SIZE: "+("STANDARD" if g.ui_text_scale<1.2 else "LARGE" if g.ui_text_scale<1.4 else "EXTRA LARGE"))
-		g.button(Rect2(140,745,505,55),"BACK")
-		g.button(Rect2(700,705,505,60),"OGRE & ODDS CARD BACKS")
-		g.button(Rect2(700,785,505,55),"CURSOR PREVIEW")
-		g.button(Rect2(700,855,505,45),"SWIRLING TABLE: "+("ON" if g.table_swirl else "OFF"))
+		settings.draw(g,self)
 	elif g.modal=="leave_match":
 		g.label_at(Vector2(140,370),"LEAVE THIS MATCH?",30,g.ORANGE)
 		g.label_at(Vector2(140,425),"Your Ogre & Odds run will be saved. Resume it from the menu." if return_modal=="hell_meld" and g.hell_meld.run.enabled else "Leaving ends this match. You cannot resume it.",20,g.INK)
@@ -191,7 +197,7 @@ func draw(g) -> void:
 		g.button(Rect2(165,680,320,60),"PLAY HELL DECK")
 		g.button(Rect2(500,680,165,60),"HOW TO PLAY")
 		g.label_at(Vector2(780,615),"OGRE & ODDS / BETA",28,Color("f5f2e9"))
-		g.label_at(Vector2(780,649),"Win best-of-five stages. Keep going until defeated.",18,Color("f5f2e9"))
+		g.label_at(Vector2(780,649),"Choose your game. Build your Jokers. Outscore your rival.",18,Color("f5f2e9"))
 		g.button(Rect2(775,680,320,60),"RESUME OGRE & ODDS" if g.hell_meld.run.available() else "PLAY OGRE & ODDS")
 		g.hell_meld.profile.ensure_loaded()
 		g.label_at(Vector2(780,765),"BEST RUN %d / FURTHEST STAGE %d" % [g.hell_meld.profile.best_run,g.hell_meld.profile.highest_stage],15,Color("f5f2e9"))
@@ -211,28 +217,37 @@ func draw_logo(g,bounds: Rect2) -> void:
 	var size: Vector2=GAME_LOGO.get_size()
 	size*=minf(bounds.size.x/size.x,bounds.size.y/size.y)
 	g.draw_texture_rect(GAME_LOGO,Rect2(bounds.get_center()-size/2,size),false)
+func home_center(g,value: String,y: float,size: int,color: Color,center_x:=720.0) -> void:
+	g.label_at(Vector2(center_x-g.text_width(value,size)/2,y),value,size,color)
+
 func draw_hellatro_home(g) -> void:
-	draw_logo(g,Rect2(280,25,880,295))
-	g.menu_frame(Rect2(340,345,760,430))
-	g.draw_rect(Rect2(348,353,744,225),Color(0.16,0.17,0.19,0.35))
-	var accent:=Color("ad89e8")
-	g.draw_line(Vector2(355,585),Vector2(1085,585),accent,4)
-	for i in 3:
-		g.hell_meld.support.card(g,g.hell_meld,[28,40,19][i],Rect2(515+i*140,370+abs(i-1)*15,130,185),-1,false)
-	g.label_at(Vector2(370,615),"OGRE & ODDS / BETA",28,Color("f5f2e9"))
-	g.label_at(Vector2(370,643),"Win best-of-five stages. Keep going until defeated.",19,Color("f5f2e9"))
-	g.button(HOME_PLAY,"RESUME OGRE & ODDS" if g.hell_meld.run.available() else "PLAY OGRE & ODDS")
-	g.button(HOME_TUTORIAL,"HOW TO PLAY")
-	g.hell_meld.profile.ensure_loaded()
-	g.label_at(Vector2(370,755),"BEST RUN %d / FURTHEST STAGE %d" % [g.hell_meld.profile.best_run,g.hell_meld.profile.highest_stage],17,Color("d3e3d6"))
-	g.button(HOME_NEW,"NEW RUN")
-	g.button(HOME_SCORES,"HIGH SCORES")
-	g.button(HOME_SHOP,"COIN SHOP")
-	g.button(HOME_OPTIONS,"OPTIONS")
-	g.button(HOME_QUIT,"QUIT")
-	if g.clock-beta_changed_at<2.2: g.label_at(Vector2(535,336),"HELL DECK ALPHA HIDDEN",18,Color("e8d4a6"))
+	if hub!="":Modes.draw(g)
+	else:Modes.root(g)
 
 func click(g,pos: Vector2) -> void:
+	if g.modal=="options" and saves_open:
+		save_tools.click(g,pos)
+		return
+	if g.modal in ["options","home"] and skins_open:
+		skins.click(g,pos)
+		return
+	if poker_restart_confirm:
+		if Rect2(345,440,340,65).has_point(pos):
+			poker_restart_confirm=false
+			g.poker.enter(g,true)
+		elif Rect2(715,440,340,65).has_point(pos) or Rect2(550,555,340,55).has_point(pos):poker_restart_confirm=false
+		return
+	if new_mode_menu:
+		if Rect2(345,440,340,65).has_point(pos):
+			new_mode_menu=false
+			if g.hell_meld.run.available():restart_confirm=true
+			else:g.hell_meld.start(g)
+		elif Rect2(715,440,340,65).has_point(pos):
+			new_mode_menu=false
+			if g.poker.available():poker_restart_confirm=true
+			else:g.poker.enter(g,true)
+		elif Rect2(550,555,340,55).has_point(pos):new_mode_menu=false
+		return
 	if restart_confirm:
 		if Rect2(345,490,340,65).has_point(pos):
 			restart_confirm = false
@@ -248,26 +263,7 @@ func click(g,pos: Vector2) -> void:
 		tutorial_click(g,pos)
 		return
 	if g.modal=="options":
-		if Rect2(500,387,65,52).has_point(pos): g.master_volume = maxf(0,g.master_volume-0.1)
-		elif Rect2(580,387,65,52).has_point(pos): g.master_volume = minf(1,g.master_volume+0.1)
-		elif Rect2(1060,387,65,52).has_point(pos): g.music.set_volume(g.music.volume-0.05)
-		elif Rect2(1140,387,65,52).has_point(pos): g.music.set_volume(g.music.volume+0.05)
-		elif Rect2(140,685,505,50).has_point(pos): g.ui_text_scale = 1.3 if g.ui_text_scale<1.2 else 1.5 if g.ui_text_scale<1.4 else 1.0
-		elif Rect2(140,465,505,60).has_point(pos): g.cinematic_enabled = not g.cinematic_enabled
-		elif Rect2(140,545,505,60).has_point(pos): g.fullscreen = not g.fullscreen
-		elif Rect2(140,625,505,55).has_point(pos): g.joker_reminders = not g.joker_reminders
-		elif Rect2(700,465,505,60).has_point(pos): g.screen_shake = not g.screen_shake
-		elif Rect2(700,545,505,60).has_point(pos): g.gibs_enabled = not g.gibs_enabled
-		elif Rect2(700,625,505,55).has_point(pos): g.mode_tutorials = not g.mode_tutorials
-		elif Rect2(700,705,505,60).has_point(pos): g.hell_meld.profile.open = true
-		elif Rect2(140,745,505,55).has_point(pos): g.modal = "home"
-		elif Rect2(140,815,505,45).has_point(pos): g.crt_enabled = not g.crt_enabled
-		elif Rect2(700,785,505,55).has_point(pos): cursors_open = true
-		elif Rect2(700,855,505,45).has_point(pos): g.table_swirl = not g.table_swirl
-		else: return
-		g.apply_options()
-		g.save_view_setting()
-		g.audio.play("DSSWTCHN",-20)
+		settings.click(g,self,pos)
 		return
 	if g.modal=="leave_match":
 		if Rect2(140,500,505,60).has_point(pos): finish_leaving(g)
@@ -288,16 +284,13 @@ func click(g,pos: Vector2) -> void:
 		elif Rect2(140,805,505,45).has_point(pos): g.modal = "home"
 		return
 	if not hell_deck_visible:
-		if HOME_PLAY.has_point(pos): select_mode(g,1)
-		elif HOME_TUTORIAL.has_point(pos): g.learning_menu.open(g)
-		elif HOME_NEW.has_point(pos):
-			if g.hell_meld.run.available(): restart_confirm=true
-			else: g.hell_meld.start(g)
-		elif HOME_SCORES.has_point(pos): show_scores(g)
-		elif HOME_SHOP.has_point(pos): g.unlock_shop.open(g)
-		elif HOME_OPTIONS.has_point(pos): g.modal="options"
+		if hub!="":Modes.click(g,pos);return
+		if Modes.ROOT_POKER.has_point(pos):hub="poker"
+		elif Modes.ROOT_MONSTERS.has_point(pos):hub="monster"
+		elif HOME_OPTIONS.has_point(pos): settings.open(g,"home")
 		elif HOME_QUIT.has_point(pos):
 			g.hell_meld.run.save_run(g.hell_meld)
+			g.poker.save()
 			g.get_tree().quit()
 		return
 	if Rect2(775,795,235,55).has_point(pos):
@@ -308,12 +301,15 @@ func click(g,pos: Vector2) -> void:
 	elif Rect2(775,680,320,60).has_point(pos): select_mode(g,1)
 	elif Rect2(500,680,165,60).has_point(pos): open_tutorial(g,0,false)
 	elif Rect2(1110,680,165,60).has_point(pos): g.learning_menu.open(g)
-	elif Rect2(140,800,260,55).has_point(pos): g.modal = "options"
+	elif Rect2(140,800,260,55).has_point(pos): settings.open(g,"home")
 	elif Rect2(430,800,260,55).has_point(pos):
 		g.hell_meld.run.save_run(g.hell_meld)
 		g.get_tree().quit()
 
 func select_mode(g, mode: int) -> void:
+	if mode!=1:
+		finish_leaving(g)
+		return
 	if mode==1 and g.hell_meld.run.available() and g.hell_meld.run.resume(g,g.hell_meld): return
 	if mode==1:
 		g.hell_meld.start(g)
@@ -520,12 +516,13 @@ func draw_cursors(g) -> void:
 	g.label_at(Vector2(140,765),"Cursors change automatically as you play.",18,g.MUTED)
 	g.button(Rect2(140,790,330,60),"BACK TO OPTIONS")
 
-func show_scores(g) -> void:
+func show_scores(g,poker: bool=false) -> void:
+	hub="poker" if poker else "monster"
 	g.hell_meld.profile.ensure_loaded()
 	scores_open = true
 	at_home = true
 	started = false
 	g.ended = true
 	g.modal = "home"
-	leaderboard.name_text = g.hell_meld.profile.score_name
+	leaderboard.set_board(g,poker)
 	leaderboard.randomize_portraits(g)

@@ -35,6 +35,9 @@ func tick(g,delta: float) -> void:
  if g.modal=="hell_meld" and not m.guide and not p.active and not m.support.library and not m.round_intro:
   warmth=maxf(heat(m,0),heat(m,1))
   flare=maxf(impact(m,0),impact(m,1))
+ if g.modal=="poker" and g.poker.phase!="shop" and not g.poker.paused and not g.poker.help_open:
+  warmth=g.poker.score_fire_heat
+  flare=maxf(0,1-g.poker.count_age/0.4) if g.poker.phase=="counting" else 0.0
  g.audio.set_score_fire(warmth,flare,delta)
  var key:=str([g.modal,m.guide if g.modal=="hell_meld" else false,m.round_intro if g.modal=="hell_meld" else false,p.active if g.modal=="hell_meld" else false,p.pack_kind>=0 and p.pack_tier==2 if g.modal=="hell_meld" else false,g.learning_menu.view if g.modal=="learning" else ""])
  if initialized and key!=screen_key:

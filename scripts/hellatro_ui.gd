@@ -1,13 +1,13 @@
 extends RefCounted
+static var panel_styles={}
 static func panel(g, rect: Rect2, color := Color("1c3034"), border := Color("51686a")) -> void:
- var style := StyleBoxFlat.new()
- style.bg_color=color
- style.border_color=border
- style.set_border_width_all(2)
- style.set_corner_radius_all(12)
- style.shadow_color=Color(0,0,0,0.55)
- style.shadow_size=5
- style.shadow_offset=Vector2(0,5)
+ var key=color.to_html(true)+border.to_html(true)
+ var style: StyleBoxFlat=panel_styles.get(key)
+ if style==null:
+  style=StyleBoxFlat.new();style.bg_color=color;style.border_color=border
+  style.set_border_width_all(2);style.set_corner_radius_all(12)
+  style.shadow_color=Color(0,0,0,0.55);style.shadow_size=5;style.shadow_offset=Vector2(0,5)
+  if panel_styles.size()<256:panel_styles[key]=style
  g.draw_style_box(style,rect)
  g.draw_line(rect.position+Vector2(12,5),rect.position+Vector2(rect.size.x-12,5),Color(1,1,1,0.14),2)
  if rect.size.x>160 and rect.size.y>70:
@@ -15,6 +15,10 @@ static func panel(g, rect: Rect2, color := Color("1c3034"), border := Color("516
   g.draw_line(rect.position+Vector2(15+sweep,2),rect.position+Vector2(minf(rect.size.x-12,40+sweep),2),Color(border.lightened(0.3),0.7),2)
 static func text(g, pos: Vector2, value: String, size: int, color: Color) -> void:
  value=preload("res://scripts/monster_families.gd").display_text(value)
+ if size<28:
+  if color.get_luminance()>0.25:g.draw_string_outline(g.font,pos,value,HORIZONTAL_ALIGNMENT_LEFT,-1,size,3,Color("0a171a"))
+  g.draw_string(g.font,pos,value,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
+  return
  var x: float=pos.x
  for i in value.length():
   var letter:=value.substr(i,1)
@@ -45,7 +49,7 @@ static func sidebar(g,m) -> void:
   g.draw_set_transform_matrix(score_transform*Transform2D(0,-score_center))
   panel(g,Rect2(34,y,240,98),Color("204651") if owner==0 else Color("4a2b39"),accent.darkened(0.15))
   g.game_feel.score_fire(g,m,Rect2(34,y,240,98),owner)
-  text(g,Vector2(48,y+27),("YOUR AI" if m.autoplay.enabled else "YOU") if owner==0 else m.cpu_mugshot.display_name(m),21,accent)
+  text(g,Vector2(48,y+27),("YOUR AI" if m.autoplay.enabled else "YOU") if owner==0 else m.cpu_mugshot.display_name(m),21,accent if owner==0 else m.cpu_mugshot.name_color(m))
   text(g,Vector2(48,y+71),str(roundi(values[owner])),50,Color("fff8e8"))
   var share: float=m.effects.bar_share(values,owner)
   g.draw_rect(Rect2(43,y+84,222,6),Color("24363b"))
@@ -98,16 +102,8 @@ static func utility(g,m) -> void:
  text(g,Vector2(48,899),"HOLD SPACE / RUN DETAILS",16,Color("b5cbbb"))
 static func wrap_text(g, value: String, pos: Vector2, width: float, size: int, color: Color) -> void:
  value=preload("res://scripts/monster_families.gd").display_text(value)
- var line := ""
- var row:=0
- for word in value.split(" "):
-  var candidate: String=word if line=="" else line+" "+word
-  if line!="" and g.font.get_string_size(candidate,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>width:
-   text(g,pos+Vector2(0,row*(size+6)),line,size,color)
-   line=word
-   row+=1
-  else: line=candidate
- if line!="": text(g,pos+Vector2(0,row*(size+6)),line,size,color)
+ var rows=preload("res://scripts/text_layout_cache.gd").lines(g.font,value,width,size)
+ for row in rows.size():text(g,pos+Vector2(0,row*(size+6)),rows[row],size,color)
 static func action_button(g, rect: Rect2, label: String, color: Color, selected := false, enabled := true, attention := false) -> void:
  var back_sound: bool=label.begins_with("BACK") or label.contains("CANCEL") or label.contains("MAIN MENU") or label.contains("KEEP PLAYING") or label.contains("CLOSE") or label.contains("CHOOSE ANOTHER")
  g.button_sound_regions.append({"rect":rect,"enabled":enabled and not g.busy,"sound":"BL_cancel" if back_sound else "BL_button"})

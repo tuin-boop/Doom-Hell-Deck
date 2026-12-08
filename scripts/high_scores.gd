@@ -1,5 +1,15 @@
 extends RefCounted
 var name_text := ""
+var poker_board := false
+const MONSTER_TAB=Rect2(465,65,245,35)
+const POKER_TAB=Rect2(730,65,245,35)
+func profile_for(g):return g.poker if poker_board else g.hell_meld.profile
+func set_board(g,poker: bool) -> void:
+	poker_board=poker
+	g.frontend.hub="poker" if poker else "monster"
+	if poker:g.poker.load_profile()
+	else:g.hell_meld.profile.ensure_loaded()
+	name_text=profile_for(g).score_name
 var art := {}
 var portraits: Array = []
 var visual_rng := RandomNumberGenerator.new()
@@ -27,7 +37,7 @@ static func right_text(g,value: String,right: Vector2,size: int,color: Color,wid
 	while size>14 and g.font.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>width: size-=1
 	UI.text(g,right-Vector2(g.font.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x,0),value,size,color)
 func draw(g) -> void:
-	var profile = g.hell_meld.profile
+	var profile = profile_for(g)
 	g.draw_menu_backdrop()
 	g.draw_rect(Rect2(0,0,1440,940),Color(0.035,0.015,0.075,0.68))
 	for i in 60:
@@ -52,8 +62,11 @@ func draw(g) -> void:
 	var panel:=Rect2(235,45,970,845)
 	for glow in 4: UI.panel(g,panel.grow(glow*3),Color(0.04,0.045,0.085,0.13),Color(0.65,0.45,0.9,0.06))
 	UI.panel(g,panel,Color("111b2b"),Color("8e73bc"))
-	g.hell_meld.centered_at(g,"OGRE & ODDS / ENDLESS RUNS",Vector2(720,92),19,Color("9dcde4"))
-	var title := "HALL OF LEGENDS"
+	UI.action_button(g,MONSTER_TAB,"MONSTER COMBOS",Color("6e548f") if not poker_board else Color("344451"))
+	UI.action_button(g,POKER_TAB,"POKER",Color("b78935") if poker_board else Color("344451"))
+	g.ui_help.offer(MONSTER_TAB,"MONSTER COMBOS RECORDS","Show the local Monster Combos leaderboard. Poker records stay separate.")
+	g.ui_help.offer(POKER_TAB,"POKER RECORDS","Show the local Poker leaderboard and any Poker run waiting for a name.")
+	var title := "POKER LEGENDS" if poker_board else "HALL OF LEGENDS"
 	var title_width: float=g.font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,49).x
 	UI.text(g,Vector2(720-title_width/2,150),title,49,Color("ffe5a1"))
 	for side in [-1,1]:
@@ -71,7 +84,7 @@ func draw(g) -> void:
 		g.draw_colored_polygon(PackedVector2Array([crown+Vector2(-15,-8),crown+Vector2(-8,-1),crown+Vector2(0,-13),crown+Vector2(8,-1),crown+Vector2(15,-8),crown+Vector2(12,8),crown+Vector2(-12,8)]),Color("ffe39a"))
 		UI.text(g,Vector2(295,254),"01",37,Color("ffe39a"))
 		UI.text(g,Vector2(366,210),"THE REIGNING LEGEND",16,Color("e4c98f"))
-		UI.text(g,Vector2(365,251),str(champion.name),34,Color.WHITE)
+		UI.text(g,Vector2(365,251),str(champion.name),34,Color.from_hsv(0.115,0.38+sin(g.clock*2)*0.12,1))
 		right_text(g,points(champion.score),Vector2(1135,235),42,Color("ffe39a"),260)
 		right_text(g,"STAGE %d" % champion.stage,Vector2(1135,269),19,Color("e4c98f"))
 	else:
@@ -90,7 +103,7 @@ func draw(g) -> void:
 		UI.text(g,Vector2(295,y),"%02d" % (i+1),22,tint)
 		if filled:
 			var row: Dictionary=profile.high_scores[i]
-			UI.text(g,Vector2(388,y),str(row.name),23,Color("f2eff8"))
+			UI.text(g,Vector2(388,y),str(row.name),23,tint if i<3 else Color("f2eff8"))
 			right_text(g,points(row.score),Vector2(1005,y),24,tint)
 			right_text(g,str(row.stage),Vector2(1135,y),22,tint)
 		else:
@@ -107,10 +120,10 @@ func draw(g) -> void:
 		UI.panel(g,Rect2(275,645,890,105),Color("242a42"),Color("5d658c"))
 		g.hell_meld.centered_at(g,"THERE'S ALWAYS A HIGHER SCORE",Vector2(720,690),28,Color("dfd1f8"))
 		g.hell_meld.centered_at(g,"TOP 10 / LOCAL RECORDS / ENDLESS POSSIBILITIES",Vector2(720,725),18,Color("a9b4cc"))
-	UI.action_button(g,Rect2(290,795,350,55),"MAIN MENU",Color("b77332"))
+	UI.action_button(g,Rect2(290,795,350,55),"BACK TO POKER" if poker_board else "BACK TO MONSTERS",Color("b77332"))
 	if profile.pending_score.is_empty(): UI.action_button(g,Rect2(795,795,350,55),"NEW RUN",Color("9857ba"),false,true,true)
 func handle(g,event: InputEvent) -> void:
-	var profile = g.hell_meld.profile
+	var profile = profile_for(g)
 	if event is InputEventKey and event.pressed:
 		if event.keycode==KEY_ESCAPE:
 			g.frontend.scores_open = false
@@ -119,9 +132,14 @@ func handle(g,event: InputEvent) -> void:
 			elif event.keycode==KEY_BACKSPACE: name_text = name_text.left(maxi(0,name_text.length()-1))
 			elif event.unicode>=32 and event.unicode!=127 and name_text.length()<16: name_text += String.chr(event.unicode)
 	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
-		if Rect2(875,700,270,55).has_point(event.position): profile.submit_score(name_text)
+		if MONSTER_TAB.has_point(event.position):set_board(g,false)
+		elif POKER_TAB.has_point(event.position):set_board(g,true)
+		elif Rect2(875,700,270,55).has_point(event.position): profile.submit_score(name_text)
 		elif Rect2(290,795,350,55).has_point(event.position): g.frontend.scores_open = false
 		elif profile.pending_score.is_empty() and Rect2(795,795,350,55).has_point(event.position):
 			g.frontend.scores_open = false
-			if g.hell_meld.run.available(): g.frontend.restart_confirm = true
+			if poker_board:
+				if g.poker.available():g.frontend.poker_restart_confirm=true
+				else:g.poker.enter(g,true)
+			elif g.hell_meld.run.available(): g.frontend.restart_confirm = true
 			else: g.hell_meld.start(g)

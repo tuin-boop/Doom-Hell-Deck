@@ -14,9 +14,11 @@ var commander_selected := false
 var initial_commander_choice := false
 var frontend = preload("res://scripts/frontend.gd").new()
 var unlock_shop = preload("res://scripts/unlock_shop.gd").new()
+var poker=preload("res://scripts/poker_mode.gd").new()
 var learning_menu=preload("res://scripts/learning_menu.gd").new()
 var guided_tutorial = preload("res://scripts/guided_tutorial.gd").new()
 var master_volume := 0.8
+var ogre_voice_muted := false
 var fullscreen := false
 var joker_reminders := true
 var mode_tutorials := true
@@ -27,6 +29,16 @@ var card_finish = preload("res://scripts/card_finish_fx.gd").new()
 var menu_blur_texture: ImageTexture
 var menu_blur_open := false
 var table_swirl := true
+var card_antialiasing := false
+var original_card_art := false
+var hide_card_art := false
+var royal_card_art := false
+var crisp_card_art := false
+var crisp_card_back := 0
+var pixel_card_art := false
+var pixel_card_back := 0
+var aspecs_card_art := false
+var aspecs_variant := 0
 var screen_theme = preload("res://scripts/intermission_theme.gd").new()
 var table_backdrop: ColorRect
 var ui_text_scale := 1.3
@@ -40,9 +52,9 @@ var match_flair = preload("res://scripts/match_flair.gd").new()
 var battle_tools = preload("res://scripts/battle_tools.gd").new()
 const Squads = preload("res://scripts/squads.gd")
 const COMBOS_BUTTON := Rect2(1190,740,208,42)
-const WadArt = preload("res://scripts/wad_art.gd")
+const GameArt = preload("res://scripts/game_art.gd")
 const Table = preload("res://scripts/table.gd")
-const BACKGROUND = preload("res://assets/backgrounds/hellscape.png")
+const BACKGROUND = preload("res://assets/backgrounds/felt.svg")
 const INK := Color("e5e0cf")
 const MUTED := Color("899493")
 const ORANGE := Color("ff8e42")
@@ -57,7 +69,7 @@ const REVIVE_BUTTON := Rect2(35,654,196,42)
 const PLAY_AREA := Rect2(290,140,840,512)
 const TYPE_COLORS := {"ICE":Color("9deaff"),"FIRE":Color("ff8d49"),"ENERGY":Color("6cdeff"),"BULLET":Color("f3d68f"),"ROCKET":Color("c38aff"),"MELEE":Color("85dda0"),"EVENT":Color("9dd3a1")}
 var font: FontFile = preload("res://assets/fonts/m6x11plus.ttf")
-var art = WadArt.new()
+var art = GameArt.new()
 var table = Table.new()
 var friendly: Array = [{},{},{},{}]
 var enemy: Array = [{},{},{},{}]
@@ -171,7 +183,7 @@ var arrival_rarity := 0
 var arrival_center := Vector2.ZERO
 var slam_lane := -1
 var slam := 0.0
-var audio = preload("res://scripts/doom_audio.gd").new()
+var audio = preload("res://scripts/game_audio.gd").new()
 var battle_voice = preload("res://scripts/battle_voice.gd").new()
 var hero_power = preload("res://scripts/hero_power.gd").new()
 var hero_feedback = preload("res://scripts/hero_feedback.gd").new()
@@ -189,6 +201,7 @@ func _exit_tree() -> void:
 	preload("res://scripts/pixel_cursors.gd").uninstall()
 
 func _ready() -> void:
+	migrate_game_profile()
 	game_feel.game=self
 	game_feel.z_index=80
 	add_child(game_feel)
@@ -205,6 +218,12 @@ func _ready() -> void:
 	var tip_head=preload("res://scripts/tip_head.gd").new()
 	tip_head.game=self
 	add_child(tip_head)
+	var boss_chatter=load("res://scripts/beholder_boss_chatter.gd").new()
+	boss_chatter.game=self
+	add_child(boss_chatter)
+	var rival_chatter=load("res://scripts/poker_rival_chatter.gd").new()
+	rival_chatter.game=self
+	add_child(rival_chatter)
 	hammer_fx.game = self
 	add_child(hammer_fx)
 	rng.randomize()
@@ -217,26 +236,9 @@ func _ready() -> void:
 	add_child(table)
 	table.hide()
 	add_child(audio)
-	var wad_path := "C:/Program Files (x86)/Steam/steamapps/common/Ultimate Doom/base/doom2/DOOM2.WAD"
-	if FileAccess.file_exists("res://assets/runtime/DOOM2.WAD"):
-		wad_path = "res://assets/runtime/DOOM2.WAD"
-	elif FileAccess.file_exists(OS.get_executable_path().get_base_dir().path_join("DOOM2.WAD")):
-		wad_path = OS.get_executable_path().get_base_dir().path_join("DOOM2.WAD")
-	if OS.has_environment("DOOM_WAD"):
-		wad_path = OS.get_environment("DOOM_WAD")
-	if not art.load_wad(wad_path):
-		art.load_wad("C:/Program Files (x86)/Steam/steamapps/common/Ultimate Doom/base/DOOM.WAD")
-	art.load_selected_pack()
-	art.load_selected_pack("res://assets/wolf_bosses/manifest.json")
-	art.load_selected_pack("res://assets/daisy/manifest.json")
-	audio.monster_sounds = art.monster_sounds
-	audio.sounds = art.sounds
 	audio.load_presentation_sounds()
-	art.textures["CARMACK"] = [preload("res://assets/cards/carmack-head.png")]
-	art.textures["ROMERO"] = [preload("res://assets/cards/romero-head.png")]
 	for i in Cards.CATALOG_SIZE:
 		collection.append(3)
-	load_progress()
 	load_view_setting()
 	add_child(music)
 	battle_voice.glyphs = art.font_glyphs
@@ -249,7 +251,7 @@ func _ready() -> void:
 	hero_feedback.game = self
 	hero_feedback.z_index = 11
 	add_child(hero_feedback)
-	new_battle()
+	ended=true
 	if not ("--balance-test" in OS.get_cmdline_user_args() or "--smoke-test" in OS.get_cmdline_user_args() or "--capture" in OS.get_cmdline_user_args()):
 		frontend.started = false
 		frontend.at_home = true
@@ -260,63 +262,7 @@ func _ready() -> void:
 		capture.call_deferred()
 
 func new_battle() -> void:
-	reward_claimed = false
-	random_mode = next_random_mode
-	duel_splash_targets.clear()
-	match_flair.reset()
-	frontend.started = true
-	frontend.at_home = false
-	battle_tools.reset(not ("--balance-test" in OS.get_cmdline_user_args() or "--smoke-test" in OS.get_cmdline_user_args() or "--capture" in OS.get_cmdline_user_args()))
-	hero_feedback.reset()
-	hero_power.reset()
-	counter_visual_active = false
-	pending_counter_death.clear()
-	player_commander = chosen_commander
-	enemy_commander = Commanders.opponent(player_commander,commander_rng)
-	battle_voice.reset(enemy_commander)
-	counter_animating = false
-	counter_offset = Vector2.ZERO
-	cpu_support.clear()
-	duel_active = false
-	duel_mix = 0.0
-	projectile = Vector2(-100,-100)
-	sprite_effects.clear()
-	player_director.reset(randi())
-	cpu_director.reset(randi())
-	friendly = [{},{},{},{}]
-	enemy = [{}, {}, {}, {}]
-	deck = random_match_deck() if random_mode else deck_book.battle_cards()
-	deck.shuffle()
-	hand.clear()
-	squad_marks.clear()
-	discard.clear()
-	grave.clear()
-	feed.clear()
-	player_hp = 30
-	enemy_hp = 30 if random_mode else 30 + mini(wins,5)*2
-	max_energy = 3
-	energy = 3
-	souls = 0
-	turn = 1
-	selected = -1
-	cancel_drag()
-	busy = false
-	ended = false
-	won = false
-	modal = ""
-	for i in 5:
-		draw_card()
-	enemy_energy = 3
-	enemy_hand.clear()
-	enemy_discard.clear()
-	enemy_deck = random_match_deck() if random_mode else EnemyAI.deck_for(wins)
-	enemy_deck.shuffle()
-	enemy_spent = 0
-	enemy_plays = 0
-	for i in 5:
-		draw_enemy_card()
-	log_line("Reduce the enemy's Health to zero.")
-	if battle_tools.pending: modal = "mulligan"
+	frontend.finish_leaving(self)
 
 func random_match_deck() -> Array:
 	var result: Array = []
@@ -410,6 +356,7 @@ func _process(delta: float) -> void:
 	scenery_animation.visible=not table_swirl
 	music.update_context(self)
 	match_flair.tick(self,delta)
+	poker.tick(self,delta)
 	hell_meld.tick(self,delta)
 	hell_meld.run.autosave(self,hell_meld,delta)
 	scenery_animation.update_effects(match_flair)
@@ -442,7 +389,7 @@ func _draw() -> void:
 	# Keep the supplied pixel artwork intact and fill the viewport without stretching it.
 	# Animated scenery is drawn by the masked background layer behind the table.
 	draw_rect(Rect2(0,0,1440,940),Color(0.01,0.014,0.022,0.06 if table_swirl else 0.38))
-	if not table_swirl: match_flair.draw_toys(self)
+	# The static felt option has no legacy scenery toys.
 	for i in 16:
 		var mote := Vector2(fmod(i*137.0+sin(clock*0.25+i)*30,1440),fmod(i*83.0-clock*7+1880,940))
 		draw_circle(mote,1.3,Color(1,0.48,0.16,0.16))
@@ -460,6 +407,11 @@ func _draw() -> void:
 		battle_voice.visible=false
 		if is_instance_valid(hell_meld.result_sprite): hell_meld.result_sprite.visible=false
 		guided_tutorial.draw(self)
+		return
+	if modal=="poker":
+		battle_voice.visible=false
+		if is_instance_valid(hell_meld.result_sprite): hell_meld.result_sprite.visible=false
+		poker.draw(self)
 		return
 	if modal=="hell_meld":
 		hell_meld.draw(self)
@@ -850,7 +802,7 @@ func formation_effect(side: int, lane: int, id: int) -> void:
 		announced = true
 		for hue in 7:
 			burst(pos,Color.from_hsv(float(hue)/7,0.8,1),10)
-		audio.play("DSGETPOW",-12)
+		audio.play("FX_victory",-12)
 	for combo in Squads.active(row):
 		var members := Squads.members(row,combo)
 		if lane not in members:
@@ -860,7 +812,7 @@ func formation_effect(side: int, lane: int, id: int) -> void:
 		log_line(("YOUR " if side==0 else "CPU ")+combo.name+" ACTIVE")
 		if not announced:
 			battle_voice.announce(combo.name+" - SQUAD ACTIVE")
-			audio.play("DSGETPOW",-18)
+			audio.play("FX_victory",-18)
 			announced = true
 
 func reinforce_lane(side: int, lane: int, id: int) -> void:
@@ -876,7 +828,7 @@ func reinforce_lane(side: int, lane: int, id: int) -> void:
 	var pos := lane_rect(side,lane).get_center()
 	burst(pos,Color("9df6b7"),32)
 	numbers.append({"pos":pos,"text":"REINFORCED!","life":1.3,"color":Color("9df6b7")})
-	audio.play("DSWPNUP",-12)
+	audio.play("FX_rustle",-12)
 	log_line(("CPU" if side==1 else "YOU")+" / lane %d: " % (lane+1)+Cards.DATA[id].name+" reinforces "+Cards.DATA[row[lane].id].name+" (+1 ATK, +2 HP).")
 	formation_effect(side,lane,row[lane].id)
 
@@ -1009,7 +961,11 @@ func cancel_drag() -> void:
 func _notification(what: int) -> void:
 	if what==NOTIFICATION_WM_CLOSE_REQUEST:
 		hell_meld.run.save_run(hell_meld)
+		poker.save()
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		poker.details_held=false
+		poker.pressed_card=-1
+		poker.dragging=false
 		hell_meld.cancel_drag()
 		hell_meld.support.set_player_drawer(self,false)
 		cancel_drag()
@@ -1041,6 +997,9 @@ func drop_card(pos: Vector2) -> void:
 				return
 
 func _input(event: InputEvent) -> void:
+	if modal=="poker" and poker.pressed_card>=0 and event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and not event.pressed:
+		poker.finish_drag(self,make_input_local(event).position)
+		get_viewport().set_input_as_handled()
 	# Catch an active drag's release before any Control can consume it.
 	if modal=="hell_meld" and hell_meld.pressed_card>=0 and event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and not event.pressed:
 		hell_meld.finish_drag(self,make_input_local(event).position)
@@ -1063,6 +1022,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			if region.rect.has_point(event.position):
 				if region.enabled: audio.play(region.get("sound","BL_button"),-20)
 				break
+	if modal=="poker":
+		poker.handle(self,event)
+		return
 	if modal=="learning":
 		learning_menu.handle(self,event)
 		return
@@ -1126,7 +1088,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if hand_rect(i).has_point(event.position):
 					if squad_marks.has(i): squad_marks.erase(i)
 					else: squad_marks[i] = true
-					audio.play("DSSWTCHN",-23)
+					audio.play("BL_button",-23)
 					log_line("Saved for squad. Right click to unmark." if squad_marks.has(i) else "Squad marker removed.")
 					break
 		selected = -1
@@ -1161,13 +1123,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if BATTLE_VIEW_BUTTON.has_point(pos):
 		cinematic_enabled = not cinematic_enabled
 		save_view_setting()
-		audio.play("DSSWTCHN",-17)
+		audio.play("BL_button",-17)
 		return
 	if ARMORY_BUTTON.has_point(pos):
 		cancel_drag()
 		selected = -1
 		modal = "collection"
-		audio.play("DSDOROPN",-17)
+		audio.play("FX_swing",-17)
 		return
 	if ended:
 		return
@@ -1175,7 +1137,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		cancel_drag()
 		end_turn()
 	elif SURGE_BUTTON.has_point(pos) and souls >= 3:
-		audio.play("DSGETPOW")
+		audio.play("FX_victory")
 		souls -= 3
 		energy += 2
 		log_line("Soul surge: +2 energy.")
@@ -1188,10 +1150,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				if not can_afford(hand[i]):
 					selected = -1
 					cancel_drag()
-					audio.play("DSNOWAY",-14)
+					audio.play("BL_cancel",-14)
 					log_line("Not enough Energy or Souls.")
 					return
-				audio.play("DSTINK",-23)
+				audio.play("FX_stone",-23)
 				selected = i
 				drag_index = i
 				press_position = pos
@@ -1248,7 +1210,7 @@ func play_card(lane: int) -> void:
 			log_line("Carmack shields adjacent allies.")
 		if Cards.base_id(id) in [12,13]:
 			burst(lane_rect(0,lane).get_center(),RARITY[3],36)
-			audio.play("DSGETPOW" if Cards.base_id(id) == 12 else "DSTELEPT",-14)
+			audio.play("FX_victory" if Cards.base_id(id) == 12 else "FX_magic",-14)
 		souls += int(data.get("on_play_souls",0))
 		if base == 24:
 			var spawned := 0
@@ -1262,7 +1224,7 @@ func play_card(lane: int) -> void:
 			arrival_rarity = data.rarity
 			arrival_center = lane_rect(0,lane).get_center()
 			burst(arrival_center,RARITY[data.rarity],60 if data.rarity==5 else 30)
-			audio.play("DSTELEPT" if data.rarity==5 else "DSMETAL",-14)
+			audio.play("FX_magic" if data.rarity==5 else "FX_stone",-14)
 	else:
 		if not data.get("exhaust",false):
 			discard.append(id)
@@ -1275,16 +1237,16 @@ func play_card(lane: int) -> void:
 			busy = false
 			check_end()
 		elif id == 10:
-			audio.play("DSITEMUP")
+			audio.play("BL_coin1")
 			player_hp = mini(30,player_hp+6)
 			log_line("Medikit restores 6 Health.")
 		elif id == 11:
-			audio.play("DSGETPOW")
+			audio.play("FX_victory")
 			souls += 3
 			log_line("Harvested 3 Souls.")
 		elif id == 9:
 			busy = true
-			audio.play("DSBFG",-7)
+			audio.play("FX_arcane_burst",-7)
 			var tween := create_tween()
 			tween.tween_property(self,"charge",1.0,0.65)
 			await tween.finished
@@ -1293,7 +1255,7 @@ func play_card(lane: int) -> void:
 					spawn_impact(9,lane_rect(1,i).get_center())
 					hit(1,i,data.board_damage,"ENERGY",false,id)
 			burst(Vector2(720,258),Color("b2ff66"),90)
-			audio.play("DSRXPLOD",-9)
+			audio.play("FX_heavy_impact",-9)
 			charge = 0.0
 			busy = false
 			check_end()
@@ -1311,7 +1273,7 @@ func fire_weapon(id: int, target_side: int, lane: int, origin: Vector2, owner: i
 		projectile_art = data.get("projectile","")
 		projectile_side = owner
 		projectile = origin
-		audio.play(data.get("weapon_sound","DSBFG" if id==9 else "DSPLASMA"),-10)
+		audio.play(data.get("weapon_sound","FX_arcane_burst" if id==9 else "FX_arcane_burst"),-10)
 		var shot_tween := create_tween()
 		shot_tween.tween_property(self,"projectile",destination,0.2 if data.get("weapon_shots",1)>1 else 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		await shot_tween.finished
@@ -1389,11 +1351,22 @@ func load_view_setting() -> void:
 	if settings.load("user://settings.cfg")==OK:
 		cinematic_enabled = bool(settings.get_value("presentation","cinematic_battles",true))
 		master_volume = clampf(float(settings.get_value("audio","master_volume",0.8)),0,1)
+		ogre_voice_muted = bool(settings.get_value("audio","ogre_voice_muted",false))
 		fullscreen = bool(settings.get_value("presentation","fullscreen",false))
 		mode_tutorials = bool(settings.get_value("presentation","mode_tutorials",true))
 		joker_reminders = bool(settings.get_value("presentation","joker_reminders",true))
 		screen_shake = bool(settings.get_value("presentation","screen_shake",true))
 		table_swirl = bool(settings.get_value("presentation","table_swirl",true))
+		card_antialiasing = bool(settings.get_value("presentation","card_antialiasing",false))
+		original_card_art = bool(settings.get_value("presentation","original_card_art",false))
+		hide_card_art = bool(settings.get_value("presentation","hide_card_art",false))
+		royal_card_art = bool(settings.get_value("presentation","royal_card_art",false))
+		crisp_card_art = bool(settings.get_value("presentation","crisp_card_art",false))
+		crisp_card_back = clampi(int(settings.get_value("presentation","crisp_card_back",0)),0,2)
+		aspecs_card_art = bool(settings.get_value("presentation","aspecs_card_art",false))
+		aspecs_variant = clampi(int(settings.get_value("presentation","aspecs_variant",0)),0,1)
+		pixel_card_art = bool(settings.get_value("presentation","pixel_card_art",false))
+		pixel_card_back = clampi(int(settings.get_value("presentation","pixel_card_back",0)),0,13)
 		ui_text_scale = clampf(float(settings.get_value("presentation","ui_text_scale",1.3)),1.0,1.5)
 		crt_enabled = bool(settings.get_value("presentation","crt_enabled",true))
 		gibs_enabled = bool(settings.get_value("presentation","gibs_enabled",true))
@@ -1406,10 +1379,21 @@ func save_view_setting() -> void:
 	settings.load("user://settings.cfg")
 	settings.set_value("presentation","cinematic_battles",cinematic_enabled)
 	settings.set_value("audio","master_volume",master_volume)
+	settings.set_value("audio","ogre_voice_muted",ogre_voice_muted)
 	settings.set_value("presentation","fullscreen",fullscreen)
 	settings.set_value("presentation","mode_tutorials",mode_tutorials)
 	settings.set_value("presentation","joker_reminders",joker_reminders)
 	settings.set_value("presentation","table_swirl",table_swirl)
+	settings.set_value("presentation","card_antialiasing",card_antialiasing)
+	settings.set_value("presentation","original_card_art",original_card_art)
+	settings.set_value("presentation","hide_card_art",hide_card_art)
+	settings.set_value("presentation","royal_card_art",royal_card_art)
+	settings.set_value("presentation","crisp_card_art",crisp_card_art)
+	settings.set_value("presentation","crisp_card_back",crisp_card_back)
+	settings.set_value("presentation","aspecs_card_art",aspecs_card_art)
+	settings.set_value("presentation","aspecs_variant",aspecs_variant)
+	settings.set_value("presentation","pixel_card_art",pixel_card_art)
+	settings.set_value("presentation","pixel_card_back",pixel_card_back)
 	settings.set_value("presentation","ui_text_scale",ui_text_scale)
 	settings.set_value("presentation","crt_enabled",crt_enabled)
 	settings.set_value("presentation","screen_shake",screen_shake)
@@ -1580,7 +1564,7 @@ func end_turn() -> void:
 	Squads.lock_combat(friendly)
 	battle_voice.announce("YOUR ATTACK")
 	Squads.lock_combat(enemy)
-	audio.play("DSSWTCHN",-17)
+	audio.play("BL_button",-17)
 	cancel_drag()
 	selected = -1
 	for i in 4:
@@ -1762,7 +1746,7 @@ func attack_once(side: int, lane: int, followup := false) -> void:
 	counter_visual_lane = target_lane
 	var counter_damage := Squads.retaliation(targets,target_lane) if counter_id>=0 else 0
 	if targets[target_lane].is_empty():
-		audio.play("DSPLPAIN",-14)
+		audio.play("FX_impact",-14)
 		if side == 0:
 			damage_hero(1,Squads.attack_value(units,lane),data.name)
 		else:
@@ -1791,7 +1775,7 @@ func attack_once(side: int, lane: int, followup := false) -> void:
 	retreat.tween_property(self,"moving_offset",Vector2.ZERO,0.24 if followup else 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await retreat.finished
 	duel_attacking = false
-	if Cards.base_id(id) == 3: audio.play("DSSGCOCK",-16)
+	if Cards.base_id(id) == 3: audio.play("FX_rustle",-16)
 	if counter_id>=0:
 		await animate_counter(counter_id,side,lane,target_lane,start,finish,counter_damage)
 	if duel_active:
@@ -1840,7 +1824,7 @@ func animate_counter(id: int, side: int, lane: int, target_lane: int, destinatio
 	retreat.tween_interval(0.38)
 	retreat.tween_property(self,"counter_offset",Vector2.ZERO,0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await retreat.finished
-	if Cards.base_id(id)==3: audio.play("DSSGCOCK",-16)
+	if Cards.base_id(id)==3: audio.play("FX_rustle",-16)
 	counter_animating = false
 	counter_finished_at = clock
 	# Resolve death presentation only after the defender's last action finishes.
@@ -1886,7 +1870,7 @@ func hit(side: int, lane: int, damage: int, kind: String, counter := false, sour
 	var target_name: String = ("YOUR " if side==0 else "CPU ")+Cards.DATA[targets[lane].id].name+" / LANE %d" % (lane+1)
 	var center := duel_hit_position(side,lane)
 	if targets[lane].shield:
-		audio.play("DSITMBK",-14)
+		audio.play("FX_magic",-14)
 		targets[lane].shield = false
 		burst(center,Color("69c5ff"),18)
 		numbers.append({"pos":center,"text":"WARD -1" if counter and damage>1 else "BLOCKED","life":0.8,"color":Color("69c5ff")})
@@ -1901,7 +1885,7 @@ func hit(side: int, lane: int, damage: int, kind: String, counter := false, sour
 	battle_tools.record(turn,target_name+" takes %d%s" % [damage," COUNTER" if counter else " DAMAGE"],"%s hit. Incoming: %d. Shield reduction: %d. Armour: %d%s. HP: %d -> %d. Applied: %d. Incoming normal-attack damage already includes type and squad modifiers; suit protection can limit damage." % [kind,incoming_damage,1 if had_shield else 0,armor_before," (ignored by counters)" if counter else "",previous_hp,maxi(0,targets[lane].hp),damage])
 	if not suit_was_broken and targets[lane].get("suit_broken",false):
 		burst(center,Color("a9c3d5"),48)
-		audio.play("DSBAREXP",-10)
+		audio.play("FX_heavy_impact",-10)
 		numbers.append({"pos":center+Vector2(0,-42),"text":"SUIT DESTROYED","life":1.5,"color":Color("ffda73")})
 		log_line("Mecha-Hitler's suit breaks! Overflow blocked; armor lost for this deployment.")
 	hit_side = side
@@ -1973,7 +1957,7 @@ func revive() -> void:
 			var id: int = grave.pop_back()
 			discard.erase(id)
 			friendly[i] = Cards.unit(id,true)
-			audio.play("DSSLOP",-10)
+			audio.play("FX_shatter",-10)
 			play_summon_sound(id)
 			friendly[i].hp = maxi(1,Cards.DATA[id].hp/2)
 			souls -= 3
@@ -1998,7 +1982,7 @@ func check_end() -> bool:
 	else:
 		battle_voice.announce("DEFEAT")
 		battle_voice.react("victory",true)
-	audio.play("DSGETPOW" if won else "DSPDIEHI",-8)
+	audio.play("FX_victory" if won else "FX_defeat",-8)
 	if won:
 		wins += 1
 		credits += 75
@@ -2104,7 +2088,7 @@ func modal_click(pos: Vector2) -> void:
 		for i in Commanders.ROSTER.size():
 			if commander_choice_rect(i).has_point(pos):
 				commander_draft = Commanders.ROSTER[i].id
-				audio.play("DSSWTCHN",-23)
+				audio.play("BL_button",-23)
 		if Rect2(520,650,400,60).has_point(pos):
 			chosen_commander = commander_draft
 			commander_selected = true
@@ -2172,11 +2156,11 @@ func modal_click(pos: Vector2) -> void:
 			collection_page = 0
 			return
 		if PREVIOUS_PAGE.has_point(pos):
-			audio.play("DSSWTCHN",-18)
+			audio.play("BL_button",-18)
 			collection_page = maxi(0,collection_page-1)
 			return
 		if NEXT_PAGE.has_point(pos):
-			audio.play("DSSWTCHN",-18)
+			audio.play("BL_button",-18)
 			collection_page = mini(maxi(1,ceili(float(armory_count())/COLLECTION_PAGE_SIZE))-1,collection_page+1)
 			return
 		for slot in range(collection_page*COLLECTION_PAGE_SIZE,mini((collection_page+1)*COLLECTION_PAGE_SIZE,armory_count())):
@@ -2185,10 +2169,10 @@ func modal_click(pos: Vector2) -> void:
 			if rect.has_point(pos):
 				deck_message = DeckRules.issue(decklist+[i],collection,false)
 				if deck_message.is_empty():
-					audio.play("DSWPNUP",-16)
+					audio.play("FX_rustle",-16)
 					decklist.append(i)
 			if Rect2(rect.position+Vector2(0,225),Vector2(rect.size.x,36)).has_point(pos):
-				audio.play("DSSWTCHX",-18)
+				audio.play("BL_cancel",-18)
 				decklist.erase(i)
 				deck_message = ""
 				collection_page = mini(collection_page,maxi(0,maxi(1,ceili(float(armory_count())/COLLECTION_PAGE_SIZE))-1))
@@ -2207,7 +2191,7 @@ func modal_click(pos: Vector2) -> void:
 			return
 		for i in rewards.size():
 			if Rect2(365+i*244,320,195,230).has_point(pos):
-				audio.play("DSITEMUP",-12)
+				audio.play("BL_coin1",-12)
 				collection[rewards[i]] += 1
 				reward_claimed = true
 				save_progress()
@@ -2219,7 +2203,7 @@ func close_collection() -> void:
 	store_deck_draft()
 	deck_book.activate(editing_deck,collection)
 	save_progress()
-	audio.play("DSDORCLS",-17)
+	audio.play("FX_swing",-17)
 	modal = "decks" if frontend.at_home else ""
 
 func store_deck_draft() -> void:
@@ -2282,7 +2266,7 @@ func play_summon_sound(id: int) -> void:
 	if not art.monster_sounds.get(Cards.DATA[id].art,{}).get("summon",[]).is_empty():
 		audio.monster(id,"summon")
 		return
-	var sound_map := {0:["DSBGSIT1","DSBGSIT2"],1:["DSPOSIT1","DSPOSIT2","DSPOSIT3"],2:["DSSGTSIT"],3:["DSPOSIT1","DSPOSIT2","DSPOSIT3"],4:["DSSKLATK"],5:["DSCACSIT"],6:["DSBRSSIT"],7:["DSVILSIT"],8:["DSCYBSIT"],14:["DSSGTSIT"],15:["DSPOSIT1","DSPOSIT2","DSPOSIT3"],16:["DSKNTSIT"],17:["DSSKESIT"],18:["DSMANSIT"],19:["DSBSPSIT"],20:["DSPESIT"],21:["DSSPISIT"],22:["DSWPNUP"],23:["DSSSSIT"],24:["DSBOSSIT"]}
+	var sound_map := {0:["FX_growl","FX_growl"],1:["FX_growl","FX_growl","FX_growl"],2:["FX_growl"],3:["FX_growl","FX_growl","FX_growl"],4:["FX_impact"],5:["FX_growl"],6:["FX_growl"],7:["FX_growl"],8:["FX_growl"],14:["FX_growl"],15:["FX_growl","FX_growl","FX_growl"],16:["FX_growl"],17:["FX_growl"],18:["FX_growl"],19:["FX_growl"],20:["FX_growl"],21:["FX_growl"],22:["FX_rustle"],23:["FX_growl"],24:["FX_growl"]}
 	var choices: Array = sound_map.get(Cards.base_id(id),[])
 	if choices.is_empty():
 		return
@@ -2373,10 +2357,10 @@ func capture() -> void:
 	if "--armory" in OS.get_cmdline_user_args():
 		modal = "collection"
 		if "--new-roster" in OS.get_cmdline_user_args():
-			audio.play("DSSWTCHN",-18)
+			audio.play("BL_button",-18)
 			collection_page = 1
 		if "--variants" in OS.get_cmdline_user_args():
-			audio.play("DSSWTCHN",-18)
+			audio.play("BL_button",-18)
 			collection_page = 5
 	if "--new-roster" in OS.get_cmdline_user_args() and modal != "collection":
 		friendly = [Cards.unit(22),Cards.unit(17),Cards.unit(18),Cards.unit(21)]
@@ -2491,27 +2475,27 @@ func run_audio_tests() -> void:
 		assert(art.sounds.has(audio.ATTACK[base]),"Attack sound exists for "+Cards.DATA[id].name)
 		for key in audio.DEATH[base]:
 			assert(art.sounds.has(key),"Death sound exists: "+key)
-	for key in ["DSBFG","DSRXPLOD","DSFIRXPL","DSSGCOCK","DSITEMUP","DSGETPOW","DSTELEPT","DSITMBK","DSSLOP","DSSWTCHN","DSNOWAY"]:
+	for key in ["FX_arcane_burst","FX_heavy_impact","FX_heavy_impact","FX_rustle","BL_coin1","FX_victory","FX_magic","FX_magic","FX_shatter","BL_button","BL_cancel"]:
 		assert(art.sounds.has(key),"Action sound exists: "+key)
 	assert(not audio.play("MISSING"),"Missing audio safely ignored")
 	audio.last_played.clear()
-	assert(audio.play("DSRXPLOD"),"Explosion starts")
-	assert(not audio.play("DSRXPLOD"),"Simultaneous splash explosions coalesced")
-	assert(audio.play("DSPLPAIN"),"Voice can overlap explosion")
+	assert(audio.play("FX_heavy_impact"),"Explosion starts")
+	assert(not audio.play("FX_heavy_impact"),"Simultaneous splash explosions coalesced")
+	assert(audio.play("FX_impact"),"Voice can overlap explosion")
 	assert(audio.voices.filter(func(voice): return voice.playing).size() >= 2,"Independent sound voices")
 	new_battle()
 	friendly = [Cards.unit(3,true),{},{},{}]
 	enemy = [Cards.unit(2),{},{},{}]
 	audio.last_played.clear()
 	await attack(0,0)
-	assert(not audio.last_played.has("DSSHOTGN"),"Waiting cards do not fire")
+	assert(not audio.last_played.has("FX_impact"),"Waiting cards do not fire")
 	friendly[0].ready = true
 	await attack(0,0)
-	assert(audio.last_played.has("DSSHOTGN") and audio.last_played.has("DSSGCOCK"),"Shotgun firing and pump follow combat")
+	assert(audio.last_played.has("FX_impact") and audio.last_played.has("FX_rustle"),"Shotgun firing and pump follow combat")
 	enemy[0] = Cards.unit(2)
 	audio.last_played.clear()
 	hit(1,0,99,"BULLET")
-	assert(audio.last_played.has("DSSGTDTH"),"Lethal hit plays target death")
+	assert(audio.last_played.has("FX_defeat"),"Lethal hit plays target death")
 	print("PASS: full WAD audio, all variant mappings, overlapping voices, splash coalescing, summon silence, shotgun/pump timing, death audio")
 
 func run_enemy_ai_tests() -> void:
@@ -2593,9 +2577,9 @@ func run_director_tests() -> void:
 	print("PASS: symmetric seeded director, power streak cap, hand cap, opening support, Mythic spacing, copy preservation, fallback, reset, full-hand safety")
 
 func run_balance_effect_tests() -> void:
-	for prefix in WadArt.ATTACK_POSES:
+	for prefix in GameArt.ATTACK_POSES:
 		assert(not art.attack_textures.get(prefix,[]).is_empty(),"Front attack frames: "+prefix)
-	for prefix in WadArt.EFFECT_POSES:
+	for prefix in GameArt.EFFECT_POSES:
 		assert(not art.effect_textures.get(prefix,[]).is_empty(),"Projectile/impact frames: "+prefix)
 	assert(projectile_key(0)=="BAL1" and projectile_key(25)=="BAL1" and projectile_key(5)=="BAL2" and projectile_key(8)=="MISL","Per-monster and inherited projectile artwork")
 	for edge in [0,3]:
@@ -2746,7 +2730,7 @@ func run_smoke_test() -> void:
 func run_roster_tests() -> void:
 	for id in range(15,Cards.CATALOG_SIZE):
 		assert(not art.textures.get(Cards.DATA[id].art,[]).is_empty(),"Missing roster art: "+Cards.DATA[id].name)
-	for key in ["DSKNTSIT","DSSKESIT","DSMANSIT","DSBSPSIT","DSPESIT","DSSPISIT","DSSSSIT","DSBOSSIT","DSWPNUP"]:
+	for key in ["FX_growl","FX_growl","FX_growl","FX_growl","FX_growl","FX_growl","FX_growl","FX_growl","FX_rustle"]:
 		assert(art.sounds.has(key),"Missing sound: "+key)
 	friendly = [Cards.unit(15),{},{},{}]
 	enemy = [Cards.unit(5),{},{},{}]
@@ -2877,7 +2861,7 @@ func run_founder_tests() -> void:
 
 func run_summon_tests() -> void:
 	assert(art.sounds.size() >= 10,"Monster alert sounds decoded from local WAD")
-	var sample: AudioStreamWAV = art.sounds["DSBGSIT1"]
+	var sample: AudioStreamWAV = art.sounds["FX_growl"]
 	assert(sample.mix_rate > 0 and sample.data.size() > 100 and sample.get_length()>0)
 	assert(art.decode_sound(PackedByteArray([0,0,0,0,0,0,0,0]),0,8)==null,"Invalid DMX rejected")
 	friendly = [Cards.unit(0,true),Cards.unit(14,true),{},{}]
@@ -3406,6 +3390,22 @@ func draw_commanders() -> void:
 		label_at(Vector2(80,840),"The current match keeps its characters. Your selection applies when the next match starts.",18,MUTED)
 
 func apply_options() -> void:
+	preload("res://scripts/card_render_filter.gd").enabled=card_antialiasing
+	preload("res://scripts/card_render_filter.gd").apply(get_viewport())
+	if aspecs_card_art:pixel_card_art=false;crisp_card_art=false;royal_card_art=false;hide_card_art=true
+	if pixel_card_art:crisp_card_art=false;royal_card_art=false;hide_card_art=true
+	if crisp_card_art:royal_card_art=false;hide_card_art=true
+	if royal_card_art: hide_card_art=true
+	original_card_art=false # Retired retro art settings migrate to the standard monsters.
+	preload("res://scripts/monster_families.gd").original_16bit = original_card_art
+	preload("res://scripts/monster_families.gd").art_hidden = hide_card_art
+	preload("res://scripts/monster_families.gd").royal_poker = royal_card_art
+	preload("res://scripts/monster_families.gd").crisp_poker = crisp_card_art
+	preload("res://scripts/monster_families.gd").crisp_back = crisp_card_back
+	preload("res://scripts/monster_families.gd").pixel_poker = pixel_card_art
+	preload("res://scripts/monster_families.gd").pixel_back = pixel_card_back
+	preload("res://scripts/monster_families.gd").aspecs_poker = aspecs_card_art
+	preload("res://scripts/monster_families.gd").aspecs_variant = aspecs_variant
 	if is_instance_valid(crt_overlay): crt_overlay.visible = crt_enabled
 	hell_meld.profile.apply_cursor()
 	AudioServer.set_bus_volume_db(0,linear_to_db(maxf(master_volume,0.001)))
@@ -3470,3 +3470,12 @@ func draw_menu_backdrop() -> void:
 	if menu_blur_texture!=null and not live:
 		draw_texture_rect(menu_blur_texture,Rect2(0,0,1440,940),false)
 	draw_rect(Rect2(0,0,1440,940),Color(0.015,0.035,0.04,0.14 if live else 0.68))
+
+func migrate_game_profile() -> void:
+	var current:=OS.get_user_data_dir()
+	var previous:=current.get_base_dir().path_join("DOOM- Hell Deck")
+	for name in ["hellatro_profile.cfg","hellatro_run.cfg","hellatro_training.cfg","settings.cfg","radio.cfg"]:
+		var source:=previous.path_join(name)
+		var destination:=current.path_join(name)
+		if FileAccess.file_exists(destination) or not FileAccess.file_exists(source): continue
+		DirAccess.copy_absolute(source,destination)

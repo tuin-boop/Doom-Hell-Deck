@@ -2,9 +2,10 @@ extends RefCounted
 const Editions = preload("res://scripts/joker_editions.gd")
 const WILDLING_TEXTURE = preload("res://assets/jokers/wildling.tres")
 
-const TERMINATOR_TEXTURE = preload("res://assets/jokers/terminator.tres")
+const TERMINATOR_TEXTURE = preload("res://assets/jokers/terminator.png")
 const HELMET_ORIGINAL = preload("res://assets/jokers/helmet.png")
 var helmet_pixel_art: Texture2D
+var portrait_regions := {}
 const TERMINATOR_ORIGINAL = preload("res://assets/jokers/terminator.png")
 
 
@@ -31,14 +32,14 @@ static func edition_strength(level: int) -> float:
 
 # Stable IDs also name optional assets/jokers/<id>.png illustrations.
 const DATA := [
-	["joker_imp", "WILDLING", "+5 points on every scoring play."],
-	["vampire_imp", "VAMPIRE", "After scoring, drain one played monster species' enhancement for your side this round. Gain +3 on future plays per drain, for this match."],
-	["cowboy_doomguy", "COWBOY", "+4 per Bullet monster you play."],
-	["lucky_imp", "LUCKY OGRE", "25% chance of +20 on each scoring play."],
-	["greedy_pinky", "GREEDY JOKER", "+6 extra per Gilded monster you play."],
-	["professor_revenant", "PROFESSOR", "Every third March you play upgrades your March bonus by +5 for this match."],
+	["wildling_jester", "JESTER", "+5 points on every scoring play."],
+	["vampire", "VAMPIRE", "After scoring, drain one played monster species' enhancement for your side this round. Gain +3 on future plays per drain, for this match."],
+	["cowboy", "COWBOY", "+4 per Bullet monster you play."],
+	["lucky_ogre", "LUCKY", "25% chance of +20 on each scoring play."],
+	["greedy_ogre", "GREEDY", "+6 extra per Gilded monster you play."],
+	["professor", "PROFESSOR", "Every third March you play upgrades your March bonus by +5 for this match."],
 	["magician_arch_vile", "MAGICIAN ARCH-VILE", "+15 when you play Wild card in a valid combination."],
-	["pirate_cacodemon", "SWASHBUCKLER", "Add cards to a combo on the table originally started by your opponent to earn +12 extra points. Automatic; no activation needed."],
+	["swashbuckler", "SWASHBUCKLER", "Add cards to a combo on the table originally started by your opponent to earn +12 extra points. Automatic; no activation needed."],
 	["sleepy_mancubus", "SLEEPY MANCUBUS", "Each draw/pass stores +4, up to +16. Your next scoring play collects it."],
 	["king_cyberdemon", "KING CYBERDEMON", "+10 if a Death Knight remains in your hand after playing. Once per play."],
 	["disco_revenant", "DISCO REVENANT", "Repeat the leftmost played card's enhancement: Gilded +4, or Charged +8 on extension."],
@@ -50,16 +51,16 @@ const DATA := [
 	["electric_arachnotron", "ELECTRIC ARACHNOTRON", "+5 per Charged monster played, including when starting a combination."],
 	["berserker_doomguy", "BERSERKER DOOMGUY", "Multiply your tenth-turn scoring play by 1.5, rounding down. Draw/pass gets no bonus."],
 	["clown_pain_elemental", "CLOWN PAIN ELEMENTAL", "Your first draw/pass each round draws one extra monster beyond the normal refill, if available."],
-	["rockstar_imp", "ROCKSTAR OGRE", "+10 when your combo family differs from your previous scoring play this round. No bonus on your first play."],
-	["uac_coffee", "MUG OF BEER", "Your first scoring play each round gains +10."],
-	["blue_keycard", "GOLDEN KEY", "+10 when you extend the combo on the table by playing exactly one card."],
+	["rockstar_ogre", "ROCKSTAR", "+10 when your combo family differs from your previous scoring play this round. No bonus on your first play."],
+	["beer_mug", "MUG OF BEER", "Your first scoring play each round gains +10."],
+	["golden_key", "GOLDEN KEY", "+10 when you extend the combo on the table by playing exactly one card."],
 	["explosive_barrel", "EXPLOSIVE BARREL", "While equipped, every third scoring play adds +20. Any valid combo counts; no barrel monster is needed. Charge carries across rounds. Charge 0/3 means three scoring plays until the next explosion; draw/pass does not charge it."],
 	["demon_contract", "DEMON CONTRACT", "Pay 20 points each round while held, including the round acquired. Gain +6 per scoring play."],
 	["glitch_disk", "GLITCH DISK", "Your first new matching-monster pair each round gains +20: the base-score difference to three of a kind. Does not add a card."],
-	["ammo_box", "AMMO CHEST", "+2 points for each card you add to a valid combo."],
+	["treasure_chest", "AMMO CHEST", "+2 points for each card you add to a valid combo."],
 	["gluttonous_joker", "GLUTTONOUS JOKER", "Playing 4 or more cards grows this Joker by +3 for future scoring plays, up to +24 for the match."],
 	["valentine_joker", "VALENTINE JOKER", "+6 for each matching monster pair among the cards you play. Three identical monsters count as one pair, four as two. Romero does not form a pair."],
-	["clown_doomguy", "CLOWN GNOME", "+12 when you play exactly three cards with three different damage types."],
+	["clown_gnome", "CLOWN GNOME", "+12 when you play exactly three cards with three different damage types."],
 	["business_zombieman", "BUSINESS ZOMBIEMAN", "+2 per card left in your hand after playing, capped at +10 per scoring play."],
 	["banjo_zombieman", "BANJO ZOMBIEMAN", "+10 when you play or extend a March."],
 	["party_mastermind", "PARTY MASTERMIND", "+12 when you play four or more cards in one valid play."],
@@ -71,7 +72,7 @@ const DATA := [
 	["doom_guy_book", "DOOM GUY: THE BOOK", "New chapter: +6 the first time you score each combo family while holding this Joker each round."],
 	["daikatana_romero", "DAIKATANA ROMERO", "Swordplay: +4 for each Melee monster you play. The Wild card does not count."],
 	["jester_imp", "JESTER IMP", "Common: +4 when you start a new combination. No bonus for extensions."],
-	["glitch_jester_imp", "GLITCH OGRE", "+10 every second scoring play while held. Progress resets each round."],
+	["glitch_ogre", "GLITCH", "+10 every second scoring play while held. Progress resets each round."],
 	["screaming_doomguy", "SCREAMING DOOMGUY", "Last scream: +20 on your tenth-turn scoring play each round. Draw/pass gets no bonus."],
 	["bj_blazkowicz", "B.J. BLAZKOWICZ", "Castle Breakout: +15 when you extend a combo started by your opponent with at least one Bullet or Melee monster."],
 	["baseball_baron", "BASEBALL BARON", "Triple: +10 when you play exactly three cards in a valid combination."],
@@ -87,38 +88,38 @@ const DATA := [
 	["doomsday_barrel", "DOOMSDAY BARREL", "Legendary Barrel variant: every third extension explodes for +30, plus +10 if that extension contains Fire. Other plays do not charge it. Charge carries across rounds."],
 	["ringmaster_doomguy", "RINGMASTER GNOME", "Rare Clown variant: +14 when exactly three cards of three damage types change your previous scoring combo family this round. No first-play bonus."],
 	["grand_carnival", "GRAND CARNIVAL", "Legendary Clown variant: +20 when you play at least four cards of four or more damage types. Add +10 if that play overtakes the opponent before Joker bonuses."],
-	["tennis_pinky", "TENNIS OGRE", "Return Serve: +10 when you extend a combo originally started by your opponent with exactly one card. No bonus for starting a combo or extending your own."],
+	["tennis_ogre", "TENNIS RACKET", "Return Serve: +10 when you extend a combo originally started by your opponent with exactly one card. No bonus for starting a combo or extending your own."],
 	["helmet_doomguy", "HELMET", "Hold Your Ground: +8 when you start a new combo while behind in round points."],
-	["joker_imp", "VETERAN WILDLING", "+5 points on every scoring play. When its ability activates on an extension: +3."],
-	["joker_imp", "ELITE WILDLING", "+5 points on every scoring play. When its ability activates after you change combo type: +5."],
-	["joker_imp", "EXALTED WILDLING", "+5 points on every scoring play. When its ability activates while behind in round points: +8."],
-	["joker_imp", "ETERNAL WILDLING", "+5 points on every scoring play. When its ability activates with at least 3 new cards: +12."],
-	["vampire_imp", "VETERAN VAMPIRE", "After scoring, drain one played monster species' enhancement for your side this round. Gain +3 on future plays per drain, for this match. When its ability activates on an extension: +3."],
-	["vampire_imp", "ELITE VAMPIRE", "After scoring, drain one played monster species' enhancement for your side this round. Gain +3 on future plays per drain, for this match. When its ability activates after you change combo type: +5."],
-	["vampire_imp", "EXALTED VAMPIRE", "After scoring, drain one played monster species' enhancement for your side this round. Gain +3 on future plays per drain, for this match. When its ability activates while behind in round points: +8."],
-	["vampire_imp", "ETERNAL VAMPIRE", "After scoring, drain one played monster species' enhancement for your side this round. Gain +3 on future plays per drain, for this match. When its ability activates with at least 3 new cards: +12."],
-	["cowboy_doomguy", "ELITE COWBOY", "+4 per Bullet monster you play. When its ability activates after you change combo type: +5."],
-	["cowboy_doomguy", "ETERNAL COWBOY", "+4 per Bullet monster you play. When its ability activates with at least 3 new cards: +12."],
-	["lucky_imp", "VETERAN LUCKY OGRE", "25% chance of +20 on each scoring play. When its ability activates on an extension: +3."],
-	["lucky_imp", "ELITE LUCKY OGRE", "25% chance of +20 on each scoring play. When its ability activates after you change combo type: +5."],
-	["lucky_imp", "EXALTED LUCKY OGRE", "25% chance of +20 on each scoring play. When its ability activates while behind in round points: +8."],
-	["lucky_imp", "ETERNAL LUCKY OGRE", "25% chance of +20 on each scoring play. When its ability activates with at least 3 new cards: +12."],
-	["greedy_pinky", "VETERAN GREEDY JOKER", "+6 extra per Gilded monster you play. When its ability activates on an extension: +3."],
-	["greedy_pinky", "ELITE GREEDY JOKER", "+6 extra per Gilded monster you play. When its ability activates after you change combo type: +5."],
-	["greedy_pinky", "EXALTED GREEDY JOKER", "+6 extra per Gilded monster you play. When its ability activates while behind in round points: +8."],
-	["greedy_pinky", "ETERNAL GREEDY JOKER", "+6 extra per Gilded monster you play. When its ability activates with at least 3 new cards: +12."],
-	["professor_revenant", "VETERAN PROFESSOR", "Every third March you play upgrades your March bonus by +5 for this match. When its ability activates on an extension: +3."],
-	["professor_revenant", "ELITE PROFESSOR", "Every third March you play upgrades your March bonus by +5 for this match. When its ability activates after you change combo type: +5."],
-	["professor_revenant", "EXALTED PROFESSOR", "Every third March you play upgrades your March bonus by +5 for this match. When its ability activates while behind in round points: +8."],
-	["professor_revenant", "ETERNAL PROFESSOR", "Every third March you play upgrades your March bonus by +5 for this match. When its ability activates with at least 3 new cards: +12."],
+	["wildling_jester", "VETERAN JESTER", "+5 points on every scoring play. When its ability activates on an extension: +3."],
+	["wildling_jester", "ELITE JESTER", "+5 points on every scoring play. When its ability activates after you change combo type: +5."],
+	["wildling_jester", "EXALTED JESTER", "+5 points on every scoring play. When its ability activates while behind in round points: +8."],
+	["wildling_jester", "ETERNAL JESTER", "+5 points on every scoring play. When its ability activates with at least 3 new cards: +12."],
+	["vampire", "VETERAN VAMPIRE", "After scoring, drain one played monster species' enhancement for your side this round. Gain +3 on future plays per drain, for this match. When its ability activates on an extension: +3."],
+	["vampire", "ELITE VAMPIRE", "After scoring, drain one played monster species' enhancement for your side this round. Gain +3 on future plays per drain, for this match. When its ability activates after you change combo type: +5."],
+	["vampire", "EXALTED VAMPIRE", "After scoring, drain one played monster species' enhancement for your side this round. Gain +3 on future plays per drain, for this match. When its ability activates while behind in round points: +8."],
+	["vampire", "ETERNAL VAMPIRE", "After scoring, drain one played monster species' enhancement for your side this round. Gain +3 on future plays per drain, for this match. When its ability activates with at least 3 new cards: +12."],
+	["cowboy", "ELITE COWBOY", "+4 per Bullet monster you play. When its ability activates after you change combo type: +5."],
+	["cowboy", "ETERNAL COWBOY", "+4 per Bullet monster you play. When its ability activates with at least 3 new cards: +12."],
+	["lucky_ogre", "VETERAN LUCKY", "25% chance of +20 on each scoring play. When its ability activates on an extension: +3."],
+	["lucky_ogre", "ELITE LUCKY", "25% chance of +20 on each scoring play. When its ability activates after you change combo type: +5."],
+	["lucky_ogre", "EXALTED LUCKY", "25% chance of +20 on each scoring play. When its ability activates while behind in round points: +8."],
+	["lucky_ogre", "ETERNAL LUCKY", "25% chance of +20 on each scoring play. When its ability activates with at least 3 new cards: +12."],
+	["greedy_ogre", "VETERAN GREEDY", "+6 extra per Gilded monster you play. When its ability activates on an extension: +3."],
+	["greedy_ogre", "ELITE GREEDY", "+6 extra per Gilded monster you play. When its ability activates after you change combo type: +5."],
+	["greedy_ogre", "EXALTED GREEDY", "+6 extra per Gilded monster you play. When its ability activates while behind in round points: +8."],
+	["greedy_ogre", "ETERNAL GREEDY", "+6 extra per Gilded monster you play. When its ability activates with at least 3 new cards: +12."],
+	["professor", "VETERAN PROFESSOR", "Every third March you play upgrades your March bonus by +5 for this match. When its ability activates on an extension: +3."],
+	["professor", "ELITE PROFESSOR", "Every third March you play upgrades your March bonus by +5 for this match. When its ability activates after you change combo type: +5."],
+	["professor", "EXALTED PROFESSOR", "Every third March you play upgrades your March bonus by +5 for this match. When its ability activates while behind in round points: +8."],
+	["professor", "ETERNAL PROFESSOR", "Every third March you play upgrades your March bonus by +5 for this match. When its ability activates with at least 3 new cards: +12."],
 	["magician_arch_vile", "VETERAN MAGICIAN ARCH-VILE", "+15 when you play Wild card in a valid combination. When its ability activates on an extension: +3."],
 	["magician_arch_vile", "ELITE MAGICIAN ARCH-VILE", "+15 when you play Wild card in a valid combination. When its ability activates after you change combo type: +5."],
 	["magician_arch_vile", "EXALTED MAGICIAN ARCH-VILE", "+15 when you play Wild card in a valid combination. When its ability activates while behind in round points: +8."],
 	["magician_arch_vile", "ETERNAL MAGICIAN ARCH-VILE", "+15 when you play Wild card in a valid combination. When its ability activates with at least 3 new cards: +12."],
-	["pirate_cacodemon", "VETERAN SWASHBUCKLER", "Add cards to a combo on the table originally started by your opponent to earn +12 extra points. Automatic; no activation needed. When its ability activates on an extension: +3."],
-	["pirate_cacodemon", "ELITE SWASHBUCKLER", "Add cards to a combo on the table originally started by your opponent to earn +12 extra points. Automatic; no activation needed. When its ability activates after you change combo type: +5."],
-	["pirate_cacodemon", "EXALTED SWASHBUCKLER", "Add cards to a combo on the table originally started by your opponent to earn +12 extra points. Automatic; no activation needed. When its ability activates while behind in round points: +8."],
-	["pirate_cacodemon", "ETERNAL SWASHBUCKLER", "Add cards to a combo on the table originally started by your opponent to earn +12 extra points. Automatic; no activation needed. When its ability activates with at least 3 new cards: +12."],
+	["swashbuckler", "VETERAN SWASHBUCKLER", "Add cards to a combo on the table originally started by your opponent to earn +12 extra points. Automatic; no activation needed. When its ability activates on an extension: +3."],
+	["swashbuckler", "ELITE SWASHBUCKLER", "Add cards to a combo on the table originally started by your opponent to earn +12 extra points. Automatic; no activation needed. When its ability activates after you change combo type: +5."],
+	["swashbuckler", "EXALTED SWASHBUCKLER", "Add cards to a combo on the table originally started by your opponent to earn +12 extra points. Automatic; no activation needed. When its ability activates while behind in round points: +8."],
+	["swashbuckler", "ETERNAL SWASHBUCKLER", "Add cards to a combo on the table originally started by your opponent to earn +12 extra points. Automatic; no activation needed. When its ability activates with at least 3 new cards: +12."],
 	["sleepy_mancubus", "VETERAN SLEEPY MANCUBUS", "Each draw/pass stores +4, up to +16. Your next scoring play collects it. When its ability activates on an extension: +3."],
 	["sleepy_mancubus", "ELITE SLEEPY MANCUBUS", "Each draw/pass stores +4, up to +16. Your next scoring play collects it. When its ability activates after you change combo type: +5."],
 	["sleepy_mancubus", "EXALTED SLEEPY MANCUBUS", "Each draw/pass stores +4, up to +16. Your next scoring play collects it. When its ability activates while behind in round points: +8."],
@@ -163,18 +164,18 @@ const DATA := [
 	["clown_pain_elemental", "ELITE CLOWN PAIN ELEMENTAL", "Your first draw/pass each round draws one extra monster beyond the normal refill, if available. When its ability activates after you change combo type: +5."],
 	["clown_pain_elemental", "EXALTED CLOWN PAIN ELEMENTAL", "Your first draw/pass each round draws one extra monster beyond the normal refill, if available. When its ability activates while behind in round points: +8."],
 	["clown_pain_elemental", "ETERNAL CLOWN PAIN ELEMENTAL", "Your first draw/pass each round draws one extra monster beyond the normal refill, if available. When its ability activates with at least 3 new cards: +12."],
-	["rockstar_imp", "VETERAN ROCKSTAR OGRE", "+10 when your combo family differs from your previous scoring play this round. No bonus on your first play. When its ability activates on an extension: +3."],
-	["rockstar_imp", "ELITE ROCKSTAR OGRE", "+10 when your combo family differs from your previous scoring play this round. No bonus on your first play. When its ability activates after you change combo type: +5."],
-	["rockstar_imp", "EXALTED ROCKSTAR OGRE", "+10 when your combo family differs from your previous scoring play this round. No bonus on your first play. When its ability activates while behind in round points: +8."],
-	["rockstar_imp", "ETERNAL ROCKSTAR OGRE", "+10 when your combo family differs from your previous scoring play this round. No bonus on your first play. When its ability activates with at least 3 new cards: +12."],
-	["uac_coffee", "VETERAN MUG OF BEER", "Your first scoring play each round gains +10. When its ability activates on an extension: +3."],
-	["uac_coffee", "ELITE MUG OF BEER", "Your first scoring play each round gains +10. When its ability activates while behind in round points: +5."],
-	["uac_coffee", "EXALTED MUG OF BEER", "Your first scoring play each round gains +10. When its ability activates while behind in round points: +8."],
-	["uac_coffee", "ETERNAL MUG OF BEER", "Your first scoring play each round gains +10. When its ability activates with at least 3 new cards: +12."],
-	["blue_keycard", "VETERAN GOLDEN KEY", "+10 when you extend the combo on the table by playing exactly one card. When its ability activates on an extension: +3."],
-	["blue_keycard", "ELITE GOLDEN KEY", "+10 when you extend the combo on the table by playing exactly one card. When its ability activates after you change combo type: +5."],
-	["blue_keycard", "EXALTED GOLDEN KEY", "+10 when you extend the combo on the table by playing exactly one card. When its ability activates while behind in round points: +8."],
-	["blue_keycard", "ETERNAL GOLDEN KEY", "+10 when you extend the combo on the table by playing exactly one card. When its ability activates with exactly 1 new card: +12."],
+	["rockstar_ogre", "VETERAN ROCKSTAR", "+10 when your combo family differs from your previous scoring play this round. No bonus on your first play. When its ability activates on an extension: +3."],
+	["rockstar_ogre", "ELITE ROCKSTAR", "+10 when your combo family differs from your previous scoring play this round. No bonus on your first play. When its ability activates after you change combo type: +5."],
+	["rockstar_ogre", "EXALTED ROCKSTAR", "+10 when your combo family differs from your previous scoring play this round. No bonus on your first play. When its ability activates while behind in round points: +8."],
+	["rockstar_ogre", "ETERNAL ROCKSTAR", "+10 when your combo family differs from your previous scoring play this round. No bonus on your first play. When its ability activates with at least 3 new cards: +12."],
+	["beer_mug", "VETERAN MUG OF BEER", "Your first scoring play each round gains +10. When its ability activates on an extension: +3."],
+	["beer_mug", "ELITE MUG OF BEER", "Your first scoring play each round gains +10. When its ability activates while behind in round points: +5."],
+	["beer_mug", "EXALTED MUG OF BEER", "Your first scoring play each round gains +10. When its ability activates while behind in round points: +8."],
+	["beer_mug", "ETERNAL MUG OF BEER", "Your first scoring play each round gains +10. When its ability activates with at least 3 new cards: +12."],
+	["golden_key", "VETERAN GOLDEN KEY", "+10 when you extend the combo on the table by playing exactly one card. When its ability activates on an extension: +3."],
+	["golden_key", "ELITE GOLDEN KEY", "+10 when you extend the combo on the table by playing exactly one card. When its ability activates after you change combo type: +5."],
+	["golden_key", "EXALTED GOLDEN KEY", "+10 when you extend the combo on the table by playing exactly one card. When its ability activates while behind in round points: +8."],
+	["golden_key", "ETERNAL GOLDEN KEY", "+10 when you extend the combo on the table by playing exactly one card. When its ability activates with exactly 1 new card: +12."],
 	["explosive_barrel", "ELITE EXPLOSIVE BARREL", "While equipped, every third scoring play adds +20. Any valid combo counts; no barrel monster is needed. Charge carries across rounds. Charge 0/3 means three scoring plays until the next explosion; draw/pass does not charge it. When its ability activates after you change combo type: +5."],
 	["explosive_barrel", "ETERNAL EXPLOSIVE BARREL", "While equipped, every third scoring play adds +20. Any valid combo counts; no barrel monster is needed. Charge carries across rounds. Charge 0/3 means three scoring plays until the next explosion; draw/pass does not charge it. When its ability activates with at least 3 new cards: +12."],
 	["demon_contract", "VETERAN DEMON CONTRACT", "Pay 20 points each round while held, including the round acquired. Gain +6 per scoring play. When its ability activates on an extension: +3."],
@@ -185,10 +186,10 @@ const DATA := [
 	["glitch_disk", "ELITE GLITCH DISK", "Your first new matching-monster pair each round gains +20: the base-score difference to three of a kind. Does not add a card. When its ability activates after you change combo type: +5."],
 	["glitch_disk", "EXALTED GLITCH DISK", "Your first new matching-monster pair each round gains +20: the base-score difference to three of a kind. Does not add a card. When its ability activates while behind in round points: +8."],
 	["glitch_disk", "ETERNAL GLITCH DISK", "Your first new matching-monster pair each round gains +20: the base-score difference to three of a kind. Does not add a card. When its ability activates with exactly 2 new cards: +12."],
-	["ammo_box", "VETERAN AMMO CHEST", "+2 points for each card you add to a valid combo. When its ability activates on an extension: +3."],
-	["ammo_box", "ELITE AMMO CHEST", "+2 points for each card you add to a valid combo. When its ability activates after you change combo type: +5."],
-	["ammo_box", "EXALTED AMMO CHEST", "+2 points for each card you add to a valid combo. When its ability activates while behind in round points: +8."],
-	["ammo_box", "ETERNAL AMMO CHEST", "+2 points for each card you add to a valid combo. When its ability activates with at least 3 new cards: +12."],
+	["treasure_chest", "VETERAN AMMO CHEST", "+2 points for each card you add to a valid combo. When its ability activates on an extension: +3."],
+	["treasure_chest", "ELITE AMMO CHEST", "+2 points for each card you add to a valid combo. When its ability activates after you change combo type: +5."],
+	["treasure_chest", "EXALTED AMMO CHEST", "+2 points for each card you add to a valid combo. When its ability activates while behind in round points: +8."],
+	["treasure_chest", "ETERNAL AMMO CHEST", "+2 points for each card you add to a valid combo. When its ability activates with at least 3 new cards: +12."],
 	["gluttonous_joker", "VETERAN GLUTTONOUS JOKER", "Playing 4 or more cards grows this Joker by +3 for future scoring plays, up to +24 for the match. When its ability activates on an extension: +3."],
 	["gluttonous_joker", "ELITE GLUTTONOUS JOKER", "Playing 4 or more cards grows this Joker by +3 for future scoring plays, up to +24 for the match. When its ability activates after you change combo type: +5."],
 	["gluttonous_joker", "EXALTED GLUTTONOUS JOKER", "Playing 4 or more cards grows this Joker by +3 for future scoring plays, up to +24 for the match. When its ability activates while behind in round points: +8."],
@@ -197,8 +198,8 @@ const DATA := [
 	["valentine_joker", "ELITE VALENTINE JOKER", "+6 for each matching monster pair among the cards you play. Three identical monsters count as one pair, four as two. Romero does not form a pair. When its ability activates after you change combo type: +5."],
 	["valentine_joker", "EXALTED VALENTINE JOKER", "+6 for each matching monster pair among the cards you play. Three identical monsters count as one pair, four as two. Romero does not form a pair. When its ability activates while behind in round points: +8."],
 	["valentine_joker", "ETERNAL VALENTINE JOKER", "+6 for each matching monster pair among the cards you play. Three identical monsters count as one pair, four as two. Romero does not form a pair. When its ability activates with at least 3 new cards: +12."],
-	["clown_doomguy", "ELITE CLOWN GNOME", "+12 when you play exactly three cards with three different damage types. When its ability activates after you change combo type: +5."],
-	["clown_doomguy", "ETERNAL CLOWN GNOME", "+12 when you play exactly three cards with three different damage types. When its ability activates with at least 3 new cards: +12."],
+	["clown_gnome", "ELITE CLOWN GNOME", "+12 when you play exactly three cards with three different damage types. When its ability activates after you change combo type: +5."],
+	["clown_gnome", "ETERNAL CLOWN GNOME", "+12 when you play exactly three cards with three different damage types. When its ability activates with at least 3 new cards: +12."],
 	["business_zombieman", "VETERAN BUSINESS ZOMBIEMAN", "+2 per card left in your hand after playing, capped at +10 per scoring play. When its ability activates on an extension: +3."],
 	["business_zombieman", "ELITE BUSINESS ZOMBIEMAN", "+2 per card left in your hand after playing, capped at +10 per scoring play. When its ability activates after you change combo type: +5."],
 	["business_zombieman", "EXALTED BUSINESS ZOMBIEMAN", "+2 per card left in your hand after playing, capped at +10 per scoring play. When its ability activates while behind in round points: +8."],
@@ -243,10 +244,10 @@ const DATA := [
 	["jester_imp", "ELITE JESTER IMP", "Common: +4 when you start a new combination. No bonus for extensions. When its ability activates after you change combo type: +5."],
 	["jester_imp", "EXALTED JESTER IMP", "Common: +4 when you start a new combination. No bonus for extensions. When its ability activates while behind in round points: +8."],
 	["jester_imp", "ETERNAL JESTER IMP", "Common: +4 when you start a new combination. No bonus for extensions. When its ability activates with at least 3 new cards: +12."],
-	["glitch_jester_imp", "VETERAN GLITCH OGRE", "+10 every second scoring play while held. Progress resets each round. When its ability activates on an extension: +3."],
-	["glitch_jester_imp", "ELITE GLITCH OGRE", "+10 every second scoring play while held. Progress resets each round. When its ability activates after you change combo type: +5."],
-	["glitch_jester_imp", "EXALTED GLITCH OGRE", "+10 every second scoring play while held. Progress resets each round. When its ability activates while behind in round points: +8."],
-	["glitch_jester_imp", "ETERNAL GLITCH OGRE", "+10 every second scoring play while held. Progress resets each round. When its ability activates with at least 3 new cards: +12."],
+	["glitch_ogre", "VETERAN GLITCH", "+10 every second scoring play while held. Progress resets each round. When its ability activates on an extension: +3."],
+	["glitch_ogre", "ELITE GLITCH", "+10 every second scoring play while held. Progress resets each round. When its ability activates after you change combo type: +5."],
+	["glitch_ogre", "EXALTED GLITCH", "+10 every second scoring play while held. Progress resets each round. When its ability activates while behind in round points: +8."],
+	["glitch_ogre", "ETERNAL GLITCH", "+10 every second scoring play while held. Progress resets each round. When its ability activates with at least 3 new cards: +12."],
 	["screaming_doomguy", "VETERAN SCREAMING DOOMGUY", "Last scream: +20 on your tenth-turn scoring play each round. Draw/pass gets no bonus. When its ability activates on an extension: +3."],
 	["screaming_doomguy", "ELITE SCREAMING DOOMGUY", "Last scream: +20 on your tenth-turn scoring play each round. Draw/pass gets no bonus. When its ability activates after you change combo type: +5."],
 	["screaming_doomguy", "EXALTED SCREAMING DOOMGUY", "Last scream: +20 on your tenth-turn scoring play each round. Draw/pass gets no bonus. When its ability activates while behind in round points: +8."],
@@ -283,10 +284,10 @@ const DATA := [
 	["prism_core", "ELITE PRISM CORE", "Rule breaker: your Type Gatherings may include one monster of a different damage type. At least three different monsters. Normal Gathering points. When its ability activates after you change combo type: +5."],
 	["prism_core", "EXALTED PRISM CORE", "Rule breaker: your Type Gatherings may include one monster of a different damage type. At least three different monsters. Normal Gathering points. When its ability activates while behind in round points: +8."],
 	["prism_core", "ETERNAL PRISM CORE", "Rule breaker: your Type Gatherings may include one monster of a different damage type. At least three different monsters. Normal Gathering points. When its ability activates with at least 3 new cards: +12."],
-	["tennis_pinky", "VETERAN TENNIS OGRE", "Return Serve: +10 when you extend a combo originally started by your opponent with exactly one card. No bonus for starting a combo or extending your own. When its ability activates on an extension: +3."],
-	["tennis_pinky", "ELITE TENNIS OGRE", "Return Serve: +10 when you extend a combo originally started by your opponent with exactly one card. No bonus for starting a combo or extending your own. When its ability activates after you change combo type: +5."],
-	["tennis_pinky", "EXALTED TENNIS OGRE", "Return Serve: +10 when you extend a combo originally started by your opponent with exactly one card. No bonus for starting a combo or extending your own. When its ability activates while behind in round points: +8."],
-	["tennis_pinky", "ETERNAL TENNIS OGRE", "Return Serve: +10 when you extend a combo originally started by your opponent with exactly one card. No bonus for starting a combo or extending your own. When its ability activates with exactly 1 new card: +12."],
+	["tennis_ogre", "VETERAN TENNIS RACKET", "Return Serve: +10 when you extend a combo originally started by your opponent with exactly one card. No bonus for starting a combo or extending your own. When its ability activates on an extension: +3."],
+	["tennis_ogre", "ELITE TENNIS RACKET", "Return Serve: +10 when you extend a combo originally started by your opponent with exactly one card. No bonus for starting a combo or extending your own. When its ability activates after you change combo type: +5."],
+	["tennis_ogre", "EXALTED TENNIS RACKET", "Return Serve: +10 when you extend a combo originally started by your opponent with exactly one card. No bonus for starting a combo or extending your own. When its ability activates while behind in round points: +8."],
+	["tennis_ogre", "ETERNAL TENNIS RACKET", "Return Serve: +10 when you extend a combo originally started by your opponent with exactly one card. No bonus for starting a combo or extending your own. When its ability activates with exactly 1 new card: +12."],
 	["helmet_doomguy", "VETERAN HELMET", "Hold Your Ground: +8 when you start a new combo while behind in round points. When its ability activates on a new combo: +3."],
 	["helmet_doomguy", "ELITE HELMET", "Hold Your Ground: +8 when you start a new combo while behind in round points. When its ability activates after you change combo type: +5."],
 	["helmet_doomguy", "EXALTED HELMET", "Hold Your Ground: +8 when you start a new combo while behind in round points. When its ability activates while behind in round points: +8."],
@@ -375,7 +376,36 @@ const DATA := [
 	["cake", "VETERAN CAKE", "Birthday Treat: +10 on your third scoring play each round. Draw/pass does not advance it. When its ability activates on an extension: +3."],
 	["cake", "ELITE CAKE", "Birthday Treat: +10 on your third scoring play each round. Draw/pass does not advance it. When its ability activates after you change combo type: +5."],
 	["cake", "EXALTED CAKE", "Birthday Treat: +10 on your third scoring play each round. Draw/pass does not advance it. When its ability activates while behind in round points: +8."],
-	["cake", "ETERNAL CAKE", "Birthday Treat: +10 on your third scoring play each round. Draw/pass does not advance it. When its ability activates with at least 3 new cards: +12."]
+	["cake", "ETERNAL CAKE", "Birthday Treat: +10 on your third scoring play each round. Draw/pass does not advance it. When its ability activates with at least 3 new cards: +12."],
+	["boxing_glove", "BOXING GLOVE", "Knockout: ×1.5 Mult on your fourth and final play each round."],
+	["healing_potion", "HEALING POTION", "Fresh Start: +2 Mult for each discard remaining, capped at +8."],
+	["hourglass", "HOURGLASS", "Time Well Spent: gain +2 Mult after each scoring play, up to +6. Resets each round."],
+	["cursed_mirror", "CURSED MIRROR", "Haunted Reflection: +4 Mult for each scoring Queen."],
+	["golden_goose", "GOLDEN GOOSE", "Golden Egg: earn $1 on your first scoring play each round."],
+	["mimic", "MIMIC", "Hungry Chest: +8 Mult on a Full House or Four of a Kind."],
+	["loaded_dice", "LOADED DICE", "High Roller: roll +2, +4 or +6 Mult on each scoring play."],
+	["goblin_accountant", "GOBLIN ACCOUNTANT", "Balanced Books: +1 Mult per $3 held, capped at +8."],
+	["lucky_horseshoe", "LUCKY HORSESHOE", "Lucky Seven: +3 Mult per scoring 7."],
+	["royal_crown", "ROYAL CROWN", "Sovereign: ×1.5 Mult if both a King and Queen score."],
+	["dragon_egg", "DRAGON EGG", "Incubation: gains +1 Mult after each scoring play; starts at +0, capped at +12 for the run."],
+	["torn_joker", "TORN JOKER", "Torn Luck: ×1.5 Mult when exactly two cards score."],
+	["black_cat", "BLACK CAT", "Nine Lives: +9 Mult on your first play each round."],
+	["crystal_ball", "CRYSTAL BALL", "Foresight: +3 Mult per scoring Ace."],
+	["phoenix_feather", "PHOENIX FEATHER", "Rekindle: ×1.5 Mult when no discards remain."],
+	["ancient_spellbook", "ANCIENT SPELLBOOK", "Study: +1 Mult per level above 1 of the hand played, capped at +12."],
+	["poison_apple", "POISON APPLE", "Poisoned Gift: +30 Chips when a 2 or 3 scores. Once per hand."],
+	["haunted_candle", "HAUNTED CANDLE", "Last Light: +4 Mult per play already used this round, capped at +12."],
+	["raven_with_coin", "RAVEN WITH COIN", "Finder’s Fee: earn $1 when a King scores. Once per hand."],
+	["golden_bell", "GOLDEN BELL", "Perfect Chime: +6 Mult when exactly five cards score."],
+	["rabbits_foot", "RABBIT’S FOOT", "Lucky Escape: +20 Chips per discard remaining, capped at +80."],
+	["rusty_anchor", "RUSTY ANCHOR", "Hold Fast: +30 Chips if at least three cards remain in your hand after playing."],
+	["treasure_map", "TREASURE MAP", "X Marks the Spot: earn $2 on a Straight or Straight Flush."],
+	["dragon_claw", "DRAGON CLAW", "Royal Grasp: +15 Chips per scoring face card."],
+	["storm_cloud", "STORM CLOUD", "Thunderclap: +8 Mult on a Flush or Straight Flush."],
+	["ice_crystal", "ICE CRYSTAL", "Cold Precision: +6 Mult on Three of a Kind or Four of a Kind."],
+	["broken_chain", "BROKEN CHAIN", "Break Free: ×1.5 Mult on a Straight or Straight Flush."],
+	["meteor", "METEOR", "Impact: +60 Chips on a Full House or Four of a Kind."],
+	["four_leaf_clover", "FOUR-LEAF CLOVER", "Lucky Four: +4 Mult per scoring 4."]
 ]
 # Decorative themes only; colours do not encode rarity or scoring rules.
 const THEMES := [
@@ -415,6 +445,37 @@ const THEMES := [
 ]
 
 func card_theme(id: int) -> Array:
+	if base_id(id)==366:return ["28333b", "c8ac90", "waves"]
+	if base_id(id)==367:return ["3e3122", "e9cc90", "grid"]
+	if base_id(id)==368:return ["20362d", "e3899c", "diamonds"]
+	if base_id(id)==369:return ["22334a", "f6d973", "rays"]
+	if base_id(id)==370:return ["183848", "a1ecfa", "stars"]
+	if base_id(id)==371:return ["333039", "eab577", "stripes"]
+	if base_id(id)==372:return ["42241e", "ffb36b", "rays"]
+	if base_id(id)==373:return ["233b24", "b2e87a", "rings"]
+
+	if base_id(id)==357:return ["222438", "dfa9ed", "stars"]
+	if base_id(id)==358:return ["302344", "c8a4f5", "rings"]
+	if base_id(id)==359:return ["47251d", "ffb85b", "rays"]
+	if base_id(id)==360:return ["30213f", "c8a0df", "grid"]
+	if base_id(id)==361:return ["23391e", "b5e46c", "diamonds"]
+	if base_id(id)==362:return ["19342d", "89dfb0", "waves"]
+	if base_id(id)==363:return ["1c2a3a", "d9c377", "stars"]
+	if base_id(id)==364:return ["3d321e", "f7d96c", "rings"]
+	if base_id(id)==365:return ["392a2c", "edc6ab", "diamonds"]
+
+	if base_id(id)==356:return ["273c2c","a4ce91","rings"]
+	if base_id(id)==354:return ["412334","f5d166","diamonds"]
+	if base_id(id)==355:return ["48231e","ffb153","rays"]
+	if base_id(id)==349:return ["3f351c","f4d36c","stars"]
+	if base_id(id)==350:return ["40231d","e7a363","checks"]
+	if base_id(id)==351:return ["3e2139","f1a8cd","diamonds"]
+	if base_id(id)==352:return ["19362d","a8d88c","grid"]
+	if base_id(id)==353:return ["33381a","ead367","rings"]
+	if base_id(id)==347:return ["3e301e","e9c66d","rings"]
+	if base_id(id)==348:return ["2b1c42","c49aeb","waves"]
+	if base_id(id)==346:return ["3d1f2c","ef848c","waves"]
+	if base_id(id)==345:return ["172c52","73b8ff","diamonds"]
 	if base_id(id)==340: return ["49313e","f6b8bf","stars"]
 	if base_id(id)==325: return ["193c2d","e8817b","stars"]
 	if base_id(id)==330: return ["26313a","c9dee0","stripes"]
@@ -546,8 +607,9 @@ const VARIANT_BASE := {50: 2, 51: 2, 52: 22, 53: 22, 54: 28, 55: 28, 58: 0, 59: 
 const VARIANT_TIER := {50: 1, 51: 3, 52: 1, 53: 3, 54: 1, 55: 3, 58: 1, 59: 2, 60: 3, 61: 4, 62: 1, 63: 2, 64: 3, 65: 4, 66: 2, 67: 4, 68: 1, 69: 2, 70: 3, 71: 4, 72: 1, 73: 2, 74: 3, 75: 4, 76: 1, 77: 2, 78: 3, 79: 4, 80: 1, 81: 2, 82: 3, 83: 4, 84: 1, 85: 2, 86: 3, 87: 4, 88: 1, 89: 2, 90: 3, 91: 4, 92: 1, 93: 2, 94: 3, 95: 4, 96: 1, 97: 2, 98: 3, 99: 4, 100: 1, 101: 2, 102: 3, 103: 4, 104: 1, 105: 2, 106: 3, 107: 4, 108: 1, 109: 2, 110: 3, 111: 4, 112: 1, 113: 2, 114: 3, 115: 4, 116: 1, 117: 2, 118: 3, 119: 4, 120: 1, 121: 2, 122: 3, 123: 4, 124: 1, 125: 2, 126: 3, 127: 4, 128: 1, 129: 2, 130: 3, 131: 4, 132: 1, 133: 2, 134: 3, 135: 4, 136: 1, 137: 2, 138: 3, 139: 4, 140: 1, 141: 2, 142: 3, 143: 4, 144: 2, 145: 4, 146: 1, 147: 2, 148: 3, 149: 4, 150: 1, 151: 2, 152: 3, 153: 4, 154: 1, 155: 2, 156: 3, 157: 4, 158: 1, 159: 2, 160: 3, 161: 4, 162: 1, 163: 2, 164: 3, 165: 4, 166: 2, 167: 4, 168: 1, 169: 2, 170: 3, 171: 4, 172: 1, 173: 2, 174: 3, 175: 4, 176: 1, 177: 2, 178: 3, 179: 4, 180: 1, 181: 2, 182: 3, 183: 4, 184: 1, 185: 2, 186: 3, 187: 4, 188: 1, 189: 2, 190: 3, 191: 4, 192: 1, 193: 2, 194: 3, 195: 4, 196: 1, 197: 2, 198: 3, 199: 4, 200: 1, 201: 2, 202: 3, 203: 4, 204: 1, 205: 2, 206: 3, 207: 4, 208: 1, 209: 2, 210: 3, 211: 4, 212: 1, 213: 2, 214: 3, 215: 4, 216: 1, 217: 2, 218: 3, 219: 4, 220: 1, 221: 2, 222: 3, 223: 4, 224: 1, 225: 2, 226: 3, 227: 4, 228: 1, 229: 2, 230: 3, 231: 4, 232: 1, 233: 2, 234: 3, 235: 4, 236: 1, 237: 2, 238: 3, 239: 4, 240: 1, 241: 2, 242: 3, 243: 4, 244: 1, 245: 2, 246: 3, 247: 4, 248: 1, 249: 2, 250: 3, 251: 4, 252: 1, 253: 2, 254: 3, 255: 4, 256: 1, 257: 2, 258: 3, 259: 4, 261: 1, 262: 2, 263: 3, 264: 4, 266: 1, 267: 2, 268: 3, 269: 4, 271: 1, 272: 2, 273: 3, 274: 4, 276: 1, 277: 2, 278: 3, 279: 4, 281: 1, 282: 2, 283: 3, 284: 4, 286: 1, 287: 2, 288: 3, 289: 4, 291: 1, 292: 2, 293: 3, 294: 4, 296: 1, 297: 2, 298: 3, 299: 4, 301: 1, 302: 2, 303: 3, 304: 4, 306: 1, 307: 2, 308: 3, 309: 4, 311: 1, 312: 2, 313: 3, 314: 4, 316: 1, 317: 2, 318: 3, 319: 4, 321: 1, 322: 2, 323: 3, 324: 4, 326: 1, 327: 2, 328: 3, 329: 4, 331: 1, 332: 2, 333: 3, 334: 4, 336: 1, 337: 2, 338: 3, 339: 4, 341: 1, 342: 2, 343: 3, 344: 4}
 const BASE_IDS := [0, 1, 2, 3, 4, 5, 7, 19, 20, 21, 25, 28, 40, 56, 57, 290, 295, 300, 305, 310, 315, 320, 325, 330, 335, 340]
 const LEGENDARY := [51,53,55]
+const POKER_ONLY_IDS := [366,367,368,369,370,371,372,373,357,358,359,360,361,362,363,364,365,345,346,347,348,349,350,351,352,353,354,355,356]
 func is_active(id: int) -> bool:
-	return id>=0 and id<DATA.size() and base_id(id) in BASE_IDS
+	return id>=0 and id<DATA.size() and (base_id(id) in BASE_IDS or id in POKER_ONLY_IDS)
 func base_id(id: int) -> int:
 	return int(VARIANT_BASE.get(id,id))
 func effect_id(id: int) -> int:
@@ -583,8 +645,8 @@ func variant_bonus(id: int, c: Dictionary) -> int:
 		3: return 8 if c.behind else 0
 		4: return 12 if (c.count==1 if base_id(id) in [21,56,330] else c.count==2 if base_id(id) in [13,24,36] else c.count>=3) else 0
 	return 0
-const RARE := [325,310,290,280,50,52,54,6,12,15,17,18,24,36,40,47,48,49]
-const UNCOMMON := [335,320,315,305,300,295,275,270,265,260,57,1,5,7,9,10,11,14,16,19,21,22,23,26,27,28,31,32,33,41,42,45,46]
+const RARE := [371,359,356,325,310,290,280,50,52,54,6,12,15,17,18,24,36,40,47,48,49]
+const UNCOMMON := [367,368,369,372,358,360,362,364,355,354,352,350,348,346,345,335,320,315,305,300,295,275,270,265,260,57,1,5,7,9,10,11,14,16,19,21,22,23,26,27,28,31,32,33,41,42,45,46]
 func rarity(id: int) -> String:
 	if VARIANT_TIER.has(id): return ["","RARE","EPIC","LEGENDARY","MYTHIC"][VARIANT_TIER[id]]
 	return "LEGENDARY" if id in LEGENDARY else ("RARE" if id in RARE else ("UNCOMMON" if id in UNCOMMON else "COMMON"))
@@ -901,7 +963,7 @@ func scoring_pulse(m, owner: int, id: int) -> float:
 	var pulse: float=1.0-elapsed/0.8 if elapsed>=0 and elapsed<0.8 else 0.0
 	return clampf(maxf(pulse,preload("res://scripts/game_feel.gd").impact(m,owner,id)),0.0,1.3)
 
-func card(g, m, id: int, rect: Rect2, owner := -1, interactive := true, edition_override := -1, level_override := -1) -> void:
+func card(g, m, id: int, rect: Rect2, owner := -1, interactive := true, edition_override := -1, level_override := -1, resting_angle := 0.0, edition_label := "") -> void:
 	if not is_active(id): return
 	var edition: int = edition_override if edition_override>=0 else (edition_of(owner,id) if owner>=0 else int(offer_editions.get(id,0)) if pending else 0)
 	var mouse: Vector2 = g.get_global_mouse_position()
@@ -918,7 +980,7 @@ func card(g, m, id: int, rect: Rect2, owner := -1, interactive := true, edition_
 	var pulse := scoring_pulse(m,owner,id)
 	var center := rect.get_center()+Vector2(local.x*7 if hover else 0,-pulse*4)
 	# A light cursor skew is the first-frame fallback before the full face is ready.
-	var card_transform := preload("res://scripts/card_tilt.gd").pose(center,local.x,hover,0.0,g.clock,id+rect.position.x*0.01,local.y)
+	var card_transform := preload("res://scripts/card_tilt.gd").pose(center,local.x,hover,resting_angle,g.clock,id+rect.position.x*0.01,local.y)
 	card_transform=card_transform.scaled_local(Vector2.ONE*(1+pulse*0.055))
 	g.draw_set_transform_matrix(card_transform)
 	var bounds := Rect2(-rect.size/2,rect.size)
@@ -957,7 +1019,7 @@ func card(g, m, id: int, rect: Rect2, owner := -1, interactive := true, edition_
 	var portrait_area := Rect2(Vector2(bounds.position.x+22,portrait_top),Vector2(rect.size.x-44,maxf(16,portrait_bottom-portrait_top)))
 	if VARIANT_BASE.has(id):
 		var variant_color := rarity_color(id)
-		g.draw_rect(bounds.grow(-3),Color(variant_color,0.65+sin(g.clock*3)*0.2),false,3)
+		if g.modal!="poker":g.draw_rect(bounds.grow(-3),Color(variant_color,0.65+sin(g.clock*3)*0.2),false,3)
 	var time: float = g.clock
 	var tint := Color.from_hsv(fposmod(id*0.137,1.0),0.65,1.0)
 	if id==0: tint = Color.from_hsv(fposmod(time*0.12,1),0.7,1)
@@ -974,38 +1036,30 @@ func card(g, m, id: int, rect: Rect2, owner := -1, interactive := true, edition_
 		var point := Vector2(cos(angle)*rect.size.x*0.34,sin(angle)*rect.size.y*0.28)
 		var brightness: float = 0.2+0.3*maxf(0,sin(time*2.5+spark))
 		g.draw_rect(Rect2(point,Vector2.ONE*(2 if rect.size.x<100 else 3)),Color(tint,brightness))
-	var art_id: int = {47:6,48:14,49:16,50:2,51:2,52:22,53:22,54:28,55:28}.get(base_id(id),base_id(id))
-	var path: String = "res://assets/jokers/"+DATA[art_id][0]+".png"
 	var animated_skin: bool=base_id(id)==290 and (m.profile.skin_enabled(base_id(id)) or skin_preview==base_id(id))
-	if base_id(id)==57:
-		if helmet_pixel_art==null:
-			var pixel:=CanvasTexture.new()
-			pixel.diffuse_texture=HELMET_ORIGINAL
-			pixel.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-			helmet_pixel_art=pixel
-		art[id] = helmet_pixel_art
-	if base_id(id)==290: art[id] = TERMINATOR_TEXTURE if animated_skin else TERMINATOR_ORIGINAL
-
-	if base_id(id) in [0,1,2,3,4,5,7,19,20,21,25,28,40,56,57,295,300,305,310,315,320,325,330,335,340] and not art.has(id):
-		var pixel_art:=CanvasTexture.new()
-		pixel_art.diffuse_texture=WILDLING_TEXTURE if base_id(id)==295 else load(path)
-		pixel_art.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-		art[id]=pixel_art
-
-	if not art.has(id): art[id] = load(path) if ResourceLoader.exists(path) else null
-	if art[id]!=null:
-		var tex: Texture2D = art[id]
+	var portrait_texture=texture_for(g,m,id)
+	if portrait_texture!=null:
+		var tex: Texture2D = portrait_texture
 		var detailed_print: bool=base_id(id) in [37,38,290]
-		if not detailed_print and base_id(id) not in [0,1,2,3,4,5,7,19,20,21,25,28,40,56,57,295,300,305,310,315,320,325,330,335,340]: tex=g.card_finish.animated_portrait(tex) if animated_skin else g.card_finish.outline(tex)
+		if not detailed_print and base_id(id) not in [0,1,2,3,4,5,7,19,20,21,25,28,40,56,57,295,300,305,310,315,320,325,330,335,340,349,350,351,352,353,354,355,356,357,358,359,360,361,362,363,364,365,366,367,368,369,370,371,372,373]: tex=g.card_finish.animated_portrait(tex) if animated_skin else g.card_finish.outline(tex)
 		if edition==8: tex=g.card_finish.portrait(tex,false,detailed_print)
 		var spent: bool=owner>=0 and ((effect_id(id)==20 and stats[owner].get("coffee_used",false)) or (effect_id(id)==24 and stats[owner].get("glitch_used",false)))
 		if spent: tex=g.card_finish.portrait(tex,true,detailed_print)
 		if detailed_print: tex=g.card_finish.smooth_print(tex)
-		var size := tex.get_size()
-		size *= minf(portrait_area.size.x/size.x,portrait_area.size.y/size.y)*0.85
+		var source := Rect2(Vector2.ZERO,tex.get_size())
+		var portrait_fill := 0.85
+		if base_id(id)==56 or (base_id(id)==290 and not animated_skin):
+			if base_id(id)==56:portrait_fill=0.98
+			var texture_key=tex.get_instance_id()
+			if not portrait_regions.has(texture_key):
+				var image=tex.get_image()
+				portrait_regions[texture_key]=Rect2(image.get_used_rect()) if image!=null and not image.is_empty() else source
+			if portrait_regions[texture_key].has_area():source=portrait_regions[texture_key]
+		var size := source.size
+		size *= minf(portrait_area.size.x/size.x,portrait_area.size.y/size.y)*portrait_fill
 		var dance := Transform2D(sin(time*7)*0.07,Vector2(sin(time*5)*3,-absf(sin(time*7))*7)) if hover else Transform2D.IDENTITY
 		g.draw_set_transform_matrix(card_transform*Transform2D(0,portrait_area.get_center())*dance*portrait_pose(id,time,rect.size.x))
-		g.draw_texture_rect(tex,Rect2(-size/2,size),false)
+		g.draw_texture_rect_region(preload("res://scripts/card_render_filter.gd").card(tex),Rect2(-size/2,size),source)
 		g.draw_set_transform_matrix(card_transform)
 	else:
 		g.draw_circle(Vector2.ZERO,rect.size.x*0.22,Color.from_hsv(id/20.0,0.5,0.45))
@@ -1052,7 +1106,7 @@ func card(g, m, id: int, rect: Rect2, owner := -1, interactive := true, edition_
 	var cycle: float = fposmod(time+id*4.73,18.0+id%11)
 	if cycle<1.6 or pulse>0:
 		var shimmer: float = maxf(pulse,sin(cycle/1.6*PI))
-		g.draw_rect(bounds.grow(-3),Color(tint,shimmer*0.65),false,2)
+		if g.modal!="poker":g.draw_rect(bounds.grow(-3),Color(tint,shimmer*0.65),false,2)
 		for sparkle in 4:
 			var x: float = -rect.size.x/2+6+fposmod(cycle*100+sparkle*rect.size.x/4,rect.size.x-12)
 			g.draw_line(Vector2(x-3,-rect.size.y/2+4),Vector2(x+3,-rect.size.y/2+4),Color(tint,shimmer),2)
@@ -1060,7 +1114,7 @@ func card(g, m, id: int, rect: Rect2, owner := -1, interactive := true, edition_
 		var sheen_x := local.x*rect.size.x*0.7
 		g.draw_rect(Rect2(sheen_x-rect.size.x*0.07,-rect.size.y/2+23,rect.size.x*0.14,rect.size.y-46),Color(1,1,1,0.06))
 		g.draw_line(bounds.position+Vector2(5,3),bounds.position+Vector2(rect.size.x-5,3),Color(1,1,1,0.8),3)
-	Editions.draw(g,bounds,edition,time,print_bg)
+	Editions.draw(g,bounds,edition,time,print_bg,edition_label,g.modal!="poker")
 	for row in lines.size(): preload("res://scripts/card_print.gd").text(g,bounds.position+Vector2(padding,8+font_size+row*(font_size+4)),lines[row],font_size,print_ink)
 	if edition==0 or rect.size.y>=230: preload("res://scripts/card_print.gd").text(g,Vector2(bounds.position.x+12,rarity_y),rarity_text,footer_size,preload("res://scripts/card_print.gd").tint(rarity_color(id),print_bg))
 	if status_text!="": preload("res://scripts/card_print.gd").text(g,Vector2(bounds.position.x+12,bounds.end.y-13),status_text,footer_size,preload("res://scripts/card_print.gd").tint(g.ORANGE,print_bg))
@@ -1090,14 +1144,14 @@ func tooltip_sections(id: int, owner: int, edition: int) -> Array:
 		var special: String = DATA[id][2].trim_prefix(DATA[base_id(id)][2]+" ")
 		result.append({"text":rarity(id)+" VARIANT\n"+special,"color":rarity_color(id)})
 	if base_id(id)==12:
-		result.append({"text":"Cannot copy Lucky Ogre, another Mime, growing or saved-up bonuses, multipliers, extra actions or edition upgrades.","color":Color("b4c5ca")})
+		result.append({"text":"Cannot copy Lucky, another Mime, growing or saved-up bonuses, multipliers, extra actions or edition upgrades.","color":Color("b4c5ca")})
 		if owner>=0 and slots[owner].has(id):
 			var position: int = slots[owner].find(id)
 			var placement := "NOW: Mime is first in your row, so it adds no points. Move it to the right of a points Joker."
 			if position>0:
 				var left: int = slots[owner][position-1]
 				placement = "JOKER TO ITS LEFT: "+DATA[left][1]+"."
-				if base_id(left)==3: placement += " Mime cannot copy Lucky Ogre's random bonus, so this placement gives +0."
+				if base_id(left)==3: placement += " Mime cannot copy Lucky's random bonus, so this placement gives +0."
 				elif base_id(left)==12: placement += " Mime cannot copy another Mime, so this placement gives +0."
 			result.append({"text":placement,"color":Color("ffda68")})
 	if edition>0:
@@ -1122,7 +1176,7 @@ func draw(g,m) -> void:
 			var title: String = "YOUR" if owner==0 else m.cpu_mugshot.display_name(m)
 			if owner==1:
 				g.draw_style_box(m.card_style(drawer[owner]>0.1),tab)
-				g.label_at(tab.position+Vector2(12,25),m.cpu_mugshot.display_name(m)+" / JOKERS "+str(slots[owner].size()),17,g.ORANGE)
+				g.label_at(tab.position+Vector2(12,25),"JOKERS "+str(slots[owner].size()),18,m.cpu_mugshot.name_color(m))
 				g.ui_help.offer(tab,title+" / JOKERS","Hover to inspect your opponent's Jokers.")
 			if drawer[owner]>0.01:
 				g.label_at(panel.position+Vector2(12,25),title+" / JOKERS",13,g.ORANGE)
@@ -1172,7 +1226,7 @@ func set_player_drawer(g, opened: bool) -> void:
 	if player_drawer_open==opened: return
 	player_drawer_open = opened
 	if opened: reminder_age = REMINDER_TIME
-	g.audio.play("DSBDOPN" if opened else "DSBDCLS",-16)
+	g.audio.play("BL_button" if opened else "BL_button",-16)
 
 func handle(g,m,event: InputEvent) -> bool:
 	if not pending and not library and not m.round_over and event is InputEventKey and not event.echo and event.keycode==KEY_SPACE:
@@ -1257,3 +1311,28 @@ func draw_reminder(g,m) -> void:
 	style.border_color = Color(1,0.69,0.28,alpha)
 	g.draw_style_box(style,rect)
 	g.label_at(rect.position+Vector2(17,25),"HOLD SPACE / YOUR JOKERS",18,Color(1,0.87,0.62,alpha))
+
+func texture_for(g,m,id: int) -> Texture2D:
+	if base_id(id)==356:
+		if not art.has(id):art[id]=preload("res://scripts/crisp_poker_face.gd").sharp(ImageTexture.create_from_image(Image.load_from_file("res://assets/jokers/torn_joker.png")))
+		return art[id]
+	var art_id: int = {47:6,48:14,49:16,50:2,51:2,52:22,53:22,54:28,55:28}.get(base_id(id),base_id(id))
+	var path: String = "res://assets/jokers/"+DATA[art_id][0]+".png"
+	var animated_skin: bool=base_id(id)==290 and (m.profile.skin_enabled(base_id(id)) or skin_preview==base_id(id))
+	if base_id(id)==57:
+		if helmet_pixel_art==null:
+			var pixel:=CanvasTexture.new()
+			pixel.diffuse_texture=HELMET_ORIGINAL
+			pixel.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+			helmet_pixel_art=pixel
+		art[id] = helmet_pixel_art
+	if base_id(id)==290: art[id] = TERMINATOR_TEXTURE if animated_skin else TERMINATOR_ORIGINAL
+
+	if base_id(id) in [0,1,2,3,4,5,7,19,20,21,25,28,40,56,57,295,300,305,310,315,320,325,330,335,340,345,346,347,348,349,350,351,352,353,354,355,357,358,359,360,361,362,363,364,365,366,367,368,369,370,371,372,373] and not art.has(id):
+		var pixel_art:=CanvasTexture.new()
+		pixel_art.diffuse_texture=WILDLING_TEXTURE if base_id(id)==295 else load(path)
+		pixel_art.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+		art[id]=pixel_art
+
+	if not art.has(id): art[id] = load(path) if ResourceLoader.exists(path) else null
+	return art[id]

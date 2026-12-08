@@ -1,18 +1,18 @@
 ﻿id,name,rarity,ability,art
-0,WILDLING,COMMON,+5 points on every scoring play.,assets/jokers/joker_imp.png
-1,VAMPIRE,UNCOMMON,"After scoring, drain one played monster species' enhancement for your side this round. Gain +3 on future plays per drain, for this match.",assets/jokers/vampire_imp.png
-2,COWBOY,COMMON,+4 per DESERTIC monster you play.,assets/jokers/cowboy_doomguy.png
-3,LUCKY OGRE,COMMON,25% chance of +20 on each scoring play.,assets/jokers/lucky_imp.png
-4,GREEDY JOKER,COMMON,+6 extra per Gilded monster you play.,assets/jokers/greedy_pinky.png
-5,PROFESSOR,UNCOMMON,Every third March you play upgrades your March bonus by +5 for this match.,assets/jokers/professor_revenant.png
-7,SWASHBUCKLER,UNCOMMON,Add cards to a combo on the table originally started by your opponent to earn +12 extra points. Automatic; no activation needed.,assets/jokers/pirate_cacodemon.png
-19,ROCKSTAR OGRE,UNCOMMON,+10 when your combo family differs from your previous scoring play this round. No bonus on your first play.,assets/jokers/rockstar_imp.png
-20,MUG OF BEER,COMMON,Your first scoring play each round gains +10.,assets/jokers/uac_coffee.png
-21,GOLDEN KEY,UNCOMMON,+10 when you extend the combo on the table by playing exactly one card.,assets/jokers/blue_keycard.png
-25,AMMO CHEST,COMMON,+2 points for each card you add to a valid combo.,assets/jokers/ammo_box.png
-28,CLOWN GNOME,UNCOMMON,+12 when you play exactly three cards with three different monster families.,assets/jokers/clown_doomguy.png
-40,GLITCH OGRE,RARE,+10 every second scoring play while held. Progress resets each round.,assets/jokers/glitch_jester_imp.png
-56,TENNIS OGRE,COMMON,Return Serve: +10 when you extend a combo originally started by your opponent with exactly one card. No bonus for starting a combo or extending your own.,assets/jokers/tennis_pinky.png
+0,WILDLING,COMMON,+5 points on every scoring play.,assets/jokers/wildling_jester.png
+1,VAMPIRE,UNCOMMON,"After scoring, drain one played monster species' enhancement for your side this round. Gain +3 on future plays per drain, for this match.",assets/jokers/vampire.png
+2,COWBOY,COMMON,+4 per DESERTIC monster you play.,assets/jokers/cowboy.png
+3,LUCKY OGRE,COMMON,25% chance of +20 on each scoring play.,assets/jokers/lucky_ogre.png
+4,GREEDY JOKER,COMMON,+6 extra per Gilded monster you play.,assets/jokers/greedy_ogre.png
+5,PROFESSOR,UNCOMMON,Every third March you play upgrades your March bonus by +5 for this match.,assets/jokers/professor.png
+7,SWASHBUCKLER,UNCOMMON,Add cards to a combo on the table originally started by your opponent to earn +12 extra points. Automatic; no activation needed.,assets/jokers/swashbuckler.png
+19,ROCKSTAR OGRE,UNCOMMON,+10 when your combo family differs from your previous scoring play this round. No bonus on your first play.,assets/jokers/rockstar_ogre.png
+20,MUG OF BEER,COMMON,Your first scoring play each round gains +10.,assets/jokers/beer_mug.png
+21,GOLDEN KEY,UNCOMMON,+10 when you extend the combo on the table by playing exactly one card.,assets/jokers/golden_key.png
+25,AMMO CHEST,COMMON,+2 points for each card you add to a valid combo.,assets/jokers/treasure_chest.png
+28,CLOWN GNOME,UNCOMMON,+12 when you play exactly three cards with three different monster families.,assets/jokers/clown_gnome.png
+40,GLITCH OGRE,RARE,+10 every second scoring play while held. Progress resets each round.,assets/jokers/glitch_ogre.png
+56,TENNIS OGRE,COMMON,Return Serve: +10 when you extend a combo originally started by your opponent with exactly one card. No bonus for starting a combo or extending your own.,assets/jokers/tennis_ogre.png
 57,HELMET,UNCOMMON,Hold Your Ground: +8 when you start a new combo while behind in round points.,assets/jokers/helmet.png
 290,TERMINATOR,RARE,Target Acquired: +12 when you start a new combo containing both DESERTIC and UNDEAD cards. Extensions do not trigger it.,assets/jokers/terminator.png
 295,WILDLING SCOUT,UNCOMMON,Wild Pack: +8 when you start a new combo containing at least two Wildlings cards. Extensions do not trigger it.,assets/jokers/wildling.png

@@ -1,43 +1,10 @@
 extends RefCounted
 ## Live board bonuses: distinct lanes, any order, variants and levels retain species.
 const Cards = preload("res://scripts/cards.gd")
-const BASE_COMBOS := [
-	{"name":"SIEGE CREW","groups":[[6,16],[15],[18]],"bonus":"breach","rule":"Bruiser + Chaingunner + Mancubus"},
-	{"name":"DEAD PATROL","groups":[[1],[3],[15]],"bonus":"attack","rule":"Zombieman + Shotgun Guy + Chaingunner"},
-	{"name":"HELLFIRE BATTERY","groups":[[0],[18]],"bonus":"breach","rule":"Imp + Mancubus"},
-	{"name":"NIGHT HUNT","groups":[[2],[14]],"bonus":"breach","rule":"Pinky + Spectre"},
-	{"name":"SKY SWARM","groups":[[4],[5],[20]],"bonus":"attack","rule":"Lost Soul + Cacodemon + Pain Elemental"},
-	{"name":"BLOOD BROTHERS","groups":[[6],[16]],"bonus":"breach","rule":"Baron of Hell + Hell Knight"},
-	{"name":"ROCKET CHOIR","groups":[[8],[17]],"bonus":"breach","rule":"Cyberdemon + Revenant"},
-	{"name":"PLASMA WEB","groups":[[5],[19]],"bonus":"breach","rule":"Cacodemon + Arachnotron"},
-	{"name":"IRON LEGION","groups":[[15],[19],[21]],"bonus":"attack","rule":"Chaingunner + Arachnotron + Spider Mastermind"},
-	{"name":"SOUL COVEN","groups":[[7],[13],[20]],"bonus":"attack","rule":"Arch-vile + Romero + Pain Elemental"},
-	{"name":"UAC STRIKE TEAM","groups":[[12],[22],[3,23]],"bonus":"attack","rule":"Carmack + Doomguy + Shotgun Guy or SS"},
-	{"name":"HELL GATE GUARD","groups":[[24],[0],[6,16]],"bonus":"attack","rule":"Icon of Sin + Imp + Bruiser"}
-]
-static var COMBOS: Array = build_combos()
-
-static func build_combos() -> Array:
-	var result: Array = BASE_COMBOS.duplicate(true)
-	var recipes := [
-		["CRYOGENIC CELL",["ScientistFreeze","FrozenImp","Cryocubus"],"attack"],
-		["CYBER SIEGE",["CyberKnight","TechGunman","CyberMancubus"],"breach"],
-		["AKIMBO PATROL",["AkimboZombie","AkimboCommando","QuadSergeant"],"attack"],
-		["VOID CHOIR",["VoidPinky","DarkCaco","GhostRevenant"],"breach"],
-		["HEAVY METAL",["Metalfoot","Minigunner","Demolitron"],"attack"],
-		["CARDINAL COURT",["LesserCardinal","CardinalDemon","HierophantDemon"],"attack"]
-	]
-	for recipe in recipes:
-		var groups: Array = []
-		var names: Array[String] = []
-		for actor in recipe[1]:
-			var id := Cards.by_actor(actor)
-			assert(id>=0)
-			groups.append([id])
-			names.append(Cards.DATA[id].name.capitalize())
-		result.append({"name":recipe[0],"groups":groups,"bonus":recipe[2],"rule":" + ".join(names)})
-	result.append({"name":"BUNNY GUARD","groups":[[22],[Cards.by_actor("Daisy")]],"bonus":"breach","rule":"Doomguy + Daisy"})
-	return result
+# The lane-battle mode is retired; Ogre & Odds uses hell_meld combo rules.
+const BASE_COMBOS := []
+static var COMBOS: Array=[]
+static func build_combos() -> Array: return []
 
 static func matches(id: int, group: Array) -> bool:
 	return Cards.base_id(id) in group or Cards.DATA[id].source_id in group

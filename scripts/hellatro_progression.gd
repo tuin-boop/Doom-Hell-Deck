@@ -312,7 +312,7 @@ func tick(g, delta: float) -> void:
 	if previous<1.0 and pack_age>=1.0:
 		g.audio.play("BL_magic_crumple",-20)
 		g.audio.play("BL_whoosh_long",-26)
-		g.audio.play("DSBAREXP",-26)
+		g.audio.play("FX_heavy_impact",-26)
 		if pack_tier==2: g.audio.play("BL_gong",-24)
 	for i in pack_choices.size():
 		if previous<reveal_at(i) and pack_age>=reveal_at(i):
@@ -449,14 +449,14 @@ func handle(g,m,event: InputEvent) -> void:
 						if trade_pack_joker(m,0,pack_choices[pack_swap],i):
 							pack_swap=-1; pack_kind=-1
 							message="Joker trade complete."
-							g.audio.play("DSGETPOW",-18)
+							g.audio.play("FX_victory",-18)
 		return
 	if replace_warning and upgrade_target>=0 and apply_edition>=0:
 		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE: replace_warning = false
 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
 			if Rect2(290,725,330,55).has_point(event.position): replace_warning = false
 			elif Rect2(820,725,330,55).has_point(event.position):
-				if confirm_upgrade(m): g.audio.play("DSGETPOW",-14)
+				if confirm_upgrade(m): g.audio.play("FX_victory",-14)
 		return
 	if upgrade_target>=0 and apply_edition>=0:
 		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE: upgrade_target = -1
@@ -464,7 +464,7 @@ func handle(g,m,event: InputEvent) -> void:
 			if Rect2(270,765,330,55).has_point(event.position): upgrade_target = -1
 			elif Rect2(840,765,330,55).has_point(event.position):
 				if m.support.edition_of(0,upgrade_target)>0 and m.support.edition_of(0,upgrade_target)!=apply_edition: replace_warning = true
-				elif confirm_upgrade(m): g.audio.play("DSGETPOW",-14)
+				elif confirm_upgrade(m): g.audio.play("FX_victory",-14)
 		return
 	if preview_pack>=0:
 		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE: preview_pack = -1
@@ -494,7 +494,7 @@ func handle(g,m,event: InputEvent) -> void:
 		if Rect2(800,825,235,55).has_point(p): pack_kind = -1; apply_edition = -1; return
 		for i in pack_choices.size():
 			if pack_box(i).has_point(p):
-				if choose_pack(m,i): g.audio.play("DSGETPOW",-18)
+				if choose_pack(m,i): g.audio.play("FX_victory",-18)
 		if apply_edition>=0:
 			for i in m.support.slots[0].size():
 				if Rect2(105+i*230,715,200,48).has_point(p) or Rect2(110+i*230,475,160,225).has_point(p):

@@ -2,4 +2,4 @@ Sounds extracted from the locally installed Balatro. Original filenames retained
 Visual effects are implemented for Godot in scripts/presentation_fx.gd and joker_editions.gd.
 Score-box fire uses ambientFire1, ambientFire2 and ambientFire3 as looping layers blended with the visual flame intensity.
 Ogre guide chatter uses voice1 through voice11 in fresh shuffled sequences, with fast pitch variation while its typewriter text is revealing.
-Guide chatter is limited to one voiced message per three minutes (shared across tips and tutorial); typewriter captions continue silently during cooldown.
+Only the right-click card-selection reminder has a three-minute voice cooldown. Random tips, pack guidance and tutorial dialogue ignore and do not consume that cooldown. Typewriter captions continue during muted reminders.

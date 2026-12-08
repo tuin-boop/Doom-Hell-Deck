@@ -1,0 +1,97 @@
+{
+  "status": "Generated medallions integrated in Poker; nine active boss rules, Juggler reserved",
+  "format": "Square PNGs with transparent backgrounds, consistent canvas size and clear pixel silhouettes",
+  "active": [
+    {
+      "stage": 1,
+      "rule_index": 0,
+      "name": "The Gatekeeper",
+      "rule": "Play exactly five cards",
+      "emblem": "Portcullis with five teeth",
+      "filename": "gatekeeper.png",
+      "asset": "assets/bosses/emblems/gatekeeper.png"
+    },
+    {
+      "stage": 2,
+      "rule_index": 5,
+      "name": "The Taxman",
+      "rule": "Base Chips and base Mult are halved",
+      "emblem": "A coin split in half",
+      "filename": "taxman.png",
+      "asset": "assets/bosses/emblems/taxman.png"
+    },
+    {
+      "stage": 3,
+      "rule_index": 6,
+      "name": "The Usurper",
+      "rule": "Jacks, Queens and Kings are debuffed",
+      "emblem": "Shattered crown",
+      "filename": "usurper.png",
+      "asset": "assets/bosses/emblems/usurper.png"
+    },
+    {
+      "stage": 4,
+      "rule_index": 1,
+      "name": "The Gravekeeper",
+      "rule": "Spades are debuffed",
+      "emblem": "Spade bound in chains",
+      "filename": "gravekeeper.png",
+      "asset": "assets/bosses/emblems/gravekeeper.png"
+    },
+    {
+      "stage": 5,
+      "rule_index": 2,
+      "name": "The Heartbreaker",
+      "rule": "Hearts are debuffed",
+      "emblem": "Cracked heart",
+      "filename": "heartbreaker.png",
+      "asset": "assets/bosses/emblems/heartbreaker.png"
+    },
+    {
+      "stage": 6,
+      "rule_index": 3,
+      "name": "The Collector",
+      "rule": "Each hand type can score only once",
+      "emblem": "Crossed-out duplicate cards",
+      "filename": "collector.png",
+      "asset": "assets/bosses/emblems/collector.png"
+    },
+    {
+      "stage": 7,
+      "rule_index": 4,
+      "name": "The Oathkeeper",
+      "rule": "Your first scoring hand locks the allowed hand type",
+      "emblem": "A card sealed with a padlock",
+      "filename": "oathkeeper.png",
+      "asset": "assets/bosses/emblems/oathkeeper.png"
+    },
+    {
+      "stage": 8,
+      "rule_index": 8,
+      "name": "The Gemcutter",
+      "rule": "Diamonds are debuffed",
+      "emblem": "Fractured ruby diamond",
+      "filename": "gemcutter.png",
+      "asset": "assets/bosses/emblems/gemcutter.png"
+    },
+    {
+      "stage": 9,
+      "rule_index": 9,
+      "name": "The Briar",
+      "rule": "Clubs are debuffed",
+      "emblem": "Club wrapped in thorns",
+      "filename": "briar.png",
+      "asset": "assets/bosses/emblems/briar.png"
+    }
+  ],
+  "reserve": [
+    {
+      "rule_index": 7,
+      "name": "The Juggler",
+      "rule": "Score two different hand types or lose 25 percent of the round score",
+      "emblem": "Two cards bearing different symbols",
+      "filename": "juggler.png",
+      "asset": "assets/bosses/emblems/juggler.png"
+    }
+  ]
+}

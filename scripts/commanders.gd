@@ -3,13 +3,13 @@ extends RefCounted
 # Opponent selection never consumes the combat or deck random stream.
 const DEFAULT := "graves"
 const ROSTER := [
-	{"id":"ashfang", "name":"ASHFANG", "kind":"IMP", "portrait":preload("res://assets/commanders/ashfang.png")},
-	{"id":"oculus", "name":"OCULUS", "kind":"CACODEMON", "portrait":preload("res://assets/commanders/oculus.png")},
-	{"id":"iron_tyrant", "name":"IRON TYRANT", "kind":"CYBERDEMON", "portrait":preload("res://assets/commanders/iron_tyrant.png")},
-	{"id":"goremaw", "name":"GOREMAW", "kind":"PINKY", "portrait":preload("res://assets/commanders/goremaw.png")},
-	{"id":"graves", "name":"CAPTAIN GRAVES", "kind":"DOOM MARINE", "portrait":preload("res://assets/commanders/graves.png")},
-	{"id":"synapse", "name":"SYNAPSE", "kind":"ARACHNOTRON", "portrait":preload("res://assets/commanders/synapse.png")},
-	{"id":"tuin", "name":"TUIN", "kind":"SUPPORT", "portrait":preload("res://assets/commanders/tuin.png")},
+	{"id":"ashfang", "name":"ASHFANG", "kind":"GOBLIN", "portrait":preload("res://assets/monsters/families/goblin.png")},
+	{"id":"oculus", "name":"OCULUS", "kind":"BEHOLDER", "portrait":preload("res://assets/monsters/families/beholder.png")},
+	{"id":"iron_tyrant", "name":"IRON TYRANT", "kind":"DEATH KNIGHT", "portrait":preload("res://assets/monsters/families/death_knight.png")},
+	{"id":"goremaw", "name":"GOREMAW", "kind":"OGRE", "portrait":preload("res://assets/monsters/families/ogre.png")},
+	{"id":"graves", "name":"CAPTAIN GRAVES", "kind":"ANUBIS WARRIOR", "portrait":preload("res://assets/monsters/families/anubis_warrior.png")},
+	{"id":"synapse", "name":"SYNAPSE", "kind":"LIZARDFOLK", "portrait":preload("res://assets/monsters/families/lizardfolk.png")},
+	{"id":"tuin", "name":"TUIN", "kind":"SUPPORT", "portrait":preload("res://assets/monsters/families/satyr.png")},
 ]
 
 static func valid(id: Variant) -> bool:

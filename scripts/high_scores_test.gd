@@ -1,4 +1,7 @@
 extends SceneTree
+func score_click(g,point):
+	var click=InputEventMouseButton.new();click.button_index=MOUSE_BUTTON_LEFT;click.pressed=true;click.position=point
+	g.frontend.leaderboard.handle(g,click)
 func _initialize() -> void: run.call_deferred()
 func run() -> void:
 	var g = load("res://scripts/main.gd").new()
@@ -39,11 +42,12 @@ func run() -> void:
 	g.hell_meld.run.save_run(g.hell_meld)
 	assert(g.hell_meld.run.available())
 	g.frontend.finish_leaving(g)
-	g.frontend.click(g,Vector2(800,815))
+	score_click(g,Vector2(800,815))
 	assert(g.frontend.restart_confirm)
 	g.frontend.click(g,Vector2(800,520))
 	assert(not g.frontend.restart_confirm and g.hell_meld.run.available())
-	g.frontend.click(g,Vector2(800,815))
+	g.frontend.show_scores(g)
+	score_click(g,Vector2(800,815))
 	g.frontend.click(g,Vector2(450,520))
 	assert(g.modal=="hell_meld" and g.hell_meld.run.stage==1)
 	assert(p.high_scores.size()==10)

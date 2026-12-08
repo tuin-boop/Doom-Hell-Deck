@@ -2,13 +2,13 @@ extends Node2D
 const Commanders = preload("res://scripts/commanders.gd")
 const COST := 5
 const POWERS := {
-	"tuin":{"name":"SECOND WIND","description":"Give one friendly monster on the board +2 HP. Can exceed its starting HP.","buff_hp":2,"damage":0,"hero":0,"kind":"ENERGY","art":"","sound":"DSGETPOW"},
-	"synapse":{"name":"PLASMA VOLLEY","description":"1 damage to your chosen enemy monster and up to two nearest others, or 3 damage to the enemy hero.","damage":1,"hero":3,"kind":"ENERGY","art":"APLS","sound":"DSPLASMA","volley":true},
-	"ashfang":{"name":"HELLFIRE HEX","description":"3 damage. A surviving unit loses 1 ATK next attack phase.","damage":3,"hero":3,"kind":"FIRE","art":"BAL1","sound":"DSFIRSHT","chill":true},
-	"oculus":{"name":"SWOOP AND BITE","description":"3 damage to a unit or hero. Restore 1 Health.","damage":3,"hero":3,"kind":"MELEE","art":"","sound":"DSSGTATK","heal":1},
-	"iron_tyrant":{"name":"SIEGE BARRAGE","description":"2 damage to a unit and its neighbours, or 3 to a hero.","damage":2,"hero":3,"kind":"ROCKET","art":"MISL","sound":"DSRLAUNC","splash":2},
-	"goremaw":{"name":"BONE CRUSHER","description":"4 damage to a unit, or 2 to a hero.","damage":4,"hero":2,"kind":"MELEE","art":"","sound":"DSSGTATK"},
-	"graves":{"name":"ROCKET STRIKE","description":"3 damage to a unit or hero. Adjacent units take 1.","damage":3,"hero":3,"kind":"ROCKET","art":"MISL","sound":"DSRLAUNC","splash":1},
+	"tuin":{"name":"SECOND WIND","description":"Give one friendly monster on the board +2 HP. Can exceed its starting HP.","buff_hp":2,"damage":0,"hero":0,"kind":"ENERGY","art":"","sound":"FX_victory"},
+	"synapse":{"name":"PLASMA VOLLEY","description":"1 damage to your chosen enemy monster and up to two nearest others, or 3 damage to the enemy hero.","damage":1,"hero":3,"kind":"ENERGY","art":"APLS","sound":"FX_arcane_burst","volley":true},
+	"ashfang":{"name":"HELLFIRE HEX","description":"3 damage. A surviving unit loses 1 ATK next attack phase.","damage":3,"hero":3,"kind":"FIRE","art":"BAL1","sound":"FX_flame","chill":true},
+	"oculus":{"name":"SWOOP AND BITE","description":"3 damage to a unit or hero. Restore 1 Health.","damage":3,"hero":3,"kind":"MELEE","art":"","sound":"FX_impact","heal":1},
+	"iron_tyrant":{"name":"SIEGE BARRAGE","description":"2 damage to a unit and its neighbours, or 3 to a hero.","damage":2,"hero":3,"kind":"ROCKET","art":"MISL","sound":"FX_swing","splash":2},
+	"goremaw":{"name":"BONE CRUSHER","description":"4 damage to a unit, or 2 to a hero.","damage":4,"hero":2,"kind":"MELEE","art":"","sound":"FX_impact"},
+	"graves":{"name":"ROCKET STRIKE","description":"3 damage to a unit or hero. Adjacent units take 1.","damage":3,"hero":3,"kind":"ROCKET","art":"MISL","sound":"FX_swing","splash":1},
 }
 var game
 var armed := false
@@ -356,7 +356,7 @@ func grant_health(owner: int, target: int) -> void:
 	windup.tween_property(self,"focus",1.0,0.4)
 	await windup.finished
 	attack_phase = "support"
-	game.audio.play("DSGETPOW")
+	game.audio.play("FX_victory")
 	shooting = true
 	shot_key = ""
 	shot = home

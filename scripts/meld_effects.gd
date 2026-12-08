@@ -1,7 +1,15 @@
 extends RefCounted
 var voxels: Array = []
 func _init() -> void:
-	voxels = JSON.parse_string(FileAccess.get_file_as_string("res://assets/gibs/voxels.json"))
+	for color in [Color("e8bb57"),Color("5bcfae"),Color("aa80e8"),Color("ed786b"),Color("6db7df"),Color("d6d3ad")]:
+		var points: Array=[]
+		for z in range(-3,4):
+			for x in range(-3,4):
+				for y in range(-3,4):
+					if abs(x)+abs(y)+abs(z)>4: continue
+					var shade: Color=color*(0.65+0.35*(z+3)/6.0)
+					points.append([x,y,z,shade.r*255,shade.g*255,shade.b*255])
+		voxels.append(points)
 func gain_shown(m) -> float:
 	if m.announcement.is_empty(): return 0.0
 	var a: Dictionary = m.announcement

@@ -35,7 +35,7 @@ func feed(g,m,event: InputEvent) -> bool:
   m.support.set_player_drawer(g,false)
  m.message="ROMERO AI / "+("AI VS AI ON" if enabled else "OFF / YOUR CONTROL")
  m.cpu_wait=1.35
- g.audio.play("DSGETPOW" if enabled else "BL_cancel",-16)
+ g.audio.play("FX_victory" if enabled else "BL_cancel",-16)
  return true
 func manage(g,m,delta: float) -> void:
  notice_age+=delta

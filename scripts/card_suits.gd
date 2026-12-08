@@ -11,13 +11,24 @@ const PIXELS := {
 	"ENERGY":["0001000","0001000","1111111","0111110","0011100","0110110","0100010"]
 }
 
-static func draw(g,damage: String,center: Vector2,size: float,color: Color) -> void:
-	if not PIXELS.has(damage): return
-	var pixels: Array=PIXELS[damage]
-	var step:=size/7.0
+static var suit_meshes={}
+static func mesh_for(damage: String) -> ArrayMesh:
+	if suit_meshes.has(damage):return suit_meshes[damage]
+	var vertices=PackedVector3Array();var indices=PackedInt32Array()
 	for y in 7:
 		for x in 7:
-			if pixels[y][x]=="1": g.draw_rect(Rect2(center-Vector2.ONE*size/2+Vector2(x,y)*step,Vector2.ONE*step),color)
+			if PIXELS[damage][y][x]!="1":continue
+			var start=vertices.size()
+			for corner in [Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]:vertices.append(Vector3(x+corner.x,y+corner.y,0))
+			for index in [0,1,2,0,2,3]:indices.append(start+index)
+	var arrays=[];arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX]=vertices;arrays[Mesh.ARRAY_INDEX]=indices
+	var mesh=ArrayMesh.new();mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	suit_meshes[damage]=mesh
+	return mesh
+static func draw(g,damage: String,center: Vector2,size: float,color: Color) -> void:
+	if not PIXELS.has(damage):return
+	g.draw_mesh(mesh_for(damage),null,Transform2D(0,Vector2.ONE*(size/7.0),0,center-Vector2.ONE*size/2),color)
 
 static func corners(g,rect: Rect2,damage: String,rank: int,paper: bool) -> void:
 	if not NAMES.has(damage): return

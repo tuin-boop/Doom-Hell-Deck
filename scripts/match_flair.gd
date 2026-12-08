@@ -48,7 +48,7 @@ func observe(row: Array) -> void:
 func start_intro(g) -> void:
 	intro_age = 0
 	g.modal = "matchup"
-	g.audio.play("DSDOROPN",-15)
+	g.audio.play("FX_swing",-15)
 	g.battle_voice.speech_age = 99
 	g.battle_voice.headline_age = 99
 
@@ -68,7 +68,7 @@ func tick(g, delta: float) -> void:
 	if g.modal=="matchup":
 		var before := intro_age
 		intro_age += delta
-		if before<0.55 and intro_age>=0.55: g.audio.play("DSBAREXP",-20)
+		if before<0.55 and intro_age>=0.55: g.audio.play("FX_heavy_impact",-20)
 		if intro_age>=4.8: finish_intro(g)
 	if g.modal=="" and not g.busy and not g.ended:
 		observe(g.friendly)
@@ -109,7 +109,7 @@ func draw_highlights(g) -> void:
 
 # Coordinates follow the original 640x400 background, not the window size.
 # Only existing painted scenery is relit; no decorative sprites are added.
-const GLOW_MASK = preload("res://assets/backgrounds/hellscape-glow-mask.png")
+const GLOW_MASK = preload("res://assets/backgrounds/felt.svg")
 # Bounds select independent parts of the supplied white-on-black emission mask.
 const MASK_REGIONS := [Rect2(510,145,40,35),Rect2(200,65,120,165),Rect2(195,330,240,70),Rect2(540,270,45,32),Rect2(312,188,74,46)]
 const SCENERY := [

@@ -10,17 +10,7 @@ static func display_title(page: Dictionary) -> String:
 
 static func lines(font: Font, value: String, width: float, size: int) -> Array[String]:
 	value=preload("res://scripts/monster_families.gd").display_text(value)
-	var result: Array[String] = []
-	for paragraph in value.split("\n"):
-		var line := ""
-		for word in paragraph.split(" "):
-			var candidate: String = word if line.is_empty() else line+" "+word
-			if not line.is_empty() and font.get_string_size(candidate,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>width:
-				result.append(line)
-				line = word
-			else: line = candidate
-		result.append(line)
-	return result
+	return preload("res://scripts/text_layout_cache.gd").lines(font,value,width,size)
 
 static func paragraph(g, value: String, pos: Vector2, width: float, size: int, color: Color) -> void:
 	var rows := lines(g.font,value,width,size)

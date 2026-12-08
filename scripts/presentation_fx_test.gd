@@ -21,7 +21,7 @@ func run() -> void:
  var count: int = m.support.slots[0].size()
  assert(m.progression.sell(m,0,0))
  assert(m.support.slots[0].size()==count-1)
- var tex: Texture2D = load("res://assets/jokers/clown_doomguy.png")
+ var tex: Texture2D = load("res://assets/jokers/clown_gnome.png")
  g.presentation_fx.sell_portrait(tex,Vector2(500,500))
  assert(g.presentation_fx.dissolves.size()==1)
  await create_timer(1.1).timeout

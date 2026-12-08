@@ -6,12 +6,13 @@ const BONUS_MONSTERS := [[0,7,18],[14,14],[1,3,15],[0,19],[8,17],[0,0],[2,2],[0,
 static var portraits := {}
 
 static func monster(g, id: int, center: Vector2) -> void:
-	if not portraits.has(id):
+	var key: int=id*2+int(Roster.original_16bit)
+	if not portraits.has(key):
 		var texture:=CanvasTexture.new()
 		texture.diffuse_texture=Roster.texture(id)
-		texture.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-		portraits[id]=texture
-	var texture: Texture2D=portraits[id]
+		texture.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if Roster.high_quality(id) else CanvasItem.TEXTURE_FILTER_NEAREST
+		portraits[key]=texture
+	var texture: Texture2D=portraits[key]
 	var size:=texture.get_size()
 	size*=minf(78/size.x,108/size.y)
 	g.draw_texture_rect(texture,Rect2(center-size/2,size),false)

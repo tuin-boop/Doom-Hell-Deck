@@ -25,9 +25,20 @@ static func remaining_polygon(corners: PackedVector2Array, values: PackedFloat32
 			result.append(corners[i].lerp(corners[next],(cutoff-values[i])/(values[next]-values[i])))
 	return result
 
-static func draw(g, texture: Texture2D, tier: int, t: float, color: Color) -> void:
+static var particles={}
+static func particle_data(tier: int) -> Array:
+	if not particles.has(tier):
+		var result=[]
+		for i in 95+tier*24:
+			var seed=Vector2(i+1,tier+17)
+			var angle=hash_at(seed)*TAU
+			result.append({"angle":angle,"direction":Vector2.from_angle(angle),"speed":lerpf(90,360,hash_at(seed+Vector2(13,7))),"origin":Vector2(lerpf(-110,110,hash_at(seed+Vector2(3,9))),lerpf(-160,160,hash_at(seed+Vector2(8,2)))),"size":lerpf(3,12,hash_at(seed+Vector2(11,4)))})
+		particles[tier]=result
+	return particles[tier]
+
+static func draw(g, texture: Texture2D, tier: int, t: float, color: Color, at := Vector2(720,365), pixel_scale: float=0.0) -> void:
 	if t<0 or t>=END: return
-	var center := Vector2(720,365)
+	var center: Vector2 = at
 	var rupture := maxf(0,t-RUPTURE)
 	var anticipation := smoothstep(0.3,RUPTURE,t)
 	g.card_finish.effect(g,Rect2(center-Vector2(270,250),Vector2(540,500)),11,maxf(0,1-t/2.4)*0.6)
@@ -37,7 +48,7 @@ static func draw(g, texture: Texture2D, tier: int, t: float, color: Color) -> vo
 		var shake := Vector2(sin(t*63),cos(t*47))*anticipation*3.0 if t<RUPTURE else Vector2.ZERO
 		var tilt := sin(t*20)*0.025*anticipation if t<RUPTURE else sin(rupture*5)*0.10
 		g.draw_set_transform(center+shake,tilt,Vector2.ONE*scale_factor)
-		var rect := preload("res://scripts/pack_art.gd").fit(texture,Rect2(-120,-180,240,360))
+		var rect := Rect2(-texture.get_size()*pixel_scale/2,texture.get_size()*pixel_scale) if pixel_scale>0 else preload("res://scripts/pack_art.gd").fit(texture,Rect2(-120,-180,240,360))
 		if t<RUPTURE:
 			g.draw_texture_rect(texture,rect,false)
 			# A quick travelling foil highlight before the wrapper bursts.
@@ -45,41 +56,18 @@ static func draw(g, texture: Texture2D, tier: int, t: float, color: Color) -> vo
 			if shine>0: g.draw_rect(rect,Color(0.8,0.95,1,shine*0.32))
 		else:
 			var cutoff := lerpf(-0.08,1.08,smoothstep(RUPTURE,WRAPPER_END,t))
-			for y in 36:
-				for x in 24:
-					var uv := Vector2(x/24.0,y/36.0)
-					var corners := PackedVector2Array([uv,uv+Vector2(1/24.0,0),uv+Vector2(1/24.0,1/36.0),uv+Vector2(0,1/36.0)])
-					var values := PackedFloat32Array()
-					for point in corners: values.append(field(point))
-					var polygon := remaining_polygon(corners,values,cutoff)
-					if polygon.size()<3: continue
-					var positions := PackedVector2Array()
-					for point in polygon: positions.append(rect.position+point*rect.size)
-					preload("res://scripts/pack_art.gd").draw_piece(g,texture,positions,polygon)
-					# The surviving side of each ragged hole burns bright white.
-					var edge := PackedVector2Array()
-					for i in 4:
-						var next := (i+1)%4
-						if (values[i]>=cutoff)!=(values[next]>=cutoff):
-							var point := corners[i].lerp(corners[next],(cutoff-values[i])/(values[next]-values[i]))
-							point=rect.position+point*rect.size
-							edge.append(point)
-					if edge.size()>=2:
-						g.draw_line(edge[0],edge[1],Color(color,0.65),7)
-						g.draw_line(edge[0],edge[1],Color("fff9e9"),3)
+			g.draw_texture_rect(g.card_finish.pack_wrapper(texture,cutoff,color),rect,false)
 		g.draw_set_transform(Vector2.ZERO)
 	if t<RUPTURE: return
 	var fade := clampf(1-rupture/2.5,0,1)
 	if rupture<0.24:
 		g.draw_circle(center,34+rupture*330,Color(1,0.96,0.81,(1-rupture/0.24)*0.32))
-	for i in 95+tier*24:
-		var seed := Vector2(i+1,tier+17)
-		var angle := hash_at(seed)*TAU
-		var direction := Vector2.from_angle(angle)
-		var speed := lerpf(90,360,hash_at(seed+Vector2(13,7)))
-		var origin := center+Vector2(lerpf(-110,110,hash_at(seed+Vector2(3,9))),lerpf(-160,160,hash_at(seed+Vector2(8,2))))
-		var position := origin+direction*speed*rupture+Vector2(0,rupture*rupture*90)
-		var size := lerpf(3,12,hash_at(seed+Vector2(11,4)))
+	var data=particle_data(tier)
+	for i in data.size():
+		var piece=data[i]
+		var angle: float=piece.angle
+		var position: Vector2=center+piece.origin+piece.direction*piece.speed*rupture+Vector2(0,rupture*rupture*90)
+		var size: float=piece.size
 		var tint := Color("fff9ed") if i%4<2 else color.lightened(0.35) if i%4==2 else Color("ef5146")
 		tint.a=fade
 		g.draw_set_transform(position,angle+rupture*(2.0+i%7))

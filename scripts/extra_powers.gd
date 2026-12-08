@@ -1,7 +1,7 @@
 extends RefCounted
 const UI = preload("res://scripts/hellatro_ui.gd")
-const BOLT = preload("res://assets/presentation/overcharge.png")
-const RELOAD = preload("res://assets/presentation/reload.png")
+const BOLT = preload("res://assets/presentation/arcane-charge.svg")
+const RELOAD = preload("res://assets/presentation/renew-hand.svg")
 static func charged(m,owner: int,slot: int) -> bool:
 	return m.overcharge_ready[owner] and slot>=0 and slot<m.overcharge_cards[owner].size() and m.overcharge_cards[owner][slot]
 static func sync(m,owner: int) -> void:
@@ -24,7 +24,7 @@ static func activate(m,owner: int,which: int) -> bool:
 		m.overcharge_ready[owner]=true
 		m.overcharge_cards[owner]=[]
 		for card in m.hands[owner]: m.overcharge_cards[owner].append(true)
-		m.cue("DSPLASMA",0,-10)
+		m.cue("FX_arcane_burst",0,-10)
 	else:
 		m.reload_used[owner]=true
 		sync(m,owner)

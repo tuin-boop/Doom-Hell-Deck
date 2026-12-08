@@ -51,12 +51,12 @@ func run() -> void:
 	await shot("progression-boss-routes")
 	m.power_panel = false
 	m.profile.open = true
-	m.profile.unlocked = ["hellatro","obsidian","scream_king","gold","prism","sleepy_mancubus","pirate_cacodemon"]
+	m.profile.unlocked = ["hellatro","obsidian","scream_king","gold","prism","sleepy_mancubus","swashbuckler"]
 	m.profile.page = 0
 	await shot("progression-backs-1")
 	m.profile.page = 1
 	await shot("progression-backs-2")
-	m.profile.selected = "pirate_cacodemon"
+	m.profile.selected = "swashbuckler"
 	m.profile.selection_started = Time.get_ticks_msec()/1000.0-0.4
 	await shot("card-back-equipped")
 	m.profile.open = false

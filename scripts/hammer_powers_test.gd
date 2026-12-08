@@ -89,7 +89,7 @@ func run() -> void:
 		assert(not m.support.player_drawer_open,"Using the hammer closes the tray to show the hit")
 		assert(m.clearing.all(func(card): return card.get("hammer",false) and card.age<0),"Table cards stay visible until the hammer lands")
 		assert(m.clearing.all(func(card): return is_equal_approx(card.age,-m.HammerTiming.CLEAR_AT)))
-		assert(m.sound_cues.any(func(cue): return cue.key=="DSBAREXP" and is_equal_approx(cue.delay,m.HammerTiming.HIT_AT)))
+		assert(m.sound_cues.any(func(cue): return cue.key=="FX_heavy_impact" and is_equal_approx(cue.delay,m.HammerTiming.HIT_AT)))
 		m.break_age = 0.1
 		g.hammer_fx._process(0)
 		var ready_face: Vector2 = g.hammer_fx.striking_face_screen_position()

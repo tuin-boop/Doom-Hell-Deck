@@ -252,7 +252,7 @@ func action(g) -> void:
 			if not done and sandbox.break_table(0):
 				burst_age=0
 				for slot in old_table.size(): flight("clear",old_table[slot],slot,table_center(slot,old_table.size()),Vector2(1490,470+slot*25),slot*0.035)
-				g.audio.play("DSBAREXP",-16)
+				g.audio.play("FX_heavy_impact",-16)
 				finish_step(g,"Table's clear! You've got 15 points left, and it's still your turn.")
 
 func finish(g) -> void:

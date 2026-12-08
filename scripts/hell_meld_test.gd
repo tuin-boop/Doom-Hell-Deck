@@ -150,7 +150,7 @@ func run() -> void:
 	draw_check.stock.clear()
 	assert(draw_check.draw_one(0), "Empty stock still allows a pass")
 	assert(draw_check.side==1 and draw_check.hands[0].size()==4)
-	for key in ["DSSGCOCK","DSITEMUP","DSPUNCH","DSBAREXP","DSGETPOW"]:
+	for key in ["FX_rustle","BL_coin1","FX_impact","FX_heavy_impact","FX_victory"]:
 		assert(g.audio.sounds.has(key), "Meld sound must exist: "+key)
 	m.draw_flights.clear()
 	assert(m.play(0,[0,1],-1))

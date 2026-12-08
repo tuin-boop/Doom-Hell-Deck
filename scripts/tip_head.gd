@@ -1,6 +1,8 @@
 extends Node2D
 # A separate viewport keeps the real 3D model above the 2D table.
 var game
+var clock: float:
+	get: return game.clock if game!=null else 0.0
 var view: SubViewport
 var pivot: Node3D
 var age := 0.0
@@ -18,6 +20,8 @@ var coach_nod_age := 99.0
 var coach_step := ""
 var speech=preload("res://scripts/ogre_speech.gd").new()
 var visit_serial := 0
+const Defeat=preload("res://scripts/poker_defeat.gd")
+var defeat_showing := false
 const TIPS := ["Four different monsters of one rank make Equal Footing: 30 base points.", "Add a third Medusa to Stone Guard for Gorgon Court: 50 base points.", "Last Draw keeps your final turn open so you can play one last combo.", "Two Dryads and one Purple Worm form Roots and Ruin.", "Select unwanted cards and use Discard to replace them without ending your turn.", "You and CPU each get two discard actions per round.", "Extensions earn half the base increase, with all bonuses at full strength.", "Your boss checklist and the CPU checklist are separate.", "Boss objectives need new combos on a clear table. Extensions only earn points.", "Each missing boss goal costs part of your round score, up to 30%.", "Two Purple Worms and a Dryad form Deep Roots.", "A Golden card adds 4 points when played.", "Amethyst cards reward starting a fresh combo.", "Prismatic cards can help complete a Flush.", "Hover a special card: its effect only changes that copy.", "A cursed card only loses part of the base score, not your Joker bonus.", "Leech-marked cards give your opponent 4 points when played.", "Special cards stay rare, even deep into a run.", "Sort by value to spot Marches.", "Sort by monster family to spot Flushes.", "Keep all table cards and add cards to make any stronger combo, even a different category.", "Draw/Pass refills to three when your hand is low.", "Hover a Joker to read its exact effect.", "Save chips for a pack or an upgrade.", "Check the table before starting a new combo.", "A small extension can keep your options open.", "The Field Guide shows combination examples.", "A good Joker can reward a modest play.", "Check the boss advice before you commit.", "Complete every boss objective before round end to protect your score.", "Try Value, Suit and Monster sorting when a hand looks awkward.", "Matching monster families can reveal a Flush.", "Consecutive values can reveal a March.", "Look for duplicate monsters as well as values.", "Named teams use particular monsters. Check the guide.", "Chips and scoring points are separate.", "Unused shop chips carry over.", "Rerolling gets more expensive within the same shop.", "Full Joker slots? A Joker pack can offer a trade.", "Trading a Joker loses its old progress.", "Repeat an edition to strengthen it up to level four.", "Repeat edition upgrades have diminishing returns.", "A different edition replaces the old one at level one.", "Preview a Joker upgrade before confirming it.", "Your Joker keeps its normal ability when upgraded.", "The CPU can strengthen its Jokers too.", "Hold Space to see your Jokers and hammer. Click the hammer to clear the table.", "Hover the CPU Jokers tab to inspect its build.", "Drawing clears the table for the next player.", "You may Draw/Pass even when you have a legal play.", "Draw/Pass still draws one card if you already have three.", "The refill can only draw cards left in the deck.", "An extra-draw Joker adds to the normal refill.", "Choose upgrades that fit the combos you play often.", "A versatile hand gives you more ways to extend.", "Sometimes a cheap combo is the right play.", "Watch the round score as well as your run score.", "Your last turn is marked in the sidebar.", "The shop has separate Jokers and Packs tabs.", "Each pack type can be purchased once per shop.", "Skipping a pack does not refund its price.", "You can return to pack choices before making a trade.", "Sort your cards before deciding the hand is hopeless.", "An extension only needs the cards you add to be legal together with the table.", "You do not need to match the opponent's exact monsters for every combo.", "Read your Joker's trigger: having it equipped is only the start.", "Balatro music plays automatically while you play.", "Soundtrack volume is separate from Master Volume."]
 
 func _ready() -> void:
@@ -58,7 +62,7 @@ func _ready() -> void:
 	view.add_child(environment)
 
 func allowed() -> bool:
-	if game.modal=="home": return true
+	if game.modal=="home": return game.frontend.hub=="monster" and not game.frontend.scores_open and not game.frontend.restart_confirm
 	if game.modal!="hell_meld": return false
 	var m=game.hell_meld
 	if m.progression.active:
@@ -91,6 +95,32 @@ func remind_packs() -> void:
 	queue_redraw()
 
 func _process(delta: float) -> void:
+	speech.set_muted(current_voice_muted())
+	if game.modal=="poker":
+		if Defeat.visible(game,game.poker):
+			if not defeat_showing:
+				defeat_showing=true
+				visit_serial+=1
+				coach_age=0
+				game.audio.play("FX_victory" if Defeat.won(game.poker) else "FX_heavy_impact",-14)
+			coach_age+=delta
+			speech.present("defeat:"+str(visit_serial),Defeat.remark(game.poker),delta,0.65)
+			var talking=speech.visible>0 and speech.visible<speech.text.length()
+			pivot.rotation=Vector3(0.13+sin(coach_age*2)*0.04,sin(coach_age*1.8)*0.22,sin(coach_age*(22 if talking else 2))*0.025)
+			view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+		elif game.poker.guide_allowed():
+			var info=game.poker.guide_info()
+			speech.present("poker:"+info.key,info.text,delta,0.0 if info.key.begins_with("selection:") else 0.25)
+			coach_age+=delta
+			pivot.rotation=Vector3(0.18+sin(coach_age*1.4)*0.025,sin(coach_age*0.8)*0.18,sin(coach_age*1.2)*0.025)
+			view.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+		else:
+			speech.suspend()
+			view.render_target_update_mode=SubViewport.UPDATE_DISABLED
+		if game.poker.phase!="game_over" and not Defeat.won(game.poker):defeat_showing=false
+		queue_redraw()
+		return
+	defeat_showing=false
 	if pack_visit and (game.modal!="hell_meld" or not game.hell_meld.progression.active or game.hell_meld.progression.preview_pack<0):
 		pack_visit=false
 		showing=false
@@ -142,7 +172,7 @@ func _process(delta: float) -> void:
 			wait_time=cosmetic_rng.randf_range(28,44)
 			view.render_target_update_mode=SubViewport.UPDATE_DISABLED
 	if showing and not flyby:
-		speech.present("tip:"+str(visit_serial),tip,delta,0.65 if selection_visit else 0.35)
+		speech.present("tip:"+str(visit_serial),tip,delta,0.65 if selection_visit else 0.35,selection_visit)
 	else: speech.suspend()
 	queue_redraw()
 
@@ -159,6 +189,10 @@ func draw_tutorial_text(g, value: String, position: Vector2, width: float, size:
 		preload("res://scripts/hellatro_ui.gd").text(g,position+Vector2(0,row*(size+6)),str(line.text).left(maxi(0,count-int(line.start))),size,color)
 
 func _draw() -> void:
+	if game.modal=="poker":
+		if Defeat.visible(game,game.poker):draw_poker_defeat()
+		elif game.poker.guide_allowed():draw_poker_guide()
+		return
 	if game.modal=="guided_tutorial":
 		var center:=Vector2(1080,44+sin(coach_age*1.5)*2)
 		draw_texture_rect(view.get_texture(),Rect2(center-Vector2(47,47),Vector2(94,94)),false)
@@ -196,6 +230,66 @@ func _draw() -> void:
 		var origin:=Vector2(x,center.y+67+row*(font_size+4))
 		draw_string(game.font,origin+Vector2(1,2),revealed,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color(0,0,0,fade*0.7))
 		draw_string(game.font,origin,revealed,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color(1,1,1,fade))
+
+func voice_button() -> Rect2:
+	var box=game.poker.View.guide_box(game.poker)
+	return Rect2(box.position+Vector2(box.size.x-35,12),Vector2(26,26))
+
+func current_voice_muted() -> bool:
+	return false if Defeat.visible(game,game.poker) else game.ogre_voice_muted
+
+func _input(event: InputEvent) -> void:
+	if game.modal!="poker" or not game.poker.guide_allowed():return
+	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+		if voice_button().has_point(game.make_input_local(event).position):
+			game.ogre_voice_muted=not game.ogre_voice_muted
+			speech.set_muted(current_voice_muted())
+			game.save_view_setting()
+			game.audio.play("BL_button",-24)
+			get_viewport().set_input_as_handled()
+			queue_redraw()
+
+func draw_poker_defeat() -> void:
+	var enter=smoothstep(0,0.7,coach_age)
+	var center=Vector2(220,650).lerp(Vector2(525,650),enter)
+	draw_texture_rect(view.get_texture(),Rect2(center-Vector2(105,105),Vector2(210,210)),false,Color(1,1,1,enter))
+	var value=Defeat.remark(game.poker)
+	var rows=speech.wrapped_lines(game.font,value,640,26)
+	var count=speech.count_for("defeat:"+str(visit_serial),value)
+	for row in rows.size():
+		var line=rows[row]
+		var point=Vector2(680,601+row*34)
+		draw_string(game.font,point,str(line.text).left(maxi(0,count-int(line.start))),HORIZONTAL_ALIGNMENT_LEFT,-1,26,Color("f1eddf"))
+
+func draw_poker_guide() -> void:
+	var p=game.poker
+	var box=p.View.guide_box(p)
+	var shop=p.phase=="shop"
+	preload("res://scripts/hellatro_ui.gd").panel(self,box,Color("172e2d"),Color("668775"))
+	var compact=box.size.x<280
+	var head_size=72.0 if shop and not compact else 48.0
+	var head=Rect2(box.position+Vector2(12,5),Vector2.ONE*head_size)
+	draw_texture_rect(view.get_texture(),head,false)
+	draw_string(game.font,box.position+Vector2(head_size+20,39),"OGRE'S ADVICE" if shop and not compact else "OGRE TIPS",HORIZONTAL_ALIGNMENT_LEFT,-1,18 if shop and not compact else 15,Color("edcc88"))
+	var button=voice_button()
+	var color=Color("ef977e") if game.ogre_voice_muted else Color("6cdbec")
+	draw_rect(button,Color("243f3d"))
+	draw_rect(button,color,false,1)
+	var at=button.position+Vector2(5,8)
+	draw_rect(Rect2(at,Vector2(5,9)),color)
+	draw_colored_polygon(PackedVector2Array([at+Vector2(4,1),at+Vector2(10,-3),at+Vector2(10,12),at+Vector2(4,8)]),color)
+	if game.ogre_voice_muted:draw_line(button.position+Vector2(4,22),button.position+Vector2(22,4),color,2)
+	else:draw_arc(at+Vector2(9,4),7,-1,1,10,color,1.5)
+	game.ui_help.offer(button,"UNMUTE OGRE VOICE" if game.ogre_voice_muted else "MUTE OGRE VOICE","Toggle only the Ogre's gibberish voice. Written tips, music and scoring sounds stay on. This choice is remembered.")
+	var info=p.guide_info()
+	var size=17 if shop and not compact else 16
+	var width=box.size.x-28
+	var rows=speech.wrapped_lines(game.font,info.text,width,size)
+	var count=speech.count_for("poker:"+info.key,info.text)
+	for row in rows.size():
+		var line=rows[row]
+		var point=box.position+Vector2(14,head_size+24+row*(size+5))
+		draw_string(game.font,point,str(line.text).left(maxi(0,count-int(line.start))),HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color("f1eddf"))
 
 func prepare_materials(node: Node) -> void:
 	if node is MeshInstance3D:

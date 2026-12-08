@@ -6,85 +6,85 @@
 
 +5 points on every scoring play.
 
-Artwork: `assets/jokers/joker_imp.png`
+Artwork: `assets/jokers/wildling_jester.png`
 
 ## 2. VAMPIRE — ID 1
 
 After scoring, drain one played monster species' enhancement for your side this round. Gain +3 on future plays per drain, for this match.
 
-Artwork: `assets/jokers/vampire_imp.png`
+Artwork: `assets/jokers/vampire.png`
 
 ## 3. COWBOY — ID 2
 
 +4 per DESERTIC monster you play.
 
-Artwork: `assets/jokers/cowboy_doomguy.png`
+Artwork: `assets/jokers/cowboy.png`
 
 ## 4. LUCKY OGRE — ID 3
 
 25% chance of +20 on each scoring play.
 
-Artwork: `assets/jokers/lucky_imp.png`
+Artwork: `assets/jokers/lucky_ogre.png`
 
 ## 5. GREEDY JOKER — ID 4
 
 +6 extra per Gilded monster you play.
 
-Artwork: `assets/jokers/greedy_pinky.png`
+Artwork: `assets/jokers/greedy_ogre.png`
 
 ## 6. PROFESSOR — ID 5
 
 Every third March you play upgrades your March bonus by +5 for this match.
 
-Artwork: `assets/jokers/professor_revenant.png`
+Artwork: `assets/jokers/professor.png`
 
 ## 7. SWASHBUCKLER — ID 7
 
 Add cards to a combo on the table originally started by your opponent to earn +12 extra points. Automatic; no activation needed.
 
-Artwork: `assets/jokers/pirate_cacodemon.png`
+Artwork: `assets/jokers/swashbuckler.png`
 
 ## 8. ROCKSTAR OGRE — ID 19
 
 +10 when your combo family differs from your previous scoring play this round. No bonus on your first play.
 
-Artwork: `assets/jokers/rockstar_imp.png`
+Artwork: `assets/jokers/rockstar_ogre.png`
 
 ## 9. MUG OF BEER — ID 20
 
 Your first scoring play each round gains +10.
 
-Artwork: `assets/jokers/uac_coffee.png`
+Artwork: `assets/jokers/beer_mug.png`
 
 ## 10. GOLDEN KEY — ID 21
 
 +10 when you extend the combo on the table by playing exactly one card.
 
-Artwork: `assets/jokers/blue_keycard.png`
+Artwork: `assets/jokers/golden_key.png`
 
 ## 11. AMMO CHEST — ID 25
 
 +2 points for each card you add to a valid combo.
 
-Artwork: `assets/jokers/ammo_box.png`
+Artwork: `assets/jokers/treasure_chest.png`
 
 ## 12. CLOWN GNOME — ID 28
 
 +12 when you play exactly three cards with three different monster families.
 
-Artwork: `assets/jokers/clown_doomguy.png`
+Artwork: `assets/jokers/clown_gnome.png`
 
 ## 13. GLITCH OGRE — ID 40
 
 +10 every second scoring play while held. Progress resets each round.
 
-Artwork: `assets/jokers/glitch_jester_imp.png`
+Artwork: `assets/jokers/glitch_ogre.png`
 
 ## 14. TENNIS OGRE — ID 56
 
 Return Serve: +10 when you extend a combo originally started by your opponent with exactly one card. No bonus for starting a combo or extending your own.
 
-Artwork: `assets/jokers/tennis_pinky.png`
+Artwork: `assets/jokers/tennis_ogre.png`
 
 ## 15. HELMET — ID 57
 

@@ -1,5 +1,5 @@
 extends RefCounted
-const WIN_PICTURES := ["player-win-1", "player-win-2", "player-win-3", "player-win-4", "player-win-imp", "player-win-imp-red", "player-win-soldier", "player-win-baron"]
+const WIN_PICTURES := ["player-win-1", "player-win-2", "player-win-3", "player-win-4"]
 const OUTLINED_PICTURES := ["player-win-1", "player-win-2", "player-win-3", "player-win-4", "cpu-win-1", "cpu-win-2", "cpu-win-3", "cpu-win-4"]
 const LOSS_PICTURES := ["cpu-win-1", "cpu-win-2", "cpu-win-3", "cpu-win-4"]
 var picture := ""

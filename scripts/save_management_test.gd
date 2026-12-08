@@ -1,0 +1,45 @@
+extends SceneTree
+const Saves=preload("res://scripts/save_management.gd")
+func _initialize():run.call_deferred()
+func put(path: String,value: String) -> void:
+    var f=FileAccess.open(path,FileAccess.WRITE);assert(f!=null);f.store_string(value);f.close()
+func run():
+    var g=load("res://scripts/main.gd").new();root.add_child(g);g.set_process(false);AudioServer.set_bus_mute(0,true)
+    var f=g.frontend;var tools=f.save_tools;var p=g.poker;var m=g.hell_meld
+    g.modal="options";f.settings.tab=2;f.click(g,f.settings.GENERAL_SAVE.get_center());assert(f.saves_open)
+    tools.click(g,Saves.row(0).get_center());assert(tools.pending==0)
+    tools.click(g,Saves.CANCEL.get_center());assert(tools.pending==-1)
+    var path=ProjectSettings.globalize_path(p.path)
+    put(path,"poker run fixture");put(path+".tmp","partial")
+    put(p.profile_path,"poker profile fixture");put("user://settings.cfg","settings fixture")
+    p.phase="shop";p.alive=true;p._available=1
+    tools.click(g,Saves.row(0).get_center());tools.click(g,Saves.CONFIRM.get_center())
+    assert(not FileAccess.file_exists(path) and not FileAccess.file_exists(path+".tmp"))
+    assert(FileAccess.get_file_as_string(tools.backup.path_join(path.get_file()))=="poker run fixture")
+    assert(not p.available());p.save();assert(not FileAccess.file_exists(path))
+    assert(FileAccess.get_file_as_string(p.profile_path)=="poker profile fixture")
+    var run=ProjectSettings.globalize_path(m.run.path)
+    put(run,"monster run fixture");put(m.profile.path,"monster profile fixture")
+    m.run.enabled=true;m.run.alive=true
+    assert(tools.execute(g,1).ok);m.run.save_run(m)
+    assert(not m.run.available() and not m.run.enabled)
+    assert(FileAccess.get_file_as_string(m.profile.path)=="monster profile fixture")
+    assert(FileAccess.get_file_as_string("user://settings.cfg")=="settings fixture")
+    var legacy=Saves.legacy_root();assert(legacy!=OS.get_user_data_dir())
+    assert(DirAccess.make_dir_recursive_absolute(legacy)==OK)
+    for name in Saves.LEGACY_FILES:put(legacy.path_join(name),name+" fixture")
+    put(legacy.path_join("untouched.txt"),"keep")
+    assert(tools.execute(g,2).ok)
+    for name in Saves.LEGACY_FILES:
+        assert(not FileAccess.file_exists(legacy.path_join(name)))
+        assert(FileAccess.get_file_as_string(tools.backup.path_join(name))==name+" fixture")
+    assert(FileAccess.get_file_as_string(legacy.path_join("untouched.txt"))=="keep")
+    assert(FileAccess.get_file_as_string(m.profile.path)=="monster profile fixture")
+    assert(tools.execute(g,2).ok and tools.message.contains("Already clean"))
+    assert(not Saves.archive(legacy,["../outside.cfg"]).ok)
+    assert(not Saves.archive(legacy,["save-backups"]).ok)
+    var e=InputEventKey.new();e.pressed=true;e.keycode=KEY_ESCAPE
+    tools.pending=2;assert(f.handle(g,e));assert(tools.pending==-1 and f.saves_open)
+    assert(f.handle(g,e));assert(not f.saves_open and g.modal=="options")
+    print("PASS: menu routing, confirmation/cancel/Escape, independent run resets, no autosave resurrection, profiles/settings preserved, scoped legacy reset, exact backup contents, absent files and invalid paths")
+    quit()

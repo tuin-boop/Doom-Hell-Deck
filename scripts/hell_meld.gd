@@ -8,8 +8,9 @@ const Traits = preload("res://scripts/card_traits.gd")
 const Challenge = preload("res://scripts/boss_challenge.gd")
 var table_completion=preload("res://scripts/table_completion.gd").new()
 var play_warning := {}
-var cpu_name := "BARON"
-var cpu_portrait := "baron"
+var cpu_name := "GORE"
+var cpu_portrait := "ogre"
+var cpu_portrait_index := -1
 var cpu_mugshot = preload("res://scripts/cpu_mugshot.gd").new()
 var selection_check := {}
 var deck_art := ""
@@ -45,7 +46,7 @@ var round_start_scores := [0,0]
 var finale_sound_step := -1
 var finale = preload("res://scripts/match_finale.gd").new()
 var support = preload("res://scripts/support_jokers.gd").new()
-const CARD_BACK = preload("res://assets/cards/hellatro-back.png")
+const CARD_BACK = preload("res://assets/cards/ogre-back.png")
 # One identity per classic monster. No rarity variants, weapons or hero cards.
 const POOL := Roster.POOL
 const JOKER := -1
@@ -332,8 +333,8 @@ func next_round() -> void:
 			hands[owner].append(draw_pile(owner).pop_back())
 			specials.dealt(self,owner,hands[owner][-1])
 			draw_flights.append({"owner":owner,"slot":i,"id":hands[owner][-1],"age":-(i*2+owner)*0.11})
-	cue("DSSGCOCK",0,-22)
-	cue("DSITEMUP",1.6,-20)
+	cue("FX_rustle",0,-22)
+	cue("BL_coin1",1.6,-20)
 	table_completion.reset()
 	melds.clear()
 	selected.clear()
@@ -678,10 +679,10 @@ func play(owner: int, indices: Array, destination: int) -> bool:
 		var entry: Dictionary = combo.support_events[beat]
 		if str(entry.get("text","")).begins_with("VARIANT"): cue("BL_polychrome1",1.7+beat*JOKER_BEAT+JOKER_HIT,-27)
 	if combo.gain>=65: cue("BL_timpani",1.45,-23)
-	cue("DSSGCOCK",0.12,-28)
-	if combo.kind in ["rainbow","team","type"]: cue("DSPLASMA" if combo.kind=="rainbow" else "DSFIRSHT",1.05,-20)
-	cue("DSBAREXP" if previous_count>0 or combo.gain>=65 else "DSPUNCH",0.72,-20 if combo.gain>=65 else -26)
-	cue("DSGETPOW" if previous_count>0 else "DSITEMUP",1.45,-17)
+	cue("FX_rustle",0.12,-28)
+	if combo.kind in ["rainbow","team","type"]: cue("FX_arcane_burst" if combo.kind=="rainbow" else "FX_flame",1.05,-20)
+	cue("FX_heavy_impact" if previous_count>0 or combo.gain>=65 else "FX_impact",0.72,-20 if combo.gain>=65 else -26)
+	cue("FX_victory" if previous_count>0 else "BL_coin1",1.45,-17)
 	message = ("YOU" if owner==0 else "CPU")+" played "+combo.name+"."
 	if combo.get("opponent_gain",0)>0: message += " Card effects: opponent +%d." % combo.opponent_gain
 	specials.commit(self,owner,ids)
@@ -769,7 +770,7 @@ func finish_round(winner: int, reason: String) -> void:
 	result_winner = winner
 	result_age = 0.0
 	if winner>=0:
-		cue("DSGETPOW",reveal_duration() if banner_age<reveal_duration() else 0.8,-14)
+		cue("FX_victory",reveal_duration() if banner_age<reveal_duration() else 0.8,-14)
 		rounds[winner] += 1
 		scores[winner] += 30
 		round_message = ("YOU" if winner==0 else "CPU")+" "+reason+". +30 round-win points!"
@@ -853,7 +854,7 @@ func break_table(owner: int) -> bool:
 	break_age = 0.0
 	hammer_owner = owner
 	support.player_drawer_open = false
-	cue("DSBAREXP",HammerTiming.HIT_AT,-8)
+	cue("FX_heavy_impact",HammerTiming.HIT_AT,-8)
 	message = ("You broke" if owner==0 else "CPU broke")+" the table! -%d points. Start a new combo; same turn." % penalty
 	cpu_wait = HammerTiming.DURATION
 	return true
@@ -956,20 +957,20 @@ func tick(g, delta: float) -> void:
 		if table_completion.tick(g,self,delta): return
 	if round_over and banner_age>=reveal_duration():
 		if boss_outro_active():
-			if boss_outro_age==0: g.audio.play("BL_timpani" if Challenge.complete(self,0) else "DSBAREXP",-18)
+			if boss_outro_age==0: g.audio.play("BL_timpani" if Challenge.complete(self,0) else "FX_heavy_impact",-18)
 			boss_outro_age += delta
 		else: result_age += delta
 		if finished:
 			var step := mini(round_history.size(),int(maxf(0,result_age-0.5)/2.0))
 			if step!=finale_sound_step:
 				finale_sound_step = step
-				g.audio.play("DSBAREXP" if step<round_history.size() else "DSGETPOW",-18)
+				g.audio.play("FX_heavy_impact" if step<round_history.size() else "FX_victory",-18)
 	final_turn_age += delta
 	if not round_over and turns[side]==9 and not final_turn_seen[side] and banner_age>=reveal_duration() and draw_flights.is_empty():
 		final_turn_seen[side] = true
 		final_turn_owner = side
 		final_turn_age = 0.0
-		g.audio.play("DSGETPOW",-16)
+		g.audio.play("FX_victory",-16)
 		if side==1 or autoplay.enabled: cpu_wait = maxf(cpu_wait,2.5)
 	for flight in flights: flight.age += delta
 	flights = flights.filter(func(f): return f.age<PLACE_TRAVEL+PLACE_SETTLE)
@@ -1109,7 +1110,7 @@ func card_explanation(id: int,visual_owner := -1) -> String:
 	var detail: String="Rank %d, %s damage type. Combine matching monsters, damage types or consecutive ranks; see the field guide for teams." % [data.cost,data.type]
 	if data.cost>=6: detail+=" The gold skull stamp marks a HEAVY: rank 6 or higher. One Heavy with two rank 1–2 monsters can form Heavy Escort (24 base points)."
 	if preload("res://scripts/card_suits.gd").NAMES.has(data.type): detail+=" Suit: "+preload("res://scripts/card_suits.gd").NAMES[data.type]+". Three or more matching suits can make a Flush."
-	if id==JOKER: detail="Romero is a WILD monster card: replaces one missing monster, then keeps that identity while on the table. Support Jokers occupy separate slots."
+	if id==JOKER: detail="The Wild card replaces a monster: replaces one missing monster, then keeps that identity while on the table. Support Jokers occupy separate slots."
 	if specials.is_card(id): detail+=" "+specials.label(id)+": "+specials.description(self,id)
 	var mark:=Traits.kind(id)
 	if mark>=0: detail+=" "+Traits.NAMES[mark]+": "+Traits.HELP[mark]+" Only this copy is affected."
@@ -1122,7 +1123,7 @@ func draw_card(g, id: int, center: Vector2, size: Vector2, tilt := 0.0, chosen :
 	var hovered: bool = hoverable and Rect2(center-size/2,size).has_point(g.get_global_mouse_position()) and not support.pending and not support.library and not power_panel
 	if hovered and g.card_finish.hover_card(g,self,id,Rect2(center-size/2,size),false,visual_owner,0,-1,chosen,electric,tilt):
 		var d: Dictionary=card_data(id)
-		g.ui_help.offer(Rect2(center-size/2,size),d.name,card_explanation(id,visual_owner))
+		g.ui_help.offer(Rect2(center-size/2,size),d.name,card_explanation(id,visual_owner),true)
 		return
 	g.draw_set_transform_matrix(preload("res://scripts/card_tilt.gd").pose(center,local.x,hovered,tilt,g.clock,id+center.x*0.01,local.y))
 	var rect := Rect2(-size/2,size)
@@ -1140,17 +1141,19 @@ func draw_card(g, id: int, center: Vector2, size: Vector2, tilt := 0.0, chosen :
 	if mark in [0,1,2,3]:
 		g.card_finish.surface(g,rect.grow(-5),[0,1,2,3][mark],0.6)
 	var inactive: bool=visual_owner>=0 and enhancements.has(id) and support.drained[visual_owner].has(id)
-	g.ui_help.offer(Rect2(center-size/2,size),d.name,card_explanation(id,visual_owner))
+	g.ui_help.offer(Rect2(center-size/2,size),d.name,card_explanation(id,visual_owner),true)
 	var family_texture: Texture2D=Roster.texture(id)
 	var frames: Array = [family_texture] if family_texture!=null else g.art.textures.get(d.art,[])
 	if not frames.is_empty():
 		var tex: Texture2D = frames[int(age*2)%frames.size()]
 		if family_texture==null: tex=g.card_finish.outline(tex)
-		if inactive: tex=g.card_finish.portrait(tex,true)
+		if inactive: tex=g.card_finish.portrait(tex,true,Roster.high_quality(id))
+		if Roster.high_quality(id): tex=g.card_finish.smooth_print(tex)
+		tex=preload("res://scripts/card_render_filter.gd").card(tex)
 		var dimensions: Vector2 = tex.get_size()
 		dimensions *= minf(size.x*(0.74 if paper else 0.78)/dimensions.x,size.y*(0.52 if specials.is_card(id) or id==JOKER else 0.63)/dimensions.y)
 		var portrait_center_y: float=-size.y*0.25+dimensions.y/2
-		if family_texture!=null and id!=JOKER: dimensions*=Roster.PORTRAIT_SCALE
+		if family_texture!=null and id!=JOKER: dimensions*=Roster.portrait_scale(id)
 		var sprite_rect := Rect2(Vector2(-dimensions.x/2,portrait_center_y-dimensions.y/2),dimensions)
 		if specials.is_card(id):
 			for offset in [Vector2(-2,0),Vector2(2,0),Vector2(0,2)]:
@@ -1311,7 +1314,7 @@ func draw(g) -> void:
 	if not melds.is_empty() and melds[0].ids.has(JOKER):
 		var slot: int = melds[0].ids.find(JOKER)
 		var identity: int = melds[0].get("resolved_ids",melds[0].ids)[slot]
-		g.label_at(Vector2(340,575),"ROMERO PLAYS AS: "+card_data(identity).name,14,Color("ffe594"))
+		g.label_at(Vector2(340,575),"WILD PLAYS AS: "+card_data(identity).name,14,Color("ffe594"))
 	draw_sort_notice(g)
 	for i in hands[0].size():
 		if dragging and drag_cards.has(i): continue
@@ -1458,14 +1461,14 @@ func draw_result_frame(g, rect: Rect2) -> void:
 func boss_remark() -> String:
 	if boss>=0:
 		return "You cleared my checklist. No penalty!" if Challenge.complete(self,0) else "Checklist unfinished. I take %d%% of your round score." % Challenge.penalty_percent(self,0)
-	return "A draw? Hell demands a rematch!"
+	return "A draw? The table demands a rematch!"
 
 func draw_boss_reaction(g) -> void:
 	# Fit the entire monster inside the left column, with room for its horns/feet.
 	var arrival := 1.0-pow(1.0-clampf(result_age/0.9,0,1),3)
 	var top := lerpf(960.0,320.0,arrival)
 	preload("res://scripts/presentation_fx.gd").vortex(g,Vector2(720,380),250,g.clock,Color("e975ff"),1.0)
-	g.frontend.draw_monster(g,["BOSS","CYBR","FATT"][boss],Rect2(30,top,390,560))
+	g.frontend.draw_monster(g,["FAMILY_ogre","FAMILY_death_knight","FAMILY_beholder"][boss],Rect2(30,top,390,560))
 	if result_age<0.65: return
 	var box := Rect2(30,150,400,145)
 	g.draw_rect(box,Color("101e22"))
@@ -1591,8 +1594,8 @@ func handle(g, event: InputEvent) -> void:
 			cheat_hints = not cheat_hints
 			cheat_buffer = ""
 			hint_signature = ""
-			message = "ROMERO GOD: combo hints "+("ON. Playable cards wiggle." if cheat_hints else "OFF.")
-			g.audio.play("DSGETPOW" if cheat_hints else "DSSWTCHN",-16)
+			message = "GOD HINTS: combo hints "+("ON. Playable cards wiggle." if cheat_hints else "OFF.")
+			g.audio.play("FX_victory" if cheat_hints else "BL_button",-16)
 			return
 	if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
 		if pressed_card>=0: cancel_drag()
@@ -1751,7 +1754,7 @@ func draw_announcement(g) -> void:
 	g.draw_set_transform(Vector2.ZERO)
 
 func open_family_guide(g, family: String) -> bool:
-	var titles := {"set":"IDENTICAL MONSTERS","pairs":"TWO ARMIES","type":"DAMAGE TYPE FLUSHES","run":"THE MONSTER MARCH","rainbow":"ALLIANCES","team":"NAMED TEAMS"}
+	var titles := {"set":"IDENTICAL MONSTERS","pairs":"TWO ARMIES","type":"DAMAGE TYPE FLUSHES","run":"THE MONSTER MARCH","rainbow":"GRAND ALLIANCE","team":"NAMED TEAMS"}
 	if not titles.has(family): return false
 	var pages := guide_pages()
 	for i in pages.size():
@@ -1983,15 +1986,9 @@ func draw_combo_projectiles(g) -> void:
 	var fade := minf(clampf(t/0.2,0,1),clampf((reveal_duration()-banner_age)/0.45,0,1))
 	var count := 16 if kind=="rainbow" else 8
 	for i in count:
-		var effect := "PLSS"
-		var tint := Color("70dfff")
-		if kind=="rainbow" or kind=="team":
-			effect = ["BAL1","PLSS","MISL","BAL2"][i%4]
-			tint = [Color("ff7b32"),Color("70dfff"),Color("ffcf80"),Color("8aff70")][i%4]
-		elif announcement.get("ids",[]).size()>0:
-			var type: String = card_data(announcement.ids[0]).type
-			effect = {"FIRE":"BAL1","ENERGY":"PLSS","ROCKET":"MISL","BULLET":"PUFF","MELEE":"BAL2","WILD":"PLSS"}.get(type,"PLSS")
-			tint = g.TYPE_COLORS.get(type,Color("ffe594"))
+		var tint: Color=Color.from_hsv(fposmod(i/float(count)+t*0.08,1.0),0.65,1.0)
+		if kind not in ["rainbow","team"] and not announcement.get("ids",[]).is_empty():
+			tint=g.TYPE_COLORS.get(card_data(announcement.ids[0]).type,Color("ffe594"))
 		var phase := i*TAU/count+t*3.4
 		var position := Vector2(720+cos(phase)*560,410+sin(phase)*145)
 		var direction := Vector2(-sin(phase)*560,cos(phase)*145).normalized()
@@ -2002,17 +1999,13 @@ func draw_combo_projectiles(g) -> void:
 		for tail in 5:
 			var point := position-direction*(tail+1)*13
 			g.draw_rect(Rect2(point-Vector2.ONE*3,Vector2.ONE*(6-tail*0.7)),Color(tint,fade*(1-tail/5.0)*0.65))
-		var frames: Array = g.art.effect_textures.get(effect,[])
-		if not frames.is_empty():
-			var tex: Texture2D = frames[0 if effect=="MISL" else int(t*14+i)%mini(2,frames.size())]
-			var size: Vector2 = tex.get_size()
-			size *= 36.0/maxf(size.x,size.y)
-			g.draw_set_transform(position,direction.angle() if effect=="MISL" else 0)
-			g.draw_texture_rect(tex,Rect2(-size/2,size),false,Color(1,1,1,fade))
-			g.draw_set_transform(Vector2.ZERO)
-		else:
-			g.draw_circle(position,9,Color(tint,fade*0.3))
-			g.draw_rect(Rect2(position-Vector2(3,3),Vector2(6,6)),Color(tint,fade))
+		# Original rune motes: diamond cores, crossbars and soft halos.
+		g.draw_circle(position,11,Color(tint,fade*0.12))
+		g.draw_set_transform(position,direction.angle()+t*0.7)
+		g.draw_colored_polygon(PackedVector2Array([Vector2(0,-8),Vector2(5,0),Vector2(0,8),Vector2(-5,0)]),Color(tint,fade))
+		g.draw_line(Vector2(-9,0),Vector2(9,0),Color(tint.lightened(0.5),fade),2)
+		g.draw_rect(Rect2(-2,-2,4,4),Color(1,1,0.9,fade))
+		g.draw_set_transform(Vector2.ZERO)
 	# A final ring bursts outward as the cards return to their places.
 	if t>1.5:
 		var burst := (t-1.5)/0.8

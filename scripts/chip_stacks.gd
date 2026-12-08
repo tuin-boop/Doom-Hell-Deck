@@ -54,5 +54,5 @@ func draw(g,m,owner: int,origin: Vector2,scale_factor:=1.0) -> void:
 		var travel: float=1-bounce[owner]/0.22
 		var point:=Vector2(805,400).lerp(origin,travel)+Vector2(0,-sin(travel*PI)*80)
 		chip(g,point,COLORS[0],0.8)
-	g.label_at(origin+Vector2(-20,36)*scale_factor,("YOU" if owner==0 else m.cpu_name)+" / %d CHIPS" % total,16 if scale_factor>=1 else 13,Color("ffe3a1"))
+	g.label_at(origin+Vector2(-20,36)*scale_factor,("YOU" if owner==0 else m.cpu_mugshot.display_name(m))+" / %d CHIPS" % total,16 if scale_factor>=1 else 13,Color("ffe3a1"))
 	g.ui_help.offer(Rect2(origin+Vector2(-24,-65)*scale_factor,Vector2(190,108)*scale_factor),"SHOP CHIPS", "5 chips each round, plus up to 5 from combos. Base gain 10+: +1; 40+: +2; 75+: +3. Extensions use their reduced base gain. Five green = one yellow (5); five yellow = one red (25); purple 125; cyan 625. Saved chips carry over. Points and Stage Shop Supply are separate.")

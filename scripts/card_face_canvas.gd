@@ -1,8 +1,8 @@
 extends Node2D
-# Render only a hovered face into a small texture, then project that complete
+# Render a hovered face at higher than display resolution, then project that complete
 # texture (including its typography) as a curved perspective mesh on the table.
 class QuietHelp extends RefCounted:
-	func offer(_rect,_title,_body) -> void: pass
+	func offer(_rect,_title,_body,_above:=false) -> void: pass
 	func offer_sections(_rect,_title,_sections) -> void: pass
 func _init()->void:
 	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST

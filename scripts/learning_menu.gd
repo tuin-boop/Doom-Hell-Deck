@@ -253,6 +253,7 @@ func draw(g) -> void:
    UI.action_button(g,Rect2(box.position+Vector2(30,380),Vector2(410,48)),"START LEARNING" if i==0 else "TAKE THE QUIZ",tint.darkened(0.3))
   text_center(g,"No timer. No run progress or chips are affected.",770,20,g.MUTED)
   g.button(BACK,"MAIN MENU")
+  g.button(Rect2(970,820,310,54),"POKER RULES")
   return
  if view=="results":
   for i in 18:
@@ -315,6 +316,9 @@ func handle(g,event: InputEvent) -> void:
   g.audio.play("BL_cancel",-20)
   return
  if view=="menu":
+  if Rect2(970,820,310,54).has_point(point):
+   g.poker.show_help(g,true)
+   return
   if TUTORIAL.has_point(point):
    g.guided_tutorial.open(g,false)
    g.guided_tutorial.return_to_learning=true

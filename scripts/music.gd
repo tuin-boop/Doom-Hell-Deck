@@ -2,6 +2,7 @@ extends Node
 var player := AudioStreamPlayer.new()
 var tracks: Array = []
 var volume := 0.5
+var presentation_duck_db := 0.0
 var current := -1
 var menu_music := true
 var menu_index := -1
@@ -25,7 +26,7 @@ func _ready() -> void:
 		next_track()
 	apply_volume()
 func apply_volume() -> void:
-	player.volume_db = -80 if volume<=0 else linear_to_db(volume)
+	player.volume_db = -80 if volume<=0 else linear_to_db(volume)+presentation_duck_db
 func set_volume(value: float) -> void:
 	volume = clampf(value,0,1)
 	apply_volume()
@@ -46,6 +47,11 @@ func next_track() -> void:
 	if choices.size()>1: choices.erase(current)
 	if not choices.is_empty(): play_track(choices[rng.randi_range(0,choices.size()-1)])
 func update_context(g) -> void:
+	var busy: bool=g.modal=="poker" and not g.poker.paused and not g.poker.help_open and (g.poker.phase=="counting" or g.poker.is_shuffling() or (g.poker.phase in ["round_result","stage_result","game_over"] and g.poker.result_age<1.5))
+	var duck: float=move_toward(presentation_duck_db,-4.0 if busy else 0.0,maxf(0,g.get_process_delta_time())*20.0)
+	if not is_equal_approx(duck,presentation_duck_db):
+		presentation_duck_db=duck
+		apply_volume()
 	var wants_menu: bool = g.frontend.at_home
 	if wants_menu==menu_music: return
 	menu_music = wants_menu

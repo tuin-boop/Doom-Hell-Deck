@@ -18,7 +18,7 @@ static func record(m, owner: int, family: String, extension := false) -> void:
 	var finished := complete(m,owner)
 	m.boss_fx.append({"owner":owner,"family":family,"finished":finished,"age":0.0})
 	m.cue("BL_timpani" if finished else "BL_multhit2",0.4,-19)
-	if finished: m.cue("DSBAREXP",0.55,-23)
+	if finished: m.cue("FX_heavy_impact",0.55,-23)
 static func penalty_percent(m, owner: int) -> int:
 	if m.boss<0: return 0
 	var goals: Array = Rules.BOSSES[m.boss].goals

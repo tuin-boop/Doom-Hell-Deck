@@ -48,8 +48,26 @@ const TEXTURES := {
 	6:preload("res://assets/monsters/families/owlbear.png")
 	,-1:preload("res://assets/monsters/families/wild.png")
 }
+# All twenty supplied sprites are the standard artwork.
+const NEW_SHEET_IDS := [0, 7, 18, 20, 1, 3, 15, 21, 4, 2, 14, 9, 10, 11, 17, 8, 5, 16, 19, 6]
+static var original_16bit := false
+static var art_hidden := false
+static var royal_poker := false
+static var crisp_poker := false
+static var crisp_back := 0
+static var pixel_poker := false
+static var pixel_back := 0
+static var aspecs_poker := false
+static var aspecs_variant := 0
+static func high_quality(id: int) -> bool:
+	var base: int=preload("res://scripts/card_traits.gd").base(id)
+	return false # Standard pixel sprites use sharp rendering.
+static func portrait_scale(id: int) -> float:
+	var base: int=preload("res://scripts/card_traits.gd").base(id)
+	return PORTRAIT_SCALE*1.3 if TEXTURES.has(base) else PORTRAIT_SCALE
 static func texture(id: int) -> Texture2D:
-	return TEXTURES.get(preload("res://scripts/card_traits.gd").base(id),null)
+	var base: int=preload("res://scripts/card_traits.gd").base(id)
+	return TEXTURES.get(base,null)
 static func display_type(value: String) -> String:
 	return FAMILIES.get(value,value)
 static var text_cache := {}

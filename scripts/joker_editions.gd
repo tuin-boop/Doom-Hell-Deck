@@ -26,11 +26,11 @@ static func bonus(edition: int, c: Dictionary) -> int:
 		7: return 4 if c.count==2 else 0
 		8: return 6 if c.count>=4 else 0
 	return 0
-static func draw(g, bounds: Rect2, edition: int, time: float, background := Color("15252a")) -> void:
+static func draw(g, bounds: Rect2, edition: int, time: float, background := Color("15252a"), label_override := "", frame := true) -> void:
 	if edition<=0 or edition>=DATA.size(): return
 	var color := Color(DATA[edition][2])
 	if edition==4: color = Color.from_hsv(fposmod(time*0.12,1),0.5,1)
-	g.draw_rect(bounds.grow(-2),Color(color,0.6+0.3*sin(time*3)),false,2)
+	if frame:g.draw_rect(bounds.grow(-2),Color(color,0.6+0.3*sin(time*3)),false,2)
 	for i in 9:
 		var x: float = bounds.position.x+8+fposmod(i*31.0,bounds.size.x-16)
 		var y: float = bounds.position.y+48+fposmod(time*25+i*37,bounds.size.y-70)
@@ -54,7 +54,7 @@ static func draw(g, bounds: Rect2, edition: int, time: float, background := Colo
 				var angle: float = time*0.6+i*TAU/9
 				var p := bounds.get_center()+Vector2(cos(angle)*bounds.size.x*0.43,sin(angle)*bounds.size.y*0.43)
 				g.draw_circle(p,2,Color(color,0.8))
-	preload("res://scripts/card_print.gd").text(g,Vector2(bounds.position.x+8,bounds.end.y-37),DATA[edition][0],maxi(8,mini(13,int(bounds.size.x*0.063))),preload("res://scripts/card_print.gd").tint(color,background))
+	preload("res://scripts/card_print.gd").text(g,Vector2(bounds.position.x+8,bounds.end.y-37),DATA[edition][0] if label_override.is_empty() else label_override,maxi(8,mini(13,int(bounds.size.x*0.063))),preload("res://scripts/card_print.gd").tint(color,background))
 
 # Translucent treatments sit behind portraits and labels for legibility.
 static func surface(g, bounds: Rect2, edition: int, time: float) -> void:

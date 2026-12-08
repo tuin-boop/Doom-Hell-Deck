@@ -8,14 +8,21 @@ var outlined_art := {}
 var smooth_prints := {}
 var helmet_art: Texture2D
 var animated_art := {}
+const HOVER_RENDER_SCALE := 4.0
 var hover_viewport: SubViewport
 var hover_face
 var hover_key := ""
 var hover_frame := -1
 var hover_mesh := ArrayMesh.new()
+var pack_surface: Node
+var inspector_surface: Node
 
 func _ready() -> void:
 	if DisplayServer.get_name()=="headless": return
+	pack_surface=preload("res://scripts/pack_dissolve_surface.gd").new()
+	add_child(pack_surface)
+	inspector_surface=preload("res://scripts/poker_inspector_surface.gd").new()
+	add_child(inspector_surface)
 	for kind in 4: finishes.append(make_surface(kind,Vector2i(128,192)))
 	for kind in [5,6,8,9,10,11,12]: effect_textures[kind]=make_surface(kind,Vector2i(192,192) if kind>=10 else Vector2i(128,192))
 
@@ -26,7 +33,9 @@ func make_surface(kind: int,size: Vector2i,source: Texture2D=null,smooth_source:
 	viewport.size=size
 	viewport.disable_3d=true
 	viewport.transparent_bg=true
-	viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	# Compile and render each effect during startup, rather than on the first
+	# pack burst or enhanced card. Afterwards hidden surfaces stop rendering.
+	viewport.render_target_update_mode=SubViewport.UPDATE_ONCE
 	var material := ShaderMaterial.new()
 	material.shader=SHADER
 	material.set_shader_parameter("finish",13 if kind==14 else kind)
@@ -41,8 +50,15 @@ func make_surface(kind: int,size: Vector2i,source: Texture2D=null,smooth_source:
 	panel.material=material
 	viewport.add_child(panel)
 	add_child(viewport)
-	if kind==13: viewport.render_target_update_mode=SubViewport.UPDATE_ONCE
+	if kind!=13: enable_visible_updates.call_deferred(viewport)
 	return viewport.get_texture()
+
+func enable_visible_updates(viewport: SubViewport) -> void:
+	await RenderingServer.frame_post_draw
+	if is_instance_valid(viewport):viewport.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE
+
+func pack_wrapper(texture: Texture2D,cutoff: float,color: Color) -> Texture2D:
+	return pack_surface.wrapper(texture,cutoff,color) if pack_surface!=null else texture
 
 func helmet(texture: Texture2D) -> Texture2D:
 	if finishes.is_empty(): return texture
@@ -108,9 +124,10 @@ func hover_card(g,m,id: int,rect: Rect2,joker:=false,owner:=-1,edition:=0,level:
 		hover_viewport.transparent_bg=true
 		hover_viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 		hover_face=preload("res://scripts/card_face_canvas.gd").new()
+		hover_face.scale=Vector2.ONE*HOVER_RENDER_SCALE
 		hover_viewport.add_child(hover_face)
 		add_child(hover_viewport)
-	var key:=str([m.get_instance_id(),joker,id,owner,edition,level,rect.size,chosen,electric])
+	var key:=str([m.get_instance_id(),joker,id,owner,edition,level,rect.size,chosen,electric,preload("res://scripts/monster_families.gd").original_16bit,preload("res://scripts/monster_families.gd").art_hidden])
 	if key!=hover_key:
 		hover_key=key
 		hover_frame=Engine.get_process_frames()
@@ -124,11 +141,11 @@ func hover_card(g,m,id: int,rect: Rect2,joker:=false,owner:=-1,edition:=0,level:
 		hover_face.face_size=rect.size
 		hover_face.chosen=chosen
 		hover_face.electric=electric
-		hover_viewport.size=Vector2i(rect.size+hover_face.MARGIN*2)
+		hover_viewport.size=Vector2i((rect.size+hover_face.MARGIN*2)*HOVER_RENDER_SCALE)
 	hover_face.queue_redraw()
 	if Engine.get_process_frames()<=hover_frame: return false
 	var texture:=hover_viewport.get_texture()
-	var size: Vector2=hover_viewport.size
+	var size: Vector2=Vector2(hover_viewport.size)/HOVER_RENDER_SCALE
 	var pointer: Vector2=(g.get_global_mouse_position()-rect.get_center())/rect.size
 	g.draw_set_transform(Vector2.ZERO)
 	# Shared mesh vertices keep pale card stock free of seams between tiles.
@@ -152,5 +169,7 @@ func hover_card(g,m,id: int,rect: Rect2,joker:=false,owner:=-1,edition:=0,level:
 	arrays[Mesh.ARRAY_INDEX]=indices
 	hover_mesh.clear_surfaces()
 	hover_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-	g.draw_mesh(hover_mesh,texture)
+	# Filter the supersampled face while projecting it; nearest sampling makes
+	# small footer glyphs skip columns as the perspective moves.
+	g.draw_mesh(hover_mesh,smooth_print(texture))
 	return true

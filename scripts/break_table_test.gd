@@ -47,7 +47,7 @@ func run() -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("res://captures/break-table.png")
 	assert(m.break_table(0))
-	assert(m.sound_cues.any(func(c): return c.key=="DSBAREXP"))
+	assert(m.sound_cues.any(func(c): return c.key=="FX_heavy_impact"))
 	m.tick(g,0.02)
 	assert(g.position.length()>0)
 	m.tick(g,0.7)

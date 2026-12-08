@@ -1,6 +1,7 @@
 extends Node
 ## Cosmetic text and chatter have their own RNG and one dedicated audio voice.
 const CHARS_PER_SECOND := 52.0
+## Only repetitive card-selection reminders opt into this deadline.
 const CHATTER_COOLDOWN_MSEC := 180000
 const VOICES := [
 	preload("res://assets/presentation/audio/voice1.ogg"),
@@ -15,6 +16,7 @@ const VOICES := [
 	preload("res://assets/presentation/audio/voice10.ogg"),
 	preload("res://assets/presentation/audio/voice11.ogg")
 ]
+var muted := false
 var player: AudioStreamPlayer
 var rng:=RandomNumberGenerator.new()
 var key: String=""
@@ -29,6 +31,7 @@ var last_voice := -1
 var clips_started := 0
 var next_voice_at_msec := 0
 var message_voice_allowed := false
+var message_uses_cooldown := false
 var burst_started := false
 
 func _ready() -> void:
@@ -43,9 +46,16 @@ static func canonical(value: String) -> String:
 	value=preload("res://scripts/monster_families.gd").display_text(value)
 	return " ".join(value.replace("\n"," ").split(" ",false))
 
-func present(message_key: String, value: String, delta: float, delay := 0.0) -> void:
+func set_muted(value: bool) -> void:
+	if muted==value:return
+	muted=value
+	if muted:
+		if player!=null:player.stop()
+	else:message_voice_allowed=not message_uses_cooldown or Time.get_ticks_msec()>=next_voice_at_msec or burst_started
+
+func present(message_key: String, value: String, delta: float, delay := 0.0, use_cooldown := false) -> void:
 	var message:=canonical(value)
-	if key!=message_key or text!=message:
+	if key!=message_key or text!=message or message_uses_cooldown!=use_cooldown:
 		player.stop()
 		key=message_key
 		text=message
@@ -54,8 +64,11 @@ func present(message_key: String, value: String, delta: float, delay := 0.0) -> 
 		next_character=1.0/CHARS_PER_SECOND
 		lead=delay
 		bag.clear()
-		message_voice_allowed=Time.get_ticks_msec()>=next_voice_at_msec
+		message_uses_cooldown=use_cooldown
+		message_voice_allowed=not use_cooldown or Time.get_ticks_msec()>=next_voice_at_msec
 		burst_started=false
+	# A temporarily covered/paused message can resume the same line and voice.
+	if not active:message_voice_allowed=not message_uses_cooldown or burst_started or Time.get_ticks_msec()>=next_voice_at_msec
 	active=true
 	advance(delta)
 
@@ -80,14 +93,14 @@ func advance(delta: float) -> void:
 	elif visible>0 and not player.playing: continue_chatter()
 
 func continue_chatter() -> void:
-	if not active or not message_voice_allowed or visible<=0 or visible>=text.length() or lead>0: return
+	if muted or not active or not message_voice_allowed or visible<=0 or visible>=text.length() or lead>0: return
 	if not burst_started:
 		var now:=Time.get_ticks_msec()
-		if now<next_voice_at_msec:
+		if message_uses_cooldown and now<next_voice_at_msec:
 			message_voice_allowed=false
 			return
 		burst_started=true
-		next_voice_at_msec=now+CHATTER_COOLDOWN_MSEC
+		if message_uses_cooldown: next_voice_at_msec=now+CHATTER_COOLDOWN_MSEC
 	if bag.is_empty():
 		for i in VOICES.size(): bag.append(i)
 		for i in range(bag.size()-1,0,-1):
